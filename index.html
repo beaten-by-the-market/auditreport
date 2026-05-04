@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>감사보고서 공시 작성 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0b2545;--navy2:#163972;--blue:#1d4ed8;--blue-lt:#dbeafe;--blue-dk:#1e40af;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-ring:#fbbf24;
+  --green:#047857;--green-bg:#ecfdf5;
+  --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;
+  --g400:#94a3b8;--g500:#64748b;--g600:#475569;--g800:#1e293b;
+  --font:'Noto Sans KR',sans-serif;--mono:'IBM Plex Mono','Courier New',monospace;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g100);}
+
+/* ─── HEADER ─── */
+#hdr{height:50px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:300;position:relative;}
+#hdr-logo{color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;}
+#hdr-logo::before{content:'📋';font-size:16px;}
+#hdr-logo small{font-size:11px;font-weight:400;color:#94a3b8;border-left:1px solid #334155;padding-left:10px;}
+.mtabs{display:flex;gap:4px;}
+.mbt{padding:5px 16px;border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.65);border-radius:4px;cursor:pointer;font:500 12px var(--font);transition:all .15s;}
+.mbt:hover{background:rgba(255,255,255,.1);color:#fff;}
+.mbt.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;}
+
+/* ─── NOTICE ─── */
+#notice{padding:7px 0;font-size:12px;font-weight:700;text-align:center;border-bottom:2px solid transparent;letter-spacing:.2px;flex-shrink:0;}
+.nc{background:#dbeafe;color:#1e40af;border-color:#93c5fd;}
+.nr{background:#fef9c3;color:#78350f;border-color:#fde047;}
+
+/* ─── LAYOUT ─── */
+.app{display:flex;height:calc(100vh - 84px);overflow:hidden;}
+.pane{height:100%;display:flex;flex-direction:column;overflow:hidden;}
+.pane-l{width:46%;min-width:360px;border-right:2px solid var(--g200);background:#fff;}
+.pane-r{flex:1;background:var(--g50);}
+.pscrl{flex:1;overflow-y:auto;padding:14px;}
+.ptop{padding:9px 14px;border-bottom:1px solid var(--g200);background:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ptop-t{font-size:13px;font-weight:700;color:var(--navy);}
+.prog-w{display:flex;align-items:center;gap:7px;}
+.prog-b{width:110px;height:5px;background:var(--g200);border-radius:3px;overflow:hidden;}
+.prog-f{height:100%;background:var(--blue);border-radius:3px;transition:width .4s;}
+.prog-p{font-size:11px;color:var(--g400);font-weight:600;min-width:28px;}
+
+/* ─── UPLOAD ─── */
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.up-tag{font-size:11px;font-weight:700;color:var(--navy2);margin-bottom:5px;}
+.up-box{border:2px dashed var(--g300);border-radius:8px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.up-box:hover,.up-box.over{border-color:var(--blue);background:var(--blue-lt);}
+.up-box.done{border-color:var(--green);border-style:solid;background:var(--green-bg);}
+.up-icon{font-size:22px;margin-bottom:3px;}
+.up-lbl{font-size:11px;color:var(--g400);line-height:1.5;}
+.up-fn{font-size:11px;color:var(--green);font-weight:600;line-height:1.4;word-break:break-all;}
+
+/* ─── STMT TABS ─── */
+.stabs{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-bottom:10px;}
+.stab{padding:4px 12px;border:1px solid var(--g300);border-radius:4px;cursor:pointer;font:11.5px var(--font);background:#fff;color:var(--g500);transition:all .15s;}
+.stab:hover{border-color:var(--blue);color:var(--blue);}
+.stab.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600;}
+.stab.dcon.on{background:#1b3a6b!important;border-color:#1b3a6b!important;}
+.stab.dsep.on{background:#064e3b!important;border-color:#064e3b!important;}
+.tab-sep{width:1px;height:16px;background:var(--g300);margin:0 3px;}
+
+/* ─── GUIDANCE BAR ─── */
+#gbar{display:none;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 13px;background:linear-gradient(135deg,#d97706,#92400e);color:#fff;border-radius:7px;margin-bottom:10px;font-size:12px;font-weight:600;box-shadow:0 3px 10px rgba(146,64,14,.3);line-height:1.6;}
+#gbar.on{display:flex;}
+#gcancel{background:rgba(255,255,255,.25);border:none;color:#fff;padding:3px 9px;border-radius:3px;cursor:pointer;font:11px var(--font);white-space:nowrap;flex-shrink:0;}
+#gcancel:hover{background:rgba(255,255,255,.4);}
+
+/* ─── RENDERED TABLES ─── */
+.tblwrap{overflow-x:auto;margin-bottom:8px;}
+.tblwrap table{border-collapse:collapse;font-size:11.5px;width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.tblwrap th{background:var(--g100);font-weight:600;text-align:center;padding:5px 6px;border:1px solid var(--g300);font-size:11px;color:var(--g500);white-space:nowrap;}
+.tblwrap td{border:1px solid var(--g300);padding:4px 6px;vertical-align:middle;font-size:11.5px;transition:background .08s;}
+.tblwrap td.num{text-align:right;font-family:var(--mono);font-size:11px;}
+/* 셀 선택 모드 */
+.sel-mode .tblwrap td.num:not(:empty){cursor:crosshair;}
+.sel-mode .tblwrap td.num:not(:empty):hover{background:#dbeafe!important;outline:1.5px solid #3b82f6;outline-offset:-1.5px;}
+.c-flash{background:#bfdbfe!important;outline:2px solid var(--blue)!important;outline-offset:-2px;}
+.c-rv-hl{background:#fef3c7!important;outline:2px solid var(--amber-ring)!important;outline-offset:-2px;}
+.c-rv-row{background:#fffbeb!important;}
+.stmt-panel{display:none;}
+.stmt-panel.on{display:block;}
+
+/* ─── FORM ─── */
+.fsec{border:1px solid var(--g200);border-radius:8px;overflow:hidden;margin-bottom:14px;}
+.fsec-hdr{background:var(--navy);color:#fff;padding:8px 13px;font-size:12px;font-weight:700;}
+.fsec-sub{background:#e0e7ff;color:#3730a3;padding:4px 13px;font-size:11px;font-weight:600;border-bottom:1px solid #c7d2fe;}
+.ftbl{width:100%;border-collapse:collapse;}
+.ftbl th{background:var(--g50);font-size:11px;font-weight:600;padding:5px 8px;border:1px solid var(--g200);text-align:center;color:var(--g500);}
+.ftbl td{border:1px solid var(--g200);padding:5px 8px;font-size:12px;}
+.ftbl .lbl{color:var(--g800);}
+.fcell{text-align:right;min-width:115px;transition:background .15s;}
+.fcell.hl{background:var(--amber-bg)!important;outline:2.5px solid var(--amber-ring);outline-offset:-2.5px;}
+.fcell.ok{background:var(--green-bg);}
+.ci{display:flex;align-items:center;justify-content:flex-end;gap:4px;}
+.vnum{font-family:var(--mono);font-size:11.5px;}
+.bsel{padding:3px 8px;background:var(--blue);color:#fff;border:none;border-radius:3px;cursor:pointer;font:10.5px var(--font);white-space:nowrap;transition:background .1s;}
+.bsel:hover{background:var(--blue-dk);}
+.bedit{padding:2px 7px;background:#fff;color:var(--g500);border:1px solid var(--g300);border-radius:3px;cursor:pointer;font:10.5px var(--font);}
+.bedit:hover{background:var(--g100);}
+
+/* ─── SUBMIT ─── */
+.sub-bar{padding:12px;text-align:center;border-top:1px solid var(--g200);background:#fff;flex-shrink:0;}
+.bsub{padding:9px 40px;background:var(--navy);color:#fff;border:none;border-radius:6px;font:700 14px var(--font);cursor:pointer;box-shadow:0 2px 6px rgba(11,37,69,.25);transition:background .15s;}
+.bsub:hover{background:var(--navy2);}
+
+/* ─── REVIEWER ─── */
+.rv-v{cursor:pointer;padding:2px 5px;border-radius:3px;font-family:var(--mono);font-size:11.5px;transition:background .1s;}
+.rv-v:hover{background:var(--blue-lt);}
+.rv-v.hl{background:#fef9c3;font-weight:700;outline:1.5px solid var(--amber-ring);}
+
+/* ─── UTILS ─── */
+.empty{text-align:center;color:var(--g400);padding:50px 20px;font-size:13px;line-height:2.2;}
+.empty-icon{font-size:36px;display:block;margin-bottom:6px;}
+.parsing{text-align:center;padding:20px;color:var(--g400);font-size:12px;animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:.9;}50%{opacity:.4;}}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════ -->
+<div id="hdr">
+  <div id="hdr-logo">감사보고서 공시 작성 시스템<small>금융감독원 DART 연계</small></div>
+  <div class="mtabs">
+    <button class="mbt on" onclick="setMode('co')">🏢 상장법인</button>
+    <button class="mbt"    onclick="setMode('rv')">🏛️ 거래소 담당자</button>
+  </div>
+</div>
+<div id="notice" class="nc">⚠️ 이 화면은 상장법인이 공시를 작성하는 화면입니다</div>
+
+<!-- ══ COMPANY MODE ═════════════════════════════════════════════ -->
+<div class="app" id="app-co">
+  <div class="pane pane-l">
+    <div class="ptop">
+      <span class="ptop-t">📄 감사보고서 제출 서식</span>
+      <div class="prog-w">
+        <div class="prog-b"><div class="prog-f" id="prog"></div></div>
+        <span class="prog-p" id="prog-t">0%</span>
+      </div>
+    </div>
+    <div class="pscrl" id="form-body"></div>
+    <div class="sub-bar"><button class="bsub" onclick="doSubmit()">✅ 제출하기</button></div>
+  </div>
+
+  <div class="pane pane-r">
+    <div class="ptop"><span class="ptop-t">📂 DRT 업로드 및 재무제표 확인</span></div>
+    <div class="pscrl" id="viewer-body">
+      <div class="up-grid">
+        <div>
+          <div class="up-tag">🔗 연결감사보고서 DRT</div>
+          <div class="up-box" id="ua-con"
+               onclick="document.getElementById('fi-con').click()"
+               ondragover="ovr(event,'con')" ondragleave="olv('con')" ondrop="odp(event,'con')">
+            <div class="up-icon">📁</div>
+            <div class="up-lbl">클릭 또는 드래그하여 업로드</div>
+          </div>
+          <input type="file" id="fi-con" accept=".drt,.DRT" style="display:none" onchange="ofc(event,'con')">
+        </div>
+        <div>
+          <div class="up-tag">📄 별도감사보고서 DRT</div>
+          <div class="up-box" id="ua-sep"
+               onclick="document.getElementById('fi-sep').click()"
+               ondragover="ovr(event,'sep')" ondragleave="olv('sep')" ondrop="odp(event,'sep')">
+            <div class="up-icon">📁</div>
+            <div class="up-lbl">클릭 또는 드래그하여 업로드</div>
+          </div>
+          <input type="file" id="fi-sep" accept=".drt,.DRT" style="display:none" onchange="ofc(event,'sep')">
+        </div>
+      </div>
+      <div id="gbar">
+        <span id="gtxt"></span>
+        <button id="gcancel" onclick="clearActive()">✕ 취소</button>
+      </div>
+      <div id="sv">
+        <div class="empty"><span class="empty-icon">📊</span>DRT 파일을 업로드하면<br>재무제표가 여기에 표시됩니다</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REVIEWER MODE ════════════════════════════════════════════ -->
+<div class="app" id="app-rv" style="display:none">
+  <div class="pane pane-l">
+    <div class="ptop"><span class="ptop-t">📄 감사보고서 제출 서식 (검토)</span></div>
+    <div class="pscrl" id="rv-form"></div>
+  </div>
+  <div class="pane pane-r">
+    <div class="ptop"><span class="ptop-t">📊 원본 재무제표 확인</span></div>
+    <div class="pscrl" id="rv-viewer">
+      <div class="empty"><span class="empty-icon">🔍</span>왼쪽 서식의 수치를 클릭하면<br>해당 재무제표 항목이 표시됩니다</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// 1. 상수 및 서식 필드 정의
+// ══════════════════════════════════════════════════════════════
+const SNAMES = {BS:'재무상태표',IS:'손익계산서',SE:'자본변동표',CF:'현금흐름표'};
+const PFXMAP = {LBS:'BS',LIS:'IS',LEF:'SE',LCF:'CF'};
+
+// 타이틀 기반 식별 (별도 DRT — INSERTION 태그 없는 경우)
+const TITLE_KEYS = [
+  {k:'BS', ws:['재무상태표','재  무  상  태  표']},
+  {k:'IS', ws:['손익계산서','포괄손익계산서','포  괄  손  익  계  산  서']},
+  {k:'SE', ws:['자본변동표','자  본  변  동  표']},
+  {k:'CF', ws:['현금흐름표','현  금  흐  름  표']},
+];
+
+// ── 서식 필드 구성 (실제 "감사보고서 제출" 서식 기반)
+const SECTIONS = [
+  { id:'con', drt:'con', label:'[연결재무제표 기준]', grps:[
+    { sub:'재무내용 (원)', stmt:'BS', rows:[
+      { lb:'자산총계',  ci:'con_ast_c', pi:'con_ast_p' },
+      { lb:'부채총계',  ci:'con_lib_c', pi:'con_lib_p' },
+      { lb:'자본총계',  ci:'con_eq_c',  pi:'con_eq_p'  },
+      { lb:'자본금',    ci:'con_cap_c', pi:'con_cap_p' },
+    ]},
+    { sub:'손익내용 (원)', stmt:'IS', rows:[
+      { lb:'매출액',                        ci:'con_rev_c', pi:'con_rev_p' },
+      { lb:'영업이익',                      ci:'con_oi_c',  pi:'con_oi_p'  },
+      { lb:'법인세비용차감전계속사업이익',   ci:'con_pbt_c', pi:'con_pbt_p' },
+      { lb:'당기순이익',                    ci:'con_ni_c',  pi:'con_ni_p'  },
+      { lb:'지배기업 소유주지분 순이익',    ci:'con_pni_c', pi:'con_pni_p' },
+    ]},
+  ]},
+  { id:'sep', drt:'sep', label:'[별도재무제표 기준]', grps:[
+    { sub:'재무내용 (원)', stmt:'BS', rows:[
+      { lb:'자산총계', ci:'sep_ast_c', pi:'sep_ast_p' },
+      { lb:'부채총계', ci:'sep_lib_c', pi:'sep_lib_p' },
+      { lb:'자본총계', ci:'sep_eq_c',  pi:'sep_eq_p'  },
+      { lb:'자본금',   ci:'sep_cap_c', pi:'sep_cap_p' },
+    ]},
+    { sub:'손익내용 (원)', stmt:'IS', rows:[
+      { lb:'매출액',                        ci:'sep_rev_c', pi:'sep_rev_p' },
+      { lb:'영업이익',                      ci:'sep_oi_c',  pi:'sep_oi_p'  },
+      { lb:'법인세비용차감전계속사업이익',   ci:'sep_pbt_c', pi:'sep_pbt_p' },
+      { lb:'당기순이익',                    ci:'sep_ni_c',  pi:'sep_ni_p'  },
+    ]},
+  ]},
+  // 자본잠식률 — 연결 재무상태표의 '지배기업소유주지분' 행 사용
+  { id:'csi', drt:'con', label:'[자본잠식률]', grps:[
+    { sub:'자본잠식률 관련 수치 (연결 재무상태표 기준)', stmt:'BS', rows:[
+      { lb:'자기자본 [비지배지분 제외]', ci:'csi_nci_c', pi:'csi_nci_p' },
+      { lb:'자본금 (연결기준)',           ci:'csi_cap_c', pi:'csi_cap_p' },
+    ]},
+  ]},
+];
+
+// 역조회 테이블
+const META = {};
+for (const sec of SECTIONS)
+  for (const g of sec.grps)
+    for (const r of g.rows) {
+      META[r.ci]={lb:r.lb,period:'당해사업연도',stmt:g.stmt,drt:sec.drt};
+      META[r.pi]={lb:r.lb,period:'직전사업연도',stmt:g.stmt,drt:sec.drt};
+    }
+
+const ALL_IDS = SECTIONS.flatMap(s=>s.grps.flatMap(g=>g.rows.flatMap(r=>[r.ci,r.pi])));
+
+// ══════════════════════════════════════════════════════════════
+// 2. 앱 상태
+// ══════════════════════════════════════════════════════════════
+const S = {
+  mode:'co',
+  drt:{con:null,sep:null},   // 파싱된 XMLDoc
+  stmts:{con:null,sep:null}, // 추출된 재무제표 노드
+  data:{},                   // fieldId → 값 문자열
+  cellInfo:{},               // fieldId → {drt,stmt,tIdx,rIdx,cIdx}
+  active:null,               // 현재 활성화된 fieldId
+};
+
+// ══════════════════════════════════════════════════════════════
+// 3. 모드 전환
+// ══════════════════════════════════════════════════════════════
+function setMode(m) {
+  S.mode=m;
+  document.getElementById('app-co').style.display=m==='co'?'flex':'none';
+  document.getElementById('app-rv').style.display=m==='rv'?'flex':'none';
+  document.querySelectorAll('.mbt').forEach((b,i)=>b.classList.toggle('on',(m==='co'&&i===0)||(m==='rv'&&i===1)));
+  const n=document.getElementById('notice');
+  if(m==='co'){
+    n.className='nc';n.textContent='⚠️ 이 화면은 상장법인이 공시를 작성하는 화면입니다';
+  } else {
+    n.className='nr';n.textContent='🏛️ 이 화면은 거래소 담당자가 공시를 검토하는 화면입니다';
+    buildReviewer();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// 4. DRT 파싱
+// ══════════════════════════════════════════════════════════════
+async function parseDRT(file) {
+  const u8=new Uint8Array(await file.arrayBuffer());
+  let pk=-1;
+  for(let i=0;i<u8.length-3;i++){
+    if(u8[i]===0x50&&u8[i+1]===0x4B&&u8[i+2]===0x03&&u8[i+3]===0x04){pk=i;break;}
+  }
+  if(pk<0)throw new Error('ZIP 서명을 찾을 수 없습니다');
+  const oz=await JSZip.loadAsync(u8.slice(pk));
+  let dsdBuf=null;
+  for(const[n,f]of Object.entries(oz.files)){
+    if(n.toLowerCase().endsWith('.dsd')){dsdBuf=await f.async('arraybuffer');break;}
+  }
+  if(!dsdBuf)throw new Error('.dsd 파일을 찾을 수 없습니다');
+  const iz=await JSZip.loadAsync(dsdBuf);
+  const cf=iz.files['contents.xml'];
+  if(!cf)throw new Error('contents.xml을 찾을 수 없습니다');
+  return new DOMParser().parseFromString(await cf.async('text'),'text/xml');
+}
+
+function extractStmts(xmlDoc) {
+  const body=xmlDoc.querySelector('BODY');
+  if(!body)return null;
+  let sec=null;
+  for(const s of body.querySelectorAll('SECTION-1')){
+    const t=s.querySelector('TITLE');
+    if(t&&t.textContent.includes('재')){sec=s;break;}
+  }
+  if(!sec)return null;
+
+  const kids=Array.from(sec.children);
+
+  // INSERTION 태그로 순서 확인 (연결 DRT 방식)
+  const order=[];
+  for(const c of kids){
+    if(c.tagName==='INSERTION'){
+      const lib=c.querySelector('LIBRARYLIST')?.textContent||'';
+      for(const[p,k]of Object.entries(PFXMAP)){if(lib.includes(p)){order.push(k);break;}}
+    }
+  }
+
+  // PGBRK 기준 TABLE 그룹화
+  const groups=[],cur=[];
+  for(const c of kids){
+    if(c.tagName==='TABLE')cur.push(c);
+    else if(c.tagName==='PGBRK'&&cur.length){groups.push([...cur]);cur.length=0;}
+  }
+  if(cur.length)groups.push([...cur]);
+
+  // ── 방식 A: INSERTION 기반 (연결 DRT)
+  if(order.length>0){
+    const fs=groups.slice(-order.length);
+    const res={};
+    order.forEach((k,i)=>{res[k]=fs[i]||[];});
+    return res;
+  }
+
+  // ── 방식 B: 타이틀 텍스트 기반 (별도 DRT 등 INSERTION 없는 경우)
+  const res={};
+  for(const grp of groups.slice(1)){ // 첫 그룹(표지) 제외
+    const titleText=(grp[0]?.textContent||'').replace(/\s/g,'');
+    for(const tm of TITLE_KEYS){
+      if(tm.ws.some(w=>titleText.includes(w.replace(/\s/g,'')))){
+        res[tm.k]=grp;break;
+      }
+    }
+  }
+  return Object.keys(res).length>0?res:null;
+}
+
+// ══════════════════════════════════════════════════════════════
+// 5. 파일 업로드 핸들러
+// ══════════════════════════════════════════════════════════════
+function ovr(e,t){e.preventDefault();document.getElementById('ua-'+t).classList.add('over');}
+function olv(t){document.getElementById('ua-'+t).classList.remove('over');}
+function odp(e,t){e.preventDefault();olv(t);const f=e.dataTransfer.files[0];if(f)prcFile(f,t);}
+function ofc(e,t){const f=e.target.files[0];if(f)prcFile(f,t);}
+
+async function prcFile(file,drt){
+  const ua=document.getElementById('ua-'+drt);
+  ua.className='up-box';
+  ua.innerHTML='<div class="parsing">⚙️ 파싱 중...</div>';
+  try{
+    const xml=await parseDRT(file);
+    const stmts=extractStmts(xml);
+    if(!stmts||!Object.keys(stmts).length)throw new Error('재무제표를 찾을 수 없습니다');
+    S.drt[drt]=xml;S.stmts[drt]=stmts;
+    ua.className='up-box done';
+    const nm=file.name.length>34?file.name.slice(0,32)+'…':file.name;
+    ua.innerHTML=`<div class="up-icon">✅</div><div class="up-fn">${nm}</div>`;
+    renderViewer(drt,Object.keys(stmts)[0]);
+  }catch(err){
+    ua.className='up-box';
+    ua.innerHTML=`<div class="up-icon" style="font-size:18px">❌</div><div class="up-lbl" style="color:#b91c1c;font-weight:600">${err.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// 6. XML → HTML 테이블 변환
+// ══════════════════════════════════════════════════════════════
+function gTxt(el){
+  let t='';
+  for(const n of el.childNodes)t+=(n.nodeType===3)?n.textContent:gTxt(n);
+  return t.replace(/\r?\n/g,'').trim();
+}
+
+function isNumCell(txt){
+  // 숫자, 쉼표, 괄호(음수), 공백, 마이너스만 있는 셀
+  return /^[\-\d,\(\)\s]+$/.test(txt) && txt.replace(/[\s\-\(\),]/g,'').length>0;
+}
+
+function xmlTblH(tbl, drt, stmt, tIdx){
+  let h='<table>';
+  const thead=tbl.querySelector('THEAD');
+  if(thead){
+    h+='<thead>';
+    for(const tr of thead.querySelectorAll('TR')){
+      h+='<tr>';
+      for(const td of tr.children){
+        const cs=td.getAttribute('COLSPAN')||1, rs=td.getAttribute('ROWSPAN')||1;
+        h+=`<th colspan="${cs}" rowspan="${rs}">${gTxt(td)}</th>`;
+      }
+      h+='</tr>';
+    }
+    h+='</thead>';
+  }
+  const tbody=tbl.querySelector('TBODY');
+  if(tbody){
+    h+='<tbody>';
+    let ri=0;
+    for(const tr of tbody.querySelectorAll('TR')){
+      h+='<tr>';let ci=0;
+      for(const td of tr.children){
+        const cs=td.getAttribute('COLSPAN')||1, rs=td.getAttribute('ROWSPAN')||1;
+        const txt=gTxt(td);
+        const cn=isNumCell(txt)?'num':'';
+        h+=`<td colspan="${cs}" rowspan="${rs}" class="${cn}"
+             data-drt="${drt}" data-stmt="${stmt}"
+             data-ti="${tIdx}" data-ri="${ri}" data-ci="${ci}">${txt}</td>`;
+        ci++;
+      }
+      h+='</tr>';ri++;
+    }
+    h+='</tbody>';
+  }
+  return h+'</table>';
+}
+
+// ══════════════════════════════════════════════════════════════
+// 7. 뷰어 렌더링
+// ══════════════════════════════════════════════════════════════
+function renderViewer(drt,stmt){
+  if(!S.stmts[drt])return;
+  const stmts=S.stmts[drt];
+  const keys=Object.keys(stmts).filter(k=>stmts[k]?.length);
+  if(!keys.includes(stmt))stmt=keys[0]||'BS';
+
+  let h='<div class="stabs">';
+  if(S.drt.con||S.drt.sep){
+    if(S.drt.con)h+=`<button class="stab dcon ${drt==='con'?'on':''}" onclick="renderViewer('con','${stmt}')">연결</button>`;
+    if(S.drt.sep)h+=`<button class="stab dsep ${drt==='sep'?'on':''}" onclick="renderViewer('sep','${stmt}')">별도</button>`;
+    h+=`<div class="tab-sep"></div>`;
+  }
+  for(const k of keys)
+    h+=`<button class="stab ${k===stmt?'on':''}" onclick="renderViewer('${drt}','${k}')">${SNAMES[k]||k}</button>`;
+  h+='</div>';
+
+  for(const k of keys){
+    h+=`<div class="stmt-panel ${k===stmt?'on':''}" id="sp-${drt}-${k}">`;
+    (stmts[k]||[]).forEach((t,i)=>{h+=`<div class="tblwrap">${xmlTblH(t,drt,k,i)}</div>`;});
+    h+='</div>';
+  }
+
+  const sv=document.getElementById('sv');
+  sv.innerHTML=h;
+  if(S.active)sv.classList.add('sel-mode');
+
+  // mouseup 이벤트: 부분 드래그여도 셀 전체 값 캡처
+  sv.querySelectorAll('td.num').forEach(c=>c.addEventListener('mouseup',()=>onPick(c)));
+}
+
+// ══════════════════════════════════════════════════════════════
+// 8. 셀 선택 로직
+// ══════════════════════════════════════════════════════════════
+function activateField(fid){
+  clearActive();
+  S.active=fid;
+  const m=META[fid];if(!m)return;
+
+  // 서식 셀 강조
+  document.querySelector(`[data-fid="${fid}"]`)?.classList.add('hl');
+
+  // 안내 배너
+  document.getElementById('gtxt').textContent=
+    `📌 오른쪽 ${SNAMES[m.stmt]}에서 「${m.lb}」 ${m.period} 값을 드래그하여 선택하세요`;
+  document.getElementById('gbar').classList.add('on');
+
+  // 해당 DRT·statement로 자동 전환
+  if(S.stmts[m.drt]?.[m.stmt]) renderViewer(m.drt,m.stmt);
+  document.getElementById('sv').classList.add('sel-mode');
+}
+
+function clearActive(){
+  if(S.active){
+    document.querySelector(`[data-fid="${S.active}"]`)?.classList.remove('hl');
+  }
+  S.active=null;
+  document.getElementById('gbar').classList.remove('on');
+  document.getElementById('sv').classList.remove('sel-mode');
+  document.querySelectorAll('.c-flash').forEach(c=>c.classList.remove('c-flash'));
+}
+
+function onPick(cell){
+  if(!S.active)return;
+  // 셀 전체 텍스트 캡처 (드래그로 일부만 선택해도 전체 값 가져옴)
+  const val=cell.textContent.trim();
+  if(!val||val==='-')return;
+
+  const fid=S.active;
+  S.data[fid]=val;
+  S.cellInfo[fid]={
+    drt:cell.dataset.drt, stmt:cell.dataset.stmt,
+    tIdx:+cell.dataset.ti, rIdx:+cell.dataset.ri, cIdx:+cell.dataset.ci,
+  };
+
+  cell.classList.add('c-flash');
+  setTimeout(()=>cell.classList.remove('c-flash'),900);
+
+  const fc=document.querySelector(`[data-fid="${fid}"]`);
+  if(fc){fc.className='fcell ok';fc.innerHTML=filledH(fid,val);}
+
+  clearActive();
+  updProg();
+}
+
+function editField(fid){
+  S.data[fid]=null;delete S.cellInfo[fid];
+  const fc=document.querySelector(`[data-fid="${fid}"]`);
+  if(fc){fc.className='fcell';fc.innerHTML=emptyH(fid);}
+  updProg();
+}
+
+const filledH=(fid,val)=>
+  `<div class="ci"><span class="vnum">${fmtN(val)}</span><button class="bedit" onclick="editField('${fid}')">수정하기</button></div>`;
+const emptyH=(fid)=>
+  `<button class="bsel" onclick="activateField('${fid}')">선택</button>`;
+
+function fmtN(v){
+  if(!v)return'';
+  const neg=v.trim().startsWith('(')||v.trim().startsWith('-');
+  const n=parseInt(v.replace(/[^\d]/g,''),10);
+  if(isNaN(n))return v;
+  const s=n.toLocaleString('ko-KR');
+  return neg?`(${s})`:s;
+}
+
+// ══════════════════════════════════════════════════════════════
+// 9. 서식 렌더링
+// ══════════════════════════════════════════════════════════════
+function buildForm(){
+  let h='';
+  for(const sec of SECTIONS){
+    h+=`<div class="fsec"><div class="fsec-hdr">${sec.label}</div>`;
+    for(const g of sec.grps){
+      h+=`<div class="fsec-sub">${g.sub}</div>
+        <table class="ftbl">
+          <tr>
+            <th style="width:42%">항목</th>
+            <th style="width:29%">당해사업연도 (원)</th>
+            <th style="width:29%">직전사업연도 (원)</th>
+          </tr>`;
+      for(const r of g.rows){
+        const cv=S.data[r.ci],pv=S.data[r.pi];
+        h+=`<tr>
+          <td class="lbl">${r.lb}</td>
+          <td class="fcell ${cv?'ok':''}" data-fid="${r.ci}">
+            ${cv?filledH(r.ci,cv):emptyH(r.ci)}
+          </td>
+          <td class="fcell ${pv?'ok':''}" data-fid="${r.pi}">
+            ${pv?filledH(r.pi,pv):emptyH(r.pi)}
+          </td>
+        </tr>`;
+      }
+      h+='</table>';
+    }
+    h+='</div>';
+  }
+  document.getElementById('form-body').innerHTML=h;
+  updProg();
+}
+
+function updProg(){
+  const n=ALL_IDS.filter(id=>S.data[id]).length;
+  const pct=Math.round(n/ALL_IDS.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-t').textContent=pct+'%';
+}
+
+// ══════════════════════════════════════════════════════════════
+// 10. 제출
+// ══════════════════════════════════════════════════════════════
+function doSubmit(){
+  const n=ALL_IDS.filter(id=>S.data[id]).length;
+  const msg=n<ALL_IDS.length
+    ?`미입력 항목이 ${ALL_IDS.length-n}개 있습니다.\n그래도 제출하시겠습니까?`
+    :`${n}개 항목이 모두 입력되었습니다.\n공시를 제출하시겠습니까?`;
+  if(confirm(msg))alert('✅ 공시가 성공적으로 제출되었습니다.\n\n접수번호: '+(Date.now().toString(36).toUpperCase()));
+}
+
+// ══════════════════════════════════════════════════════════════
+// 11. 거래소 담당자 모드
+// ══════════════════════════════════════════════════════════════
+function buildReviewer(){
+  // 서식 (좌측)
+  const hasData=ALL_IDS.some(id=>S.data[id]);
+  if(!hasData){
+    document.getElementById('rv-form').innerHTML=
+      '<div class="empty"><span class="empty-icon">📝</span>상장법인 화면에서<br>먼저 데이터를 입력해 주세요</div>';
+  } else {
+    let fh='';
+    for(const sec of SECTIONS){
+      fh+=`<div class="fsec"><div class="fsec-hdr">${sec.label}</div>`;
+      for(const g of sec.grps){
+        fh+=`<div class="fsec-sub">${g.sub}</div>
+          <table class="ftbl">
+            <tr>
+              <th style="width:42%">항목</th>
+              <th style="width:29%">당해사업연도 (원)</th>
+              <th style="width:29%">직전사업연도 (원)</th>
+            </tr>`;
+        for(const r of g.rows){
+          const cv=S.data[r.ci],pv=S.data[r.pi];
+          fh+=`<tr>
+            <td class="lbl">${r.lb}</td>
+            <td style="text-align:right;padding:5px 8px;border:1px solid var(--g200);">
+              ${cv?`<span class="rv-v" id="rv-${r.ci}" onclick="rvClick('${r.ci}')">${fmtN(cv)}</span>`:'<span style="color:var(--g400)">—</span>'}
+            </td>
+            <td style="text-align:right;padding:5px 8px;border:1px solid var(--g200);">
+              ${pv?`<span class="rv-v" id="rv-${r.pi}" onclick="rvClick('${r.pi}')">${fmtN(pv)}</span>`:'<span style="color:var(--g400)">—</span>'}
+            </td>
+          </tr>`;
+        }
+        fh+='</table>';
+      }
+      fh+='</div>';
+    }
+    document.getElementById('rv-form').innerHTML=fh;
+  }
+
+  // 뷰어 초기 렌더 (우측)
+  const drt=S.stmts.con?'con':(S.stmts.sep?'sep':null);
+  if(drt){buildRvViewer(drt,Object.keys(S.stmts[drt]||{})[0]||'BS');}
+}
+
+function buildRvViewer(drt,stmt){
+  const stmts=S.stmts[drt];if(!stmts)return;
+  const keys=Object.keys(stmts).filter(k=>stmts[k]?.length);
+  if(!keys.includes(stmt))stmt=keys[0];
+
+  let h='<div class="stabs">';
+  if(S.drt.con)h+=`<button class="stab dcon ${drt==='con'?'on':''}" onclick="buildRvViewer('con','${stmt}')">연결</button>`;
+  if(S.drt.sep)h+=`<button class="stab dsep ${drt==='sep'?'on':''}" onclick="buildRvViewer('sep','${stmt}')">별도</button>`;
+  if(S.drt.con||S.drt.sep)h+=`<div class="tab-sep"></div>`;
+  for(const k of keys)
+    h+=`<button class="stab ${k===stmt?'on':''}" onclick="buildRvViewer('${drt}','${k}')">${SNAMES[k]||k}</button>`;
+  h+='</div>';
+
+  for(const k of keys){
+    h+=`<div class="stmt-panel ${k===stmt?'on':''}" id="rvp-${drt}-${k}">`;
+    (stmts[k]||[]).forEach((tbl,tIdx)=>{
+      let t='<div class="tblwrap"><table>';
+      const thead=tbl.querySelector('THEAD');
+      if(thead){
+        t+='<thead>';
+        for(const tr of thead.querySelectorAll('TR')){
+          t+='<tr>';
+          for(const td of tr.children){
+            const cs=td.getAttribute('COLSPAN')||1,rs=td.getAttribute('ROWSPAN')||1;
+            t+=`<th colspan="${cs}" rowspan="${rs}">${gTxt(td)}</th>`;
+          }
+          t+='</tr>';
+        }
+        t+='</thead>';
+      }
+      const tbody=tbl.querySelector('TBODY');
+      if(tbody){
+        t+='<tbody>';let ri=0;
+        for(const tr of tbody.querySelectorAll('TR')){
+          t+='<tr>';let ci=0;
+          for(const td of tr.children){
+            const cs=td.getAttribute('COLSPAN')||1,rs=td.getAttribute('ROWSPAN')||1;
+            const txt=gTxt(td);
+            const cn=isNumCell(txt)?'num':'';
+            t+=`<td id="rvc-${drt}-${k}-${tIdx}-${ri}-${ci}"
+                   colspan="${cs}" rowspan="${rs}" class="${cn}">${txt}</td>`;
+            ci++;
+          }
+          t+='</tr>';ri++;
+        }
+        t+='</tbody>';
+      }
+      t+='</table></div>';h+=t;
+    });
+    h+='</div>';
+  }
+  document.getElementById('rv-viewer').innerHTML=h;
+}
+
+function rvClick(fid){
+  // 이전 하이라이트 초기화
+  document.querySelectorAll('.rv-v').forEach(e=>e.classList.remove('hl'));
+  document.querySelectorAll('.c-rv-hl,.c-rv-row').forEach(c=>{
+    c.classList.remove('c-rv-hl','c-rv-row');
+  });
+
+  document.getElementById('rv-'+fid)?.classList.add('hl');
+
+  const info=S.cellInfo[fid];
+  if(!info)return;
+
+  buildRvViewer(info.drt,info.stmt);
+  requestAnimationFrame(()=>{
+    document.getElementById('rv-'+fid)?.classList.add('hl');
+    const cell=document.getElementById(
+      `rvc-${info.drt}-${info.stmt}-${info.tIdx}-${info.rIdx}-${info.cIdx}`
+    );
+    if(cell){
+      cell.classList.add('c-rv-hl');
+      const tr=cell.closest('tr');
+      if(tr)for(const td of tr.children){if(td!==cell)td.classList.add('c-rv-row');}
+      cell.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// 초기화
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',buildForm);
+</script>
+</body>
+</html>

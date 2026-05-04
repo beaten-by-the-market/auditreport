@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>감사보고서 제출 공시 작성</title>
+<title>감사보고서 공시 작성 시스템</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
@@ -72,18 +72,60 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
 #gcancel{background:rgba(255,255,255,.25);border:none;color:#fff;padding:3px 9px;border-radius:3px;cursor:pointer;font:11px var(--font);white-space:nowrap;flex-shrink:0;}
 #gcancel:hover{background:rgba(255,255,255,.4);}
 
-/* ─── RENDERED TABLES ─── */
-.tblwrap{overflow-x:auto;margin-bottom:8px;}
-.tblwrap table{border-collapse:collapse;font-size:11.5px;width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);}
-.tblwrap th{background:var(--g100);font-weight:600;text-align:center;padding:5px 6px;border:1px solid var(--g300);font-size:11px;color:var(--g500);white-space:nowrap;}
-.tblwrap td{border:1px solid var(--g300);padding:4px 6px;vertical-align:middle;font-size:11.5px;transition:background .08s;}
-.tblwrap td.num{text-align:right;font-family:var(--mono);font-size:11px;}
+/* ─── DART 렌더링 CSS (DART 뷰어 재현) ─── */
+.dart-view{
+  background:#fff;
+  padding:10px;
+  font-family:gulim,돋움,'Malgun Gothic',sans-serif;
+  font-size:12pt;
+  word-break:break-all;
+  color:#000;
+  overflow-x:auto;
+}
+.dart-view TABLE.TABLE{
+  table-layout:fixed;
+  font:11pt gulim,돋움,'Malgun Gothic',sans-serif;
+  border-collapse:collapse;
+  border:1px solid black;
+  color:#666666;
+  margin-bottom:6px;
+}
+.dart-view TABLE.nb{border-style:none !important; border:none !important;}
+.dart-view TABLE.nb TD, .dart-view TABLE.nb TH{border:none;}
+.dart-view .TH,
+.dart-view THEAD > TR > TD{
+  font:11pt/1.6em gulim,돋움,'Malgun Gothic',sans-serif;
+  background-color:#dcdcdc;
+  border-color:gray;
+  padding:2px 4px 0 4px;
+}
+.dart-view .TD{
+  font:11pt/1.6em gulim,돋움,'Malgun Gothic',sans-serif;
+  border-color:gray;
+  padding:2px 4px 0 4px;
+}
+.dart-view P{font:12pt/1.6em gulim,돋움,'Malgun Gothic',sans-serif;color:#000;margin:0;}
+.dart-view P.SECTION-1{font:18pt/1.6em gulim,돋움,sans-serif;text-align:center;color:#035fa3;font-weight:bold;white-space:nowrap;}
+.dart-view P.SECTION-2{font:16pt/1.6em gulim,돋움,sans-serif;text-align:left;color:#038ed5;font-weight:bold;white-space:nowrap;}
+.dart-view P.SECTION-3{font:14pt/1.6em gulim,돋움,sans-serif;text-align:left;color:#333;}
+.dart-view P.COVER-TITLE{font:28pt/1.6em gulim,돋움,sans-serif;text-align:center;color:#ff8625;font-weight:bold;}
+.dart-view P.DESCRIPTION{font:12pt/1.6em gulim,돋움,sans-serif;text-align:left;color:#324a58;}
+.dart-view P.PGBRK{height:24px;}
+.dart-view SPAN.HIGHLIGHT{background-color:#ffff00;}
+
 /* 셀 선택 모드 */
-.sel-mode .tblwrap td.num:not(:empty){cursor:crosshair;}
-.sel-mode .tblwrap td.num:not(:empty):hover{background:#dbeafe!important;outline:1.5px solid #3b82f6;outline-offset:-1.5px;}
+.sel-mode .dart-view td[data-ri][align="RIGHT"]:not(:empty),
+.sel-mode .dart-view td[data-ri].num:not(:empty){cursor:crosshair;}
+.sel-mode .dart-view td[data-ri][align="RIGHT"]:not(:empty):hover,
+.sel-mode .dart-view td[data-ri].num:not(:empty):hover{
+  background:#dbeafe!important;
+  outline:1.5px solid #3b82f6;
+  outline-offset:-1.5px;
+}
 .c-flash{background:#bfdbfe!important;outline:2px solid var(--blue)!important;outline-offset:-2px;}
 .c-rv-hl{background:#fef3c7!important;outline:2px solid var(--amber-ring)!important;outline-offset:-2px;}
 .c-rv-row{background:#fffbeb!important;}
+
 .stmt-panel{display:none;}
 .stmt-panel.on{display:block;}
 
@@ -106,9 +148,12 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
 .bedit:hover{background:var(--g100);}
 
 /* ─── SUBMIT ─── */
-.sub-bar{padding:12px;text-align:center;border-top:1px solid var(--g200);background:#fff;flex-shrink:0;}
-.bsub{padding:9px 40px;background:var(--navy);color:#fff;border:none;border-radius:6px;font:700 14px var(--font);cursor:pointer;box-shadow:0 2px 6px rgba(11,37,69,.25);transition:background .15s;}
+.sub-bar{padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid var(--g200);background:#fff;flex-shrink:0;}
+.bsub{padding:9px 28px;background:var(--navy);color:#fff;border:none;border-radius:6px;font:700 14px var(--font);cursor:pointer;box-shadow:0 2px 6px rgba(11,37,69,.25);transition:background .15s;}
 .bsub:hover{background:var(--navy2);}
+.bksd{padding:9px 18px;background:#065f46;color:#fff;border:none;border-radius:6px;font:600 13px var(--font);cursor:pointer;box-shadow:0 2px 6px rgba(6,95,70,.25);transition:background .15s;display:flex;align-items:center;gap:5px;}
+.bksd:hover{background:#047857;}
+.bksd:disabled{background:#94a3b8;cursor:not-allowed;box-shadow:none;}
 
 /* ─── REVIEWER ─── */
 .rv-v{cursor:pointer;padding:2px 5px;border-radius:3px;font-family:var(--mono);font-size:11.5px;transition:background .1s;}
@@ -124,7 +169,7 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
 </head>
 <body>
 
-<!-- ══ HEADER ══════════════════════════════════════════════════ -->
+<!-- ══ HEADER ══ -->
 <div id="hdr">
   <div id="hdr-logo">감사보고서 공시 작성 시스템<small>금융감독원 DART 연계</small></div>
   <div class="mtabs">
@@ -134,7 +179,7 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
 </div>
 <div id="notice" class="nc">⚠️ 이 화면은 상장법인이 공시를 작성하는 화면입니다</div>
 
-<!-- ══ COMPANY MODE ═════════════════════════════════════════════ -->
+<!-- ══ COMPANY MODE ══ -->
 <div class="app" id="app-co">
   <div class="pane pane-l">
     <div class="ptop">
@@ -145,7 +190,12 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
       </div>
     </div>
     <div class="pscrl" id="form-body"></div>
-    <div class="sub-bar"><button class="bsub" onclick="doSubmit()">✅ 제출하기</button></div>
+    <div class="sub-bar">
+      <button class="bsub" onclick="doSubmit()">✅ 제출하기</button>
+      <button class="bksd" id="btn-ksd" onclick="saveKSD()" title="별도재무제표 8개 항목을 KSD 파일로 저장">
+        💾 저장하기 (KSD)
+      </button>
+    </div>
   </div>
 
   <div class="pane pane-r">
@@ -184,7 +234,7 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
   </div>
 </div>
 
-<!-- ══ REVIEWER MODE ════════════════════════════════════════════ -->
+<!-- ══ REVIEWER MODE ══ -->
 <div class="app" id="app-rv" style="display:none">
   <div class="pane pane-l">
     <div class="ptop"><span class="ptop-t">📄 감사보고서 제출 서식 (검토)</span></div>
@@ -199,21 +249,18 @@ body{font-family:var(--font);font-size:13px;color:var(--g800);background:var(--g
 </div>
 
 <script>
-// ══════════════════════════════════════════════════════════════
-// 1. 상수 및 서식 필드 정의
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// 1. 서식 필드 정의 (연결 / 별도만)
+// ══════════════════════════════════════════════════════════
 const SNAMES = {BS:'재무상태표',IS:'손익계산서',SE:'자본변동표',CF:'현금흐름표'};
 const PFXMAP = {LBS:'BS',LIS:'IS',LEF:'SE',LCF:'CF'};
-
-// 타이틀 기반 식별 (별도 DRT — INSERTION 태그 없는 경우)
 const TITLE_KEYS = [
-  {k:'BS', ws:['재무상태표','재  무  상  태  표']},
+  {k:'BS', ws:['재무상태표','재  무  상  태  표','재 무 상 태 표']},
   {k:'IS', ws:['손익계산서','포괄손익계산서','포  괄  손  익  계  산  서']},
-  {k:'SE', ws:['자본변동표','자  본  변  동  표']},
-  {k:'CF', ws:['현금흐름표','현  금  흐  름  표']},
+  {k:'SE', ws:['자본변동표','자  본  변  동  표','자 본 변 동 표']},
+  {k:'CF', ws:['현금흐름표','현  금  흐  름  표','현 금 흐 름 표']},
 ];
 
-// ── 서식 필드 구성 (실제 "감사보고서 제출" 서식 기반)
 const SECTIONS = [
   { id:'con', drt:'con', label:'[연결재무제표 기준]', grps:[
     { sub:'재무내용 (원)', stmt:'BS', rows:[
@@ -244,16 +291,8 @@ const SECTIONS = [
       { lb:'당기순이익',                    ci:'sep_ni_c',  pi:'sep_ni_p'  },
     ]},
   ]},
-  // 자본잠식률 — 연결 재무상태표의 '지배기업소유주지분' 행 사용
-  { id:'csi', drt:'con', label:'[자본잠식률]', grps:[
-    { sub:'자본잠식률 관련 수치 (연결 재무상태표 기준)', stmt:'BS', rows:[
-      { lb:'자기자본 [비지배지분 제외]', ci:'csi_nci_c', pi:'csi_nci_p' },
-      { lb:'자본금 (연결기준)',           ci:'csi_cap_c', pi:'csi_cap_p' },
-    ]},
-  ]},
 ];
 
-// 역조회 테이블
 const META = {};
 for (const sec of SECTIONS)
   for (const g of sec.grps)
@@ -264,21 +303,21 @@ for (const sec of SECTIONS)
 
 const ALL_IDS = SECTIONS.flatMap(s=>s.grps.flatMap(g=>g.rows.flatMap(r=>[r.ci,r.pi])));
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 2. 앱 상태
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 const S = {
   mode:'co',
-  drt:{con:null,sep:null},   // 파싱된 XMLDoc
-  stmts:{con:null,sep:null}, // 추출된 재무제표 노드
-  data:{},                   // fieldId → 값 문자열
-  cellInfo:{},               // fieldId → {drt,stmt,tIdx,rIdx,cIdx}
-  active:null,               // 현재 활성화된 fieldId
+  drt:{con:null,sep:null},
+  stmts:{con:null,sep:null},
+  data:{},
+  cellInfo:{},
+  active:null,
 };
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 3. 모드 전환
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function setMode(m) {
   S.mode=m;
   document.getElementById('app-co').style.display=m==='co'?'flex':'none';
@@ -293,9 +332,9 @@ function setMode(m) {
   }
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 4. DRT 파싱
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 async function parseDRT(file) {
   const u8=new Uint8Array(await file.arrayBuffer());
   let pk=-1;
@@ -326,8 +365,6 @@ function extractStmts(xmlDoc) {
   if(!sec)return null;
 
   const kids=Array.from(sec.children);
-
-  // INSERTION 태그로 순서 확인 (연결 DRT 방식)
   const order=[];
   for(const c of kids){
     if(c.tagName==='INSERTION'){
@@ -336,7 +373,6 @@ function extractStmts(xmlDoc) {
     }
   }
 
-  // PGBRK 기준 TABLE 그룹화
   const groups=[],cur=[];
   for(const c of kids){
     if(c.tagName==='TABLE')cur.push(c);
@@ -344,17 +380,15 @@ function extractStmts(xmlDoc) {
   }
   if(cur.length)groups.push([...cur]);
 
-  // ── 방식 A: INSERTION 기반 (연결 DRT)
   if(order.length>0){
     const fs=groups.slice(-order.length);
-    const res={};
-    order.forEach((k,i)=>{res[k]=fs[i]||[];});
+    const res={};order.forEach((k,i)=>{res[k]=fs[i]||[];});
     return res;
   }
 
-  // ── 방식 B: 타이틀 텍스트 기반 (별도 DRT 등 INSERTION 없는 경우)
+  // 타이틀 기반 (별도 DRT)
   const res={};
-  for(const grp of groups.slice(1)){ // 첫 그룹(표지) 제외
+  for(const grp of groups.slice(1)){
     const titleText=(grp[0]?.textContent||'').replace(/\s/g,'');
     for(const tm of TITLE_KEYS){
       if(tm.ws.some(w=>titleText.includes(w.replace(/\s/g,'')))){
@@ -365,9 +399,9 @@ function extractStmts(xmlDoc) {
   return Object.keys(res).length>0?res:null;
 }
 
-// ══════════════════════════════════════════════════════════════
-// 5. 파일 업로드 핸들러
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// 5. 파일 핸들러
+// ══════════════════════════════════════════════════════════
 function ovr(e,t){e.preventDefault();document.getElementById('ua-'+t).classList.add('over');}
 function olv(t){document.getElementById('ua-'+t).classList.remove('over');}
 function odp(e,t){e.preventDefault();olv(t);const f=e.dataTransfer.files[0];if(f)prcFile(f,t);}
@@ -392,60 +426,103 @@ async function prcFile(file,drt){
   }
 }
 
-// ══════════════════════════════════════════════════════════════
-// 6. XML → HTML 테이블 변환
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// 6. DART 재현 렌더링 (원본 속성 보존)
+// ══════════════════════════════════════════════════════════
 function gTxt(el){
   let t='';
   for(const n of el.childNodes)t+=(n.nodeType===3)?n.textContent:gTxt(n);
   return t.replace(/\r?\n/g,'').trim();
 }
 
-function isNumCell(txt){
-  // 숫자, 쉼표, 괄호(음수), 공백, 마이너스만 있는 셀
-  return /^[\-\d,\(\)\s]+$/.test(txt) && txt.replace(/[\s\-\(\),]/g,'').length>0;
+function attr(el,name){return el.getAttribute(name)||'';}
+
+function buildCell(td, tag, drt, stmt, tIdx, ri, ci){
+  const cs    = attr(td,'COLSPAN')||attr(td,'colspan')||1;
+  const rs    = attr(td,'ROWSPAN')||attr(td,'rowspan')||1;
+  const w     = attr(td,'width');
+  const h     = attr(td,'height');
+  const cls   = attr(td,'class') || (tag==='th'?'TH':'TD');
+  const align = attr(td,'align');
+  const valign= attr(td,'valign');
+  const style = attr(td,'style');
+
+  const dataAttrs = (tag==='td' && ri>=0)
+    ? `data-drt="${drt}" data-stmt="${stmt}" data-ti="${tIdx}" data-ri="${ri}" data-ci="${ci}"`
+    : '';
+
+  // 숫자 셀 판별 (align=RIGHT 또는 숫자 패턴)
+  const txt = gTxt(td);
+  const isNum = align==='RIGHT' || (/^[\-\d,\(\)\s]+$/.test(txt) && txt.replace(/[\s\-\(\),]/g,'').length>0);
+
+  const parts = [
+    `colspan="${cs}"`,
+    `rowspan="${rs}"`,
+    `class="${cls}${isNum&&tag==='td'?' num':''}"`,
+    w      ? `width="${w}"`     : '',
+    h      ? `height="${h}"`    : '',
+    align  ? `align="${align}"` : '',
+    valign ? `valign="${valign}"`:'',
+    style  ? `style="${style}"` : '',
+    dataAttrs,
+  ].filter(Boolean).join(' ');
+
+  return `<${tag} ${parts}>${txt}</${tag}>`;
 }
 
 function xmlTblH(tbl, drt, stmt, tIdx){
-  let h='<table>';
+  const cls = attr(tbl,'class') || 'TABLE';
+  const w   = attr(tbl,'width');
+  const border = attr(tbl,'border') || (cls==='nb'?'0':'1');
+
+  let h=`<table class="${cls}" border="${border}" ${w?`width="${w}"`:''}
+          data-drt="${drt}" data-stmt="${stmt}" data-ti="${tIdx}">`;
+
+  // COLGROUP / COL 보존 → 열 너비 고정
+  for(const cg of tbl.querySelectorAll('COLGROUP')){
+    h+='<colgroup>';
+    for(const col of cg.querySelectorAll('COL')){
+      const cw=attr(col,'width');
+      h+=`<col ${cw?`style="width:${cw}px"`:''}/>`;
+    }
+    h+='</colgroup>';
+  }
+
+  // THEAD
   const thead=tbl.querySelector('THEAD');
   if(thead){
     h+='<thead>';
     for(const tr of thead.querySelectorAll('TR')){
-      h+='<tr>';
-      for(const td of tr.children){
-        const cs=td.getAttribute('COLSPAN')||1, rs=td.getAttribute('ROWSPAN')||1;
-        h+=`<th colspan="${cs}" rowspan="${rs}">${gTxt(td)}</th>`;
-      }
+      h+=`<tr ${attr(tr,'height')?`height="${attr(tr,'height')}"`:''}>`;
+      for(const td of tr.children) h+=buildCell(td,'th',drt,stmt,tIdx,-1,-1);
       h+='</tr>';
     }
     h+='</thead>';
   }
+
+  // TBODY
   const tbody=tbl.querySelector('TBODY');
   if(tbody){
     h+='<tbody>';
     let ri=0;
     for(const tr of tbody.querySelectorAll('TR')){
-      h+='<tr>';let ci=0;
+      h+=`<tr ${attr(tr,'height')?`height="${attr(tr,'height')}"`:''}>`;
+      let ci=0;
       for(const td of tr.children){
-        const cs=td.getAttribute('COLSPAN')||1, rs=td.getAttribute('ROWSPAN')||1;
-        const txt=gTxt(td);
-        const cn=isNumCell(txt)?'num':'';
-        h+=`<td colspan="${cs}" rowspan="${rs}" class="${cn}"
-             data-drt="${drt}" data-stmt="${stmt}"
-             data-ti="${tIdx}" data-ri="${ri}" data-ci="${ci}">${txt}</td>`;
+        h+=buildCell(td,'td',drt,stmt,tIdx,ri,ci);
         ci++;
       }
       h+='</tr>';ri++;
     }
     h+='</tbody>';
   }
+
   return h+'</table>';
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 7. 뷰어 렌더링
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function renderViewer(drt,stmt){
   if(!S.stmts[drt])return;
   const stmts=S.stmts[drt];
@@ -464,43 +541,43 @@ function renderViewer(drt,stmt){
 
   for(const k of keys){
     h+=`<div class="stmt-panel ${k===stmt?'on':''}" id="sp-${drt}-${k}">`;
-    (stmts[k]||[]).forEach((t,i)=>{h+=`<div class="tblwrap">${xmlTblH(t,drt,k,i)}</div>`;});
-    h+='</div>';
+    h+=`<div class="dart-view">`;
+    (stmts[k]||[]).forEach((t,i)=>{ h+=xmlTblH(t,drt,k,i); });
+    h+=`</div></div>`;
   }
 
   const sv=document.getElementById('sv');
   sv.innerHTML=h;
   if(S.active)sv.classList.add('sel-mode');
 
-  // mouseup 이벤트: 부분 드래그여도 셀 전체 값 캡처
-  sv.querySelectorAll('td.num').forEach(c=>c.addEventListener('mouseup',()=>onPick(c)));
+  // mouseup 이벤트: 드래그로 일부만 선택해도 셀 전체 값 캡처
+  sv.querySelectorAll('td[data-ri]').forEach(c=>{
+    if(c.getAttribute('align')==='RIGHT'||c.classList.contains('num')){
+      c.addEventListener('mouseup',()=>onPick(c));
+    }
+  });
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 8. 셀 선택 로직
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function activateField(fid){
   clearActive();
   S.active=fid;
   const m=META[fid];if(!m)return;
 
-  // 서식 셀 강조
   document.querySelector(`[data-fid="${fid}"]`)?.classList.add('hl');
 
-  // 안내 배너
   document.getElementById('gtxt').textContent=
     `📌 오른쪽 ${SNAMES[m.stmt]}에서 「${m.lb}」 ${m.period} 값을 드래그하여 선택하세요`;
   document.getElementById('gbar').classList.add('on');
 
-  // 해당 DRT·statement로 자동 전환
   if(S.stmts[m.drt]?.[m.stmt]) renderViewer(m.drt,m.stmt);
   document.getElementById('sv').classList.add('sel-mode');
 }
 
 function clearActive(){
-  if(S.active){
-    document.querySelector(`[data-fid="${S.active}"]`)?.classList.remove('hl');
-  }
+  if(S.active) document.querySelector(`[data-fid="${S.active}"]`)?.classList.remove('hl');
   S.active=null;
   document.getElementById('gbar').classList.remove('on');
   document.getElementById('sv').classList.remove('sel-mode');
@@ -509,7 +586,6 @@ function clearActive(){
 
 function onPick(cell){
   if(!S.active)return;
-  // 셀 전체 텍스트 캡처 (드래그로 일부만 선택해도 전체 값 가져옴)
   const val=cell.textContent.trim();
   if(!val||val==='-')return;
 
@@ -547,13 +623,12 @@ function fmtN(v){
   const neg=v.trim().startsWith('(')||v.trim().startsWith('-');
   const n=parseInt(v.replace(/[^\d]/g,''),10);
   if(isNaN(n))return v;
-  const s=n.toLocaleString('ko-KR');
-  return neg?`(${s})`:s;
+  return neg?`(${n.toLocaleString('ko-KR')})`:n.toLocaleString('ko-KR');
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 9. 서식 렌더링
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function buildForm(){
   let h='';
   for(const sec of SECTIONS){
@@ -593,9 +668,9 @@ function updProg(){
   document.getElementById('prog-t').textContent=pct+'%';
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 10. 제출
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function doSubmit(){
   const n=ALL_IDS.filter(id=>S.data[id]).length;
   const msg=n<ALL_IDS.length
@@ -604,11 +679,10 @@ function doSubmit(){
   if(confirm(msg))alert('✅ 공시가 성공적으로 제출되었습니다.\n\n접수번호: '+(Date.now().toString(36).toUpperCase()));
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 // 11. 거래소 담당자 모드
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 function buildReviewer(){
-  // 서식 (좌측)
   const hasData=ALL_IDS.some(id=>S.data[id]);
   if(!hasData){
     document.getElementById('rv-form').innerHTML=
@@ -644,7 +718,6 @@ function buildReviewer(){
     document.getElementById('rv-form').innerHTML=fh;
   }
 
-  // 뷰어 초기 렌더 (우측)
   const drt=S.stmts.con?'con':(S.stmts.sep?'sep':null);
   if(drt){buildRvViewer(drt,Object.keys(S.stmts[drt]||{})[0]||'BS');}
 }
@@ -664,47 +737,77 @@ function buildRvViewer(drt,stmt){
 
   for(const k of keys){
     h+=`<div class="stmt-panel ${k===stmt?'on':''}" id="rvp-${drt}-${k}">`;
+    h+=`<div class="dart-view">`;
     (stmts[k]||[]).forEach((tbl,tIdx)=>{
-      let t='<div class="tblwrap"><table>';
+      // 거래소 뷰어용: 셀 ID 부여
+      const cls=attr(tbl,'class')||'TABLE';
+      const w=attr(tbl,'width');
+      const border=attr(tbl,'border')||(cls==='nb'?'0':'1');
+      let t=`<table class="${cls}" border="${border}" ${w?`width="${w}"`:''}><tbody>`;
+      // COLGROUP
+      let cg='';
+      for(const cgEl of tbl.querySelectorAll('COLGROUP')){
+        cg+='<colgroup>';
+        for(const col of cgEl.querySelectorAll('COL')){
+          const cw=attr(col,'width');
+          cg+=`<col ${cw?`style="width:${cw}px"`:''}/>`;
+        }
+        cg+='</colgroup>';
+      }
+      t=`<table class="${cls}" border="${border}" ${w?`width="${w}"`:''}>${cg}`;
+
+      // THEAD
       const thead=tbl.querySelector('THEAD');
       if(thead){
         t+='<thead>';
         for(const tr of thead.querySelectorAll('TR')){
-          t+='<tr>';
-          for(const td of tr.children){
-            const cs=td.getAttribute('COLSPAN')||1,rs=td.getAttribute('ROWSPAN')||1;
-            t+=`<th colspan="${cs}" rowspan="${rs}">${gTxt(td)}</th>`;
-          }
+          t+=`<tr ${attr(tr,'height')?`height="${attr(tr,'height')}"`:''}>`;
+          for(const td of tr.children) t+=buildCell(td,'th',drt,k,tIdx,-1,-1);
           t+='</tr>';
         }
         t+='</thead>';
       }
+
       const tbody=tbl.querySelector('TBODY');
       if(tbody){
-        t+='<tbody>';let ri=0;
+        t+='<tbody>';
+        let ri=0;
         for(const tr of tbody.querySelectorAll('TR')){
-          t+='<tr>';let ci=0;
+          t+=`<tr ${attr(tr,'height')?`height="${attr(tr,'height')}"`:''}>`;
+          let ci=0;
           for(const td of tr.children){
-            const cs=td.getAttribute('COLSPAN')||1,rs=td.getAttribute('ROWSPAN')||1;
+            const cs2=attr(td,'COLSPAN')||attr(td,'colspan')||1;
+            const rs2=attr(td,'ROWSPAN')||attr(td,'rowspan')||1;
+            const w2=attr(td,'width');const h2=attr(td,'height');
+            const cl2=attr(td,'class')||'TD';
+            const al=attr(td,'align');const va=attr(td,'valign');
+            const st=attr(td,'style');
             const txt=gTxt(td);
-            const cn=isNumCell(txt)?'num':'';
+            const isN=al==='RIGHT'||(/^[\-\d,\(\)\s]+$/.test(txt)&&txt.replace(/[\s\-\(\),]/g,'').length>0);
             t+=`<td id="rvc-${drt}-${k}-${tIdx}-${ri}-${ci}"
-                   colspan="${cs}" rowspan="${rs}" class="${cn}">${txt}</td>`;
+                  colspan="${cs2}" rowspan="${rs2}"
+                  class="${cl2}${isN?' num':''}"
+                  ${w2?`width="${w2}"`:''}
+                  ${h2?`height="${h2}"`:''}
+                  ${al?`align="${al}"`:''}
+                  ${va?`valign="${va}"`:''}
+                  ${st?`style="${st}"`:''}
+                >${txt}</td>`;
             ci++;
           }
           t+='</tr>';ri++;
         }
         t+='</tbody>';
       }
-      t+='</table></div>';h+=t;
+      t+='</table>';
+      h+=t;
     });
-    h+='</div>';
+    h+=`</div></div>`;
   }
   document.getElementById('rv-viewer').innerHTML=h;
 }
 
 function rvClick(fid){
-  // 이전 하이라이트 초기화
   document.querySelectorAll('.rv-v').forEach(e=>e.classList.remove('hl'));
   document.querySelectorAll('.c-rv-hl,.c-rv-row').forEach(c=>{
     c.classList.remove('c-rv-hl','c-rv-row');
@@ -730,9 +833,421 @@ function rvClick(fid){
   });
 }
 
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// 11. KSD 저장 기능 (별도재무제표 → 70567 XBRL 형식)
+// ══════════════════════════════════════════════════════════
+
+// KSD 원본 XML 템플릿 (audcon.ksd: 연결 Form_L7038 9항목 + 별도 Form_70567 8항목)
+const KSD_TEMPLATE = `<?xml version="1.0" encoding="utf-8"?>
+<ns5:xbrl xmlns:ns0="http://xbrl.krx.co.kr/xbrl/form/01/70567" xmlns:ns1="http://xbrl.krx.co.kr/xbrl/element/account" xmlns:ns2="http://xbrl.krx.co.kr/xbrl/element/g-manage/g-manage1" xmlns:ns3="http://www.w3.org/1999/xlink" xmlns:ns4="http://www.xbrl.org/2003/linkbase" xmlns:ns5="http://www.xbrl.org/2003/instance" xmlns:ns6="http://xbrl.krx.co.kr/xbrl/element/common" xmlns:ns7="http://www.w3.org/2001/XMLSchema" xmlns:lib8="http://xbrl.krx.co.kr/xbrl/form/lib/L7038">
+	<ns0:Form_70567 id="krx-gp_70567_Form_70567">
+		<ns0:EquityCapitalFinancialStatementsGroup id="krx-gp_70567_EquityCapitalFinancialStatementsGroup">
+			<ns0:ExternalAuditorsOpinionAndCondensedFinancialStatement id="krx-gp_70567_ExternalAuditorsOpinionAndCondensedFinancialStatement">
+				<ns0:CurrentFiscalYear id="krx-gp_70567_CurrentFiscalYear">
+					<ns0:AuditOpinionGroup id="krx-gp_70567_AuditOpinionGroup">
+						<ns1:AuditorsOpinion id="krx-gp_account_AuditorsOpinion" contextRef="ctx">
+						</ns1:AuditorsOpinion>
+						<ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2 id="krx-gp_g-manage1_ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2" contextRef="ctx">
+						</ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2>
+						<ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2 id="krx-gp_account_UnqualifiedOpinionOnInternalAccountingControlSystem2" contextRef="ctx">N</ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2>
+					</ns0:AuditOpinionGroup>
+					<ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion id="krx-gp_g-manage1_SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion" contextRef="ctx">
+					</ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion>
+					<ns0:CondensedFinancialStatement id="krx-gp_70567_CondensedFinancialStatement">
+						<ns1:TotalAssets id="krx-gp_account_TotalAssets" contextRef="ctx" decimals="0">
+						</ns1:TotalAssets>
+						<ns1:TotalLiabilities id="krx-gp_account_TotalLiabilities" contextRef="ctx" decimals="0">
+						</ns1:TotalLiabilities>
+						<ns1:TotalShareholdersEquity id="krx-gp_account_TotalShareholdersEquity" contextRef="ctx" decimals="0">
+						</ns1:TotalShareholdersEquity>
+						<ns1:CapitalStock id="krx-gp_account_CapitalStock" contextRef="ctx" decimals="0">
+						</ns1:CapitalStock>
+						<ns1:Sales id="krx-gp_account_Sales" contextRef="ctx" decimals="0">
+						</ns1:Sales>
+						<ns1:OperatingIncome id="krx-gp_account_OperatingIncome" contextRef="ctx" decimals="0">
+						</ns1:OperatingIncome>
+						<ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+						</ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax>
+						<ns1:NetIncome id="krx-gp_account_NetIncome" contextRef="ctx" decimals="0">
+						</ns1:NetIncome>
+					</ns0:CondensedFinancialStatement>
+					<ns0:FiscalPeriodGroup id="krx-gp_70567_FiscalPeriodGroup">
+						<ns6:FromDate id="krx-gp_common_FromDate" contextRef="ctx">
+						</ns6:FromDate>
+						<ns6:ToDate id="krx-gp_common_ToDate" contextRef="ctx">
+						</ns6:ToDate>
+					</ns0:FiscalPeriodGroup>
+				</ns0:CurrentFiscalYear>
+				<ns0:PreviousFiscalYearGroup id="krx-gp_70567_PreviousFiscalYearGroup">
+					<ns0:AuditOpinionGroup id="krx-gp_70567_AuditOpinionGroup">
+						<ns1:AuditorsOpinion id="krx-gp_account_AuditorsOpinion" contextRef="ctx">
+						</ns1:AuditorsOpinion>
+						<ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2 id="krx-gp_g-manage1_ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2" contextRef="ctx">
+						</ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2>
+						<ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2 id="krx-gp_account_UnqualifiedOpinionOnInternalAccountingControlSystem2" contextRef="ctx">N</ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2>
+					</ns0:AuditOpinionGroup>
+					<ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion id="krx-gp_g-manage1_SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion" contextRef="ctx">
+					</ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion>
+					<ns0:CondensedFinancialStatement id="krx-gp_70567_CondensedFinancialStatement">
+						<ns1:TotalAssets id="krx-gp_account_TotalAssets" contextRef="ctx" decimals="0">
+						</ns1:TotalAssets>
+						<ns1:TotalLiabilities id="krx-gp_account_TotalLiabilities" contextRef="ctx" decimals="0">
+						</ns1:TotalLiabilities>
+						<ns1:TotalShareholdersEquity id="krx-gp_account_TotalShareholdersEquity" contextRef="ctx" decimals="0">
+						</ns1:TotalShareholdersEquity>
+						<ns1:CapitalStock id="krx-gp_account_CapitalStock" contextRef="ctx" decimals="0">
+						</ns1:CapitalStock>
+						<ns1:Sales id="krx-gp_account_Sales" contextRef="ctx" decimals="0">
+						</ns1:Sales>
+						<ns1:OperatingIncome id="krx-gp_account_OperatingIncome" contextRef="ctx" decimals="0">
+						</ns1:OperatingIncome>
+						<ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+						</ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax>
+						<ns1:NetIncome id="krx-gp_account_NetIncome" contextRef="ctx" decimals="0">
+						</ns1:NetIncome>
+					</ns0:CondensedFinancialStatement>
+					<ns0:FiscalPeriodGroup id="krx-gp_70567_FiscalPeriodGroup">
+						<ns6:FromDate id="krx-gp_common_FromDate" contextRef="ctx">
+						</ns6:FromDate>
+						<ns6:ToDate id="krx-gp_common_ToDate" contextRef="ctx">
+						</ns6:ToDate>
+					</ns0:FiscalPeriodGroup>
+				</ns0:PreviousFiscalYearGroup>
+			</ns0:ExternalAuditorsOpinionAndCondensedFinancialStatement>
+			<ns1:NameOfExternalAuditor id="krx-gp_account_NameOfExternalAuditor" contextRef="ctx">
+			</ns1:NameOfExternalAuditor>
+			<ns1:DateAuditReportReceived id="krx-gp_account_DateAuditReportReceived" contextRef="ctx">
+			</ns1:DateAuditReportReceived>
+			<ns1:FilingOfConsolidatedFinancialStatementYesOrNo id="krx-gp_account_FilingOfConsolidatedFinancialStatementYesOrNo" contextRef="ctx">
+			</ns1:FilingOfConsolidatedFinancialStatementYesOrNo>
+			<ns0:OtherReferencesConcerningInvestmentDecisionsGroup id="krx-gp_70567_OtherReferencesConcerningInvestmentDecisionsGroup">
+				<ns6:OtherReferencesConcerningInvestmentDecision id="krx-gp_common_OtherReferencesConcerningInvestmentDecision" contextRef="ctx">
+				</ns6:OtherReferencesConcerningInvestmentDecision>
+				<ns0:RelevantDisclosureGroup id="krx-gp_70567_RelevantDisclosureGroup">
+					<ns6:RelevantDisclosure id="krx-gp_common_RelevantDisclosure">
+					</ns6:RelevantDisclosure>
+					<ns6:RelevantDisclosureCode id="krx-gp_common_RelevantDisclosureCode">
+					</ns6:RelevantDisclosureCode>
+				</ns0:RelevantDisclosureGroup>
+			</ns0:OtherReferencesConcerningInvestmentDecisionsGroup>
+		</ns0:EquityCapitalFinancialStatementsGroup>
+		<ns0:ImpaireCapitalGroup id="krx-gp_70567_ImpaireCapitalGroup">
+			<ns0:CurrentFiscalYearGroup2 id="krx-gp_70567_CurrentFiscalYearGroup2">
+				<ns1:ImpairedCapitalRate id="krx-gp_account_ImpairedCapitalRate" contextRef="ctx" decimals="0">
+				</ns1:ImpairedCapitalRate>
+				<ns1:EquityCapital2 id="krx-gp_account_EquityCapital2" contextRef="ctx" decimals="0">
+				</ns1:EquityCapital2>
+				<ns1:CapitalStockInt id="krx-gp_account_CapitalStockInt" contextRef="ctx" decimals="0">
+				</ns1:CapitalStockInt>
+			</ns0:CurrentFiscalYearGroup2>
+			<ns0:PreviousFiscalYearGroup2 id="krx-gp_70567_PreviousFiscalYearGroup2">
+				<ns1:ImpairedCapitalRate id="krx-gp_account_ImpairedCapitalRate" contextRef="ctx" decimals="0">
+				</ns1:ImpairedCapitalRate>
+				<ns1:EquityCapital2 id="krx-gp_account_EquityCapital2" contextRef="ctx" decimals="0">
+				</ns1:EquityCapital2>
+				<ns1:CapitalStockInt id="krx-gp_account_CapitalStockInt" contextRef="ctx" decimals="0">
+				</ns1:CapitalStockInt>
+			</ns0:PreviousFiscalYearGroup2>
+		</ns0:ImpaireCapitalGroup>
+		<ns0:LossFromContinuingOperationBeforeCorporateIncomeTaxInTheLatest3FiscalYearGroup id="krx-gp_70567_LossFromContinuingOperationBeforeCorporateIncomeTaxInTheLatest3FiscalYearGroup">
+			<ns0:CurrentFiscalYearGroup3 id="krx-gp_70567_CurrentFiscalYearGroup3">
+				<ns1:LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100 id="krx-gp_account_LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100" contextRef="ctx" decimals="0">
+				</ns1:LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100>
+				<ns6:EXCS50PCT id="krx-gp_common_EXCS50PCT" contextRef="ctx">
+				</ns6:EXCS50PCT>
+				<ns1:LossFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_LossFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+				</ns1:LossFromContinuingOperationBeforeCorporateIncomeTax>
+				<ns1:ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing id="krx-gp_account_ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing" contextRef="ctx">
+				</ns1:ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing>
+				<ns1:EquityCapital3 id="krx-gp_account_EquityCapital3" contextRef="ctx" decimals="0">
+				</ns1:EquityCapital3>
+			</ns0:CurrentFiscalYearGroup3>
+			<ns0:PreviousFiscalYearGroup3 id="krx-gp_70567_PreviousFiscalYearGroup3">
+				<ns1:LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100 id="krx-gp_account_LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100" contextRef="ctx" decimals="0">
+				</ns1:LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100>
+				<ns6:EXCS50PCT id="krx-gp_common_EXCS50PCT" contextRef="ctx">
+				</ns6:EXCS50PCT>
+				<ns1:LossFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_LossFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+				</ns1:LossFromContinuingOperationBeforeCorporateIncomeTax>
+				<ns1:ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing id="krx-gp_account_ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing" contextRef="ctx">
+				</ns1:ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing>
+				<ns1:EquityCapital3 id="krx-gp_account_EquityCapital3" contextRef="ctx" decimals="0">
+				</ns1:EquityCapital3>
+			</ns0:PreviousFiscalYearGroup3>
+			<ns0:FiscalYearBeforeLastGroup id="krx-gp_70567_FiscalYearBeforeLastGroup">
+				<ns1:LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100 id="krx-gp_account_LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100" contextRef="ctx" decimals="0">
+				</ns1:LossFromContinuingOperationBeforeCorporateIncomeTaxModEquityCapitalMultiple100>
+				<ns6:EXCS50PCT id="krx-gp_common_EXCS50PCT" contextRef="ctx">
+				</ns6:EXCS50PCT>
+				<ns1:LossFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_LossFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+				</ns1:LossFromContinuingOperationBeforeCorporateIncomeTax>
+				<ns1:ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing id="krx-gp_account_ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing" contextRef="ctx">
+				</ns1:ExceptLossOnTheValuationFromFinancialLiabilitiesSubjectToRefixing>
+				<ns1:EquityCapital3 id="krx-gp_account_EquityCapital3" contextRef="ctx" decimals="0">
+				</ns1:EquityCapital3>
+			</ns0:FiscalYearBeforeLastGroup>
+		</ns0:LossFromContinuingOperationBeforeCorporateIncomeTaxInTheLatest3FiscalYearGroup>
+		<ns0:OperatingLossOfTheRecent5FiscalYearsGroup id="krx-gp_70567_OperatingLossOfTheRecent5FiscalYearsGroup">
+			<ns0:CurrentFiscalYearGroup4 id="krx-gp_70567_CurrentFiscalYearGroup4">
+				<ns1:OperatingLoss id="krx-gp_account_OperatingLoss" contextRef="ctx" decimals="0">
+				</ns1:OperatingLoss>
+			</ns0:CurrentFiscalYearGroup4>
+			<ns0:PreviousFiscalYearGroup4 id="krx-gp_70567_PreviousFiscalYearGroup4">
+				<ns1:OperatingLoss id="krx-gp_account_OperatingLoss" contextRef="ctx" decimals="0">
+				</ns1:OperatingLoss>
+			</ns0:PreviousFiscalYearGroup4>
+			<ns0:FiscalYearBeforeLastGroup2 id="krx-gp_70567_FiscalYearBeforeLastGroup2">
+				<ns1:OperatingLoss id="krx-gp_account_OperatingLoss" contextRef="ctx" decimals="0">
+				</ns1:OperatingLoss>
+			</ns0:FiscalYearBeforeLastGroup2>
+			<ns0:FiscalYear2yearsBeforeLastGroup id="krx-gp_70567_FiscalYear2yearsBeforeLastGroup">
+				<ns1:OperatingLoss id="krx-gp_account_OperatingLoss" contextRef="ctx" decimals="0">
+				</ns1:OperatingLoss>
+			</ns0:FiscalYear2yearsBeforeLastGroup>
+			<ns0:FiscalYear3yearsBeforeLastGroup id="krx-gp_70567_FiscalYear3yearsBeforeLastGroup">
+				<ns1:OperatingLoss id="krx-gp_account_OperatingLoss" contextRef="ctx" decimals="0">
+				</ns1:OperatingLoss>
+			</ns0:FiscalYear3yearsBeforeLastGroup>
+		</ns0:OperatingLossOfTheRecent5FiscalYearsGroup>
+		<ns0:ImpairmentLossRateGroup id="krx-gp_70567_ImpairmentLossRateGroup">
+			<ns1:ImpairmentLossRateExceeds50 id="krx-gp_account_ImpairmentLossRateExceeds50" contextRef="ctx">
+			</ns1:ImpairmentLossRateExceeds50>
+		</ns0:ImpairmentLossRateGroup>
+	</ns0:Form_70567>
+	<lib8:Form_L7038 id="krx-gp_L7038_Form_L7038">
+		<lib8:CurrentFiscalYear id="krx-gp_L7038_CurrentFiscalYear">
+			<lib8:ConsolidatedAuditOpinionGroup id="krx-gp_L7038_ConsolidatedAuditOpinionGroup">
+				<ns1:AuditorsOpinion id="krx-gp_account_AuditorsOpinion" contextRef="ctx">
+				</ns1:AuditorsOpinion>
+				<ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2 id="krx-gp_g-manage1_ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2" contextRef="ctx">
+				</ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2>
+				<ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2 id="krx-gp_account_UnqualifiedOpinionOnInternalAccountingControlSystem2" contextRef="ctx">N</ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2>
+			</lib8:ConsolidatedAuditOpinionGroup>
+			<ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion id="krx-gp_g-manage1_SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion" contextRef="ctx">
+			</ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion>
+			<lib8:ConsolidatedFinancialStatementGroup id="krx-gp_L7038_ConsolidatedFinancialStatementGroup">
+				<ns1:TotalAssets id="krx-gp_account_TotalAssets" contextRef="ctx" decimals="0">
+				</ns1:TotalAssets>
+				<ns1:TotalLiabilities id="krx-gp_account_TotalLiabilities" contextRef="ctx" decimals="0">
+				</ns1:TotalLiabilities>
+				<ns1:TotalShareholdersEquity id="krx-gp_account_TotalShareholdersEquity" contextRef="ctx" decimals="0">
+				</ns1:TotalShareholdersEquity>
+				<ns1:CapitalStock id="krx-gp_account_CapitalStock" contextRef="ctx" decimals="0">
+				</ns1:CapitalStock>
+			</lib8:ConsolidatedFinancialStatementGroup>
+			<lib8:ConsolidatedDetailOfLossGroup id="krx-gp_L7038_ConsolidatedDetailOfLossGroup">
+				<ns1:Sales id="krx-gp_account_Sales" contextRef="ctx" decimals="0">
+				</ns1:Sales>
+				<ns1:OperatingIncome id="krx-gp_account_OperatingIncome" contextRef="ctx" decimals="0">
+				</ns1:OperatingIncome>
+				<ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+				</ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax>
+				<ns1:NetIncome id="krx-gp_account_NetIncome" contextRef="ctx" decimals="0">
+				</ns1:NetIncome>
+				<ns1:NetIncomeAttributabletotheShareholders id="krx-gp_account_NetIncomeAttributabletotheShareholders" contextRef="ctx" decimals="0">
+				</ns1:NetIncomeAttributabletotheShareholders>
+			</lib8:ConsolidatedDetailOfLossGroup>
+			<ns1:NumberofConsolidatedSubsidiaries id="krx-gp_account_NumberofConsolidatedSubsidiaries" contextRef="ctx" decimals="0">
+			</ns1:NumberofConsolidatedSubsidiaries>
+			<ns1:NumberOfMajorConsolidatedSubsidiaries id="krx-gp_account_NumberOfMajorConsolidatedSubsidiaries" contextRef="ctx" decimals="0">
+			</ns1:NumberOfMajorConsolidatedSubsidiaries>
+		</lib8:CurrentFiscalYear>
+		<lib8:PreviousFiscalYearGroup id="krx-gp_L7038_PreviousFiscalYearGroup">
+			<lib8:ConsolidatedAuditOpinionGroup id="krx-gp_L7038_ConsolidatedAuditOpinionGroup">
+				<ns1:AuditorsOpinion id="krx-gp_account_AuditorsOpinion" contextRef="ctx">
+				</ns1:AuditorsOpinion>
+				<ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2 id="krx-gp_g-manage1_ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2" contextRef="ctx">
+				</ns2:ApplicabilityOfIncludedInUncertainGroupOfGoingConcernCompany2>
+				<ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2 id="krx-gp_account_UnqualifiedOpinionOnInternalAccountingControlSystem2" contextRef="ctx">N</ns1:UnqualifiedOpinionOnInternalAccountingControlSystem2>
+			</lib8:ConsolidatedAuditOpinionGroup>
+			<ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion id="krx-gp_g-manage1_SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion" contextRef="ctx">
+			</ns2:SubstantialDoubtAboutTheEntitysGoingConcernabilityRegardlessOfAuditorsOpinion>
+			<lib8:ConsolidatedFinancialStatementGroup id="krx-gp_L7038_ConsolidatedFinancialStatementGroup">
+				<ns1:TotalAssets id="krx-gp_account_TotalAssets" contextRef="ctx" decimals="0">
+				</ns1:TotalAssets>
+				<ns1:TotalLiabilities id="krx-gp_account_TotalLiabilities" contextRef="ctx" decimals="0">
+				</ns1:TotalLiabilities>
+				<ns1:TotalShareholdersEquity id="krx-gp_account_TotalShareholdersEquity" contextRef="ctx" decimals="0">
+				</ns1:TotalShareholdersEquity>
+				<ns1:CapitalStock id="krx-gp_account_CapitalStock" contextRef="ctx" decimals="0">
+				</ns1:CapitalStock>
+			</lib8:ConsolidatedFinancialStatementGroup>
+			<lib8:ConsolidatedDetailOfLossGroup id="krx-gp_L7038_ConsolidatedDetailOfLossGroup">
+				<ns1:Sales id="krx-gp_account_Sales" contextRef="ctx" decimals="0">
+				</ns1:Sales>
+				<ns1:OperatingIncome id="krx-gp_account_OperatingIncome" contextRef="ctx" decimals="0">
+				</ns1:OperatingIncome>
+				<ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax id="krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax" contextRef="ctx" decimals="0">
+				</ns1:ProfitFromContinuingOperationBeforeCorporateIncomeTax>
+				<ns1:NetIncome id="krx-gp_account_NetIncome" contextRef="ctx" decimals="0">
+				</ns1:NetIncome>
+				<ns1:NetIncomeAttributabletotheShareholders id="krx-gp_account_NetIncomeAttributabletotheShareholders" contextRef="ctx" decimals="0">
+				</ns1:NetIncomeAttributabletotheShareholders>
+			</lib8:ConsolidatedDetailOfLossGroup>
+			<ns1:NumberofConsolidatedSubsidiaries id="krx-gp_account_NumberofConsolidatedSubsidiaries" contextRef="ctx" decimals="0">
+			</ns1:NumberofConsolidatedSubsidiaries>
+			<ns1:NumberOfMajorConsolidatedSubsidiaries id="krx-gp_account_NumberOfMajorConsolidatedSubsidiaries" contextRef="ctx" decimals="0">
+			</ns1:NumberOfMajorConsolidatedSubsidiaries>
+		</lib8:PreviousFiscalYearGroup>
+	</lib8:Form_L7038>
+	<ns4:xfmRef ns3:type="simple" ns3:href="C:\\Users\\170027\\AppData\\LocalLow\\KIND\\Templates\\70567\\70567(5.14).xfm">03356_1_70567_5.14</ns4:xfmRef>
+	<ns4:xfgRef ns3:type="simple" ns3:href="C:\\Users\\170027\\AppData\\LocalLow\\KIND\\Templates\\70567\\L7038.xfg" ns3:key="L7038" ns3:fix-size="1">
+	</ns4:xfgRef>
+	<ns4:cmtRef ns3:type="simple" ns3:href="C:\\Users\\170027\\AppData\\LocalLow\\KIND\\Templates\\70567\\70567(5.14).txt">
+	</ns4:cmtRef>
+	<ns4:schemaRef ns3:type="simple" ns3:href="http://dev-tms.krx.co.kr/taxonomy/xbrl/form/01/70567/5.14/70567.xsd">
+	</ns4:schemaRef>
+	<ns4:schemaRef ns3:type="simple" ns3:href="http://dev-tms.krx.co.kr/taxonomy/xbrl/form/lib/L7038/5.07/L7038.xsd">
+	</ns4:schemaRef>
+	<ns5:context id="ctx">
+		<ns5:entity>
+			<ns5:identifier scheme="http://xbrl.krx.co.kr">03356_1_70567_5.14</ns5:identifier>
+		</ns5:entity>
+		<ns5:period>
+			<ns5:instant>2026-05-04</ns5:instant>
+		</ns5:period>
+	</ns5:context>
+	<ns5:unit id="KRW">
+		<ns5:measure>iso4217:KRW</ns5:measure>
+	</ns5:unit>
+</ns5:xbrl>`;
+
+// 서식 필드 → KSD XBRL 요소 매핑
+// ┌ 연결 (Form_L7038): 9항목 × 당기/전기
+// └ 별도 (Form_70567): 8항목 × 당기/전기
+const KSD_MAP = [
+  // ── 연결 당해사업연도 (krx-gp_L7038_CurrentFiscalYear) ──────────────────
+  // 재무내용 → ConsolidatedFinancialStatementGroup
+  {fid:'con_ast_c', pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_TotalAssets'},
+  {fid:'con_lib_c', pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_TotalLiabilities'},
+  {fid:'con_eq_c',  pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_TotalShareholdersEquity'},
+  {fid:'con_cap_c', pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_CapitalStock'},
+  // 손익내용 → ConsolidatedDetailOfLossGroup
+  {fid:'con_rev_c', pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_Sales'},
+  {fid:'con_oi_c',  pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_OperatingIncome'},
+  {fid:'con_pbt_c', pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax'},
+  {fid:'con_ni_c',  pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_NetIncome'},
+  {fid:'con_pni_c', pid:'krx-gp_L7038_CurrentFiscalYear',    cid:'krx-gp_account_NetIncomeAttributabletotheShareholders'},
+  // ── 연결 직전사업연도 (krx-gp_L7038_PreviousFiscalYearGroup) ────────────
+  {fid:'con_ast_p', pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_TotalAssets'},
+  {fid:'con_lib_p', pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_TotalLiabilities'},
+  {fid:'con_eq_p',  pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_TotalShareholdersEquity'},
+  {fid:'con_cap_p', pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_CapitalStock'},
+  {fid:'con_rev_p', pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_Sales'},
+  {fid:'con_oi_p',  pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_OperatingIncome'},
+  {fid:'con_pbt_p', pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax'},
+  {fid:'con_ni_p',  pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_NetIncome'},
+  {fid:'con_pni_p', pid:'krx-gp_L7038_PreviousFiscalYearGroup', cid:'krx-gp_account_NetIncomeAttributabletotheShareholders'},
+  // ── 별도 당해사업연도 (krx-gp_70567_CurrentFiscalYear) ──────────────────
+  // 재무내용 + 손익내용 → CondensedFinancialStatement
+  {fid:'sep_ast_c', pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_TotalAssets'},
+  {fid:'sep_lib_c', pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_TotalLiabilities'},
+  {fid:'sep_eq_c',  pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_TotalShareholdersEquity'},
+  {fid:'sep_cap_c', pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_CapitalStock'},
+  {fid:'sep_rev_c', pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_Sales'},
+  {fid:'sep_oi_c',  pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_OperatingIncome'},
+  {fid:'sep_pbt_c', pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax'},
+  {fid:'sep_ni_c',  pid:'krx-gp_70567_CurrentFiscalYear',    cid:'krx-gp_account_NetIncome'},
+  // ── 별도 직전사업연도 (krx-gp_70567_PreviousFiscalYearGroup) ────────────
+  {fid:'sep_ast_p', pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_TotalAssets'},
+  {fid:'sep_lib_p', pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_TotalLiabilities'},
+  {fid:'sep_eq_p',  pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_TotalShareholdersEquity'},
+  {fid:'sep_cap_p', pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_CapitalStock'},
+  {fid:'sep_rev_p', pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_Sales'},
+  {fid:'sep_oi_p',  pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_OperatingIncome'},
+  {fid:'sep_pbt_p', pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_ProfitFromContinuingOperationBeforeCorporateIncomeTax'},
+  {fid:'sep_ni_p',  pid:'krx-gp_70567_PreviousFiscalYearGroup', cid:'krx-gp_account_NetIncome'},
+];
+
+// 서식 표시 값("172,657,046,797", "(420,599,138)") → KSD 정수 문자열("172657046797", "-420599138")
+function toKsdNum(val) {
+  if (!val) return null;
+  const s = val.replace(/\s/g,'');
+  const neg = s.startsWith('(') || s.startsWith('-');
+  const n = parseInt(s.replace(/[^\d]/g,''), 10);
+  if (isNaN(n)) return null;
+  return neg ? String(-n) : String(n);
+}
+
+async function saveKSD() {
+  // 연결 + 별도 입력 여부 확인
+  const filled = KSD_MAP.filter(m => S.data[m.fid]);
+  if (filled.length === 0) {
+    alert('저장할 데이터가 없습니다.\n연결 또는 별도 재무제표 항목을 먼저 입력해 주세요.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-ksd');
+  const origText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ 생성 중...';
+
+  try {
+    // XML DOM 파싱
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(KSD_TEMPLATE, 'application/xml');
+
+    // 파싱 오류 체크
+    const parseErr = xmlDoc.querySelector('parsererror');
+    if (parseErr) throw new Error('XML 파싱 오류: ' + parseErr.textContent.slice(0,100));
+
+    // 필드 값 주입: 부모 ID → 자식 ID 경로로 정확히 찾아 set
+    const log = [];
+    for (const m of KSD_MAP) {
+      const val = S.data[m.fid];
+      if (!val) continue;
+      const numStr = toKsdNum(val);
+      if (!numStr) continue;
+
+      const parent = xmlDoc.querySelector(`[id="${m.pid}"]`);
+      if (!parent) { log.push(`⚠️ 부모요소 미발견: ${m.pid}`); continue; }
+      const child  = parent.querySelector(`[id="${m.cid}"]`);
+      if (!child)  { log.push(`⚠️ 자식요소 미발견: ${m.cid}`); continue; }
+
+      child.textContent = numStr;
+      log.push(`✅ ${m.fid} → ${numStr}`);
+    }
+
+    // XML 직렬화 (네임스페이스 보존)
+    const serializer = new XMLSerializer();
+    // XMLSerializer는 XML 선언을 포함하지 않으므로 수동 추가
+    const xmlBody = serializer.serializeToString(xmlDoc);
+    const xmlStr = xmlBody.startsWith('<?xml')
+      ? xmlBody
+      : '<?xml version="1.0" encoding="utf-8"?>\r\n' + xmlBody;
+
+    // ZIP으로 묶어 .ksd 파일로 다운로드
+    const zip = new JSZip();
+    zip.file('contents.xml', xmlStr);
+    const blob = await zip.generateAsync({type:'blob', compression:'DEFLATE', compressionOptions:{level:6}});
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'auditreport_con_sep.ksd';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    // 결과 요약 알림
+    const conOk = KSD_MAP.filter(m=>m.fid.startsWith('con_')&&S.data[m.fid]).length;
+    const sepOk = KSD_MAP.filter(m=>m.fid.startsWith('sep_')&&S.data[m.fid]).length;
+    const conTotal = KSD_MAP.filter(m=>m.fid.startsWith('con_')).length;
+    const sepTotal = KSD_MAP.filter(m=>m.fid.startsWith('sep_')).length;
+    alert(`KSD 파일 저장 완료 (auditreport_con_sep.ksd)\n\n연결 (Form_L7038): ${conOk}/${conTotal}항목 저장\n별도 (Form_70567): ${sepOk}/${sepTotal}항목 저장`);
+
+  } catch(err) {
+    alert('KSD 저장 실패: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origText;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
 // 초기화
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded',buildForm);
 </script>
 </body>

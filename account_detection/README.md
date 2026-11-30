@@ -24,7 +24,7 @@ account_detection/
 │   ├── 03_금액추출과_검증.md        찾은 줄에서 당기/전기 금액 꺼내기, 공시서식과 비교·색 표시
 │   ├── 04_이식가이드와_한계.md      이식 순서, 재현 체크리스트, 알려진 한계(L1~L20, 버전별 상태), JSON 구조
 │   ├── 05_규칙표_자동생성.md        전체 규칙표 + v12→2026 변경점 (rules/*.json 에서 생성)
-│   └── 06_웹앱_비교와_반영제안.md    yoo_html 웹앱(26.11 베타)과 엑셀 로직 비교, 실제 감사보고서 180건 실증, 반영 제안 R1~R16
+│   └── 06_웹앱_비교와_반영제안.md    yoo_html 웹앱(26.11 베타)과 엑셀 로직 비교, 실제 감사보고서 180건 실증, 반영 제안 R1~R27
 ├── rules/
 │   ├── account_rules.json         기계가 읽는 규칙 — 2026 (엑셀에서 자동 추출)
 │   └── account_rules_v12.json     같은 형식 — v12
@@ -44,7 +44,7 @@ account_detection/
         ├── compare_webapp.py      표기 변형 69종·시나리오로 계정 '줄' 판정 비교 (appmatch.js)
         ├── dump_audit_xml.py      MySQL dart_periodic.pr_filing_xml 에서 감사보고서 원문 XML 꺼내기 (읽기 전용)
         ├── prep_fs_xml.py         원문 XML 에서 재무제표 부분만 잘라 정상 XML 로 (DART XML 형식 오류 회피)
-        ├── app_run_xml.js         jsdom 위에서 웹앱 실제 함수 실행 + 제안 반영 참고 구현(R1~R4·R15·R16)
+        ├── app_run_xml.js         jsdom 위에서 웹앱 실제 함수 실행 + 제안 반영 참고 구현(R1~R7·R15~R27)
         ├── compare_xml_batch.py   실제 감사보고서 전체 비교: 현재 웹앱 / 제안 반영 웹앱 / 엑셀 2026
         └── build_handoff.py       비교 결과로 웹앱 개발자 전달 자료(저장소 루트 webapp_handoff/) 생성
 ```

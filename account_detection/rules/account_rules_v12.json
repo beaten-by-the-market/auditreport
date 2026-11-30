@@ -1,0 +1,1606 @@
+{
+  "source": {
+    "workbook": "200311_감사보고서검증v12.xlsx",
+    "extracted_by": "account_detection/tools/extract_rules.py"
+  },
+  "matching": {
+    "rule": "한 줄(입력시트1 A열 셀)이 required 의 모든 글자를 포함하고 excluded 의 글자를 하나도 포함하지 않으면 일치. 글자 순서·위치·공백·기호는 무관.",
+    "excel_equivalent": "CONCAT(각 문자열 c: IF(FIND(c,line),c,'')) == required"
+  },
+  "statements": {
+    "연결": {
+      "calc_sheet": "연결재무제표",
+      "input_sheet": "(값복)drt연결",
+      "scan": {
+        "column": "A",
+        "first_line": 1,
+        "last_line": 325,
+        "excel_rows": "17:341"
+      },
+      "sections": [
+        {
+          "id": "재무상태표",
+          "required": "재무상태표",
+          "excluded": "첨작",
+          "ignored": "",
+          "excel": {
+            "state_col": "I",
+            "concat_col": "H",
+            "char_cols": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "formula_r1c1": "IF(OR(R[0]C85>0,R[0]C212>0),0,COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1]))"
+          },
+          "reset_by": [
+            "손익계산서",
+            "자본변동표"
+          ]
+        },
+        {
+          "id": "손익계산서",
+          "required": "손익계산서",
+          "excluded": "첨작",
+          "ignored": "포괄",
+          "excel": {
+            "state_col": "CG",
+            "concat_col": "CF",
+            "char_cols": [
+              "BW",
+              "BX",
+              "CA",
+              "CB",
+              "CC",
+              "CD",
+              "CE"
+            ],
+            "formula_r1c1": "IF(R[0]C212>0,0,COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1]))"
+          },
+          "reset_by": [
+            "자본변동표"
+          ]
+        },
+        {
+          "id": "자본변동표",
+          "required": "자본변동표",
+          "excluded": "",
+          "ignored": "",
+          "excel": {
+            "state_col": "HD",
+            "concat_col": "HC",
+            "char_cols": [
+              "GX",
+              "GY",
+              "GZ",
+              "HA",
+              "HB"
+            ],
+            "formula_r1c1": "COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1])"
+          },
+          "reset_by": []
+        },
+        {
+          "id": "종속기업현황",
+          "required": "종속기업현황",
+          "excluded": "",
+          "ignored": "",
+          "excel": {
+            "state_col": "HL",
+            "concat_col": "HK",
+            "char_cols": [
+              "HE",
+              "HF",
+              "HG",
+              "HH",
+              "HI",
+              "HJ"
+            ],
+            "formula_r1c1": "COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1])"
+          },
+          "reset_by": []
+        }
+      ],
+      "markers": [],
+      "patterns": [
+        {
+          "id": "연결:자산총계:자산총계",
+          "account": "자산총계",
+          "required": "자산총계",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "P",
+            "count_col": "O",
+            "concat_col": "N",
+            "char_cols": [
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "P16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 1
+        },
+        {
+          "id": "연결:자산총계:자산합계",
+          "account": "자산총계",
+          "required": "자산합계",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "W",
+            "count_col": "V",
+            "concat_col": "U",
+            "char_cols": [
+              "Q",
+              "R",
+              "S",
+              "T"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "W16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 2
+        },
+        {
+          "id": "연결:부채총계:부채총계",
+          "account": "부채총계",
+          "required": "부채총계",
+          "excluded": "본",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "AE",
+            "count_col": "AD",
+            "concat_col": "AC",
+            "char_cols": [
+              "X",
+              "Y",
+              "Z",
+              "AA",
+              "AB"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "AE16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 3
+        },
+        {
+          "id": "연결:부채총계:부채합계",
+          "account": "부채총계",
+          "required": "부채합계",
+          "excluded": "본",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "AM",
+            "count_col": "AL",
+            "concat_col": "AK",
+            "char_cols": [
+              "AF",
+              "AG",
+              "AH",
+              "AI",
+              "AJ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "AM16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 4
+        },
+        {
+          "id": "연결:자본총계:자본총계",
+          "account": "자본총계",
+          "required": "자본총계",
+          "excluded": "부",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "AU",
+            "count_col": "AT",
+            "concat_col": "AS",
+            "char_cols": [
+              "AN",
+              "AO",
+              "AP",
+              "AQ",
+              "AR"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "AU16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 5
+        },
+        {
+          "id": "연결:자본총계:자본합계",
+          "account": "자본총계",
+          "required": "자본합계",
+          "excluded": "부",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BC",
+            "count_col": "BB",
+            "concat_col": "BA",
+            "char_cols": [
+              "AV",
+              "AW",
+              "AX",
+              "AY",
+              "AZ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BC16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 6
+        },
+        {
+          "id": "연결:자본금:자본금",
+          "account": "자본금",
+          "required": "자본금",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BI",
+            "count_col": "BH",
+            "concat_col": "BG",
+            "char_cols": [
+              "BD",
+              "BE",
+              "BF"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BI16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 7
+        },
+        {
+          "id": "연결:납입자본:납입자본",
+          "account": "납입자본",
+          "required": "납입자본",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BP",
+            "count_col": "BO",
+            "concat_col": "BN",
+            "char_cols": [
+              "BJ",
+              "BK",
+              "BL",
+              "BM"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BP16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 8
+        },
+        {
+          "id": "연결:비지배지분:비지배",
+          "account": "비지배지분",
+          "required": "비지배",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BV",
+            "count_col": "BU",
+            "concat_col": "BT",
+            "char_cols": [
+              "BQ",
+              "BR",
+              "BS"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BV16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 9
+        },
+        {
+          "id": "연결:매출액:매출",
+          "account": "매출액",
+          "required": "매출",
+          "excluded": "상제서용기원가총",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "CT",
+            "count_col": "CS",
+            "concat_col": "CR",
+            "char_cols": [
+              "CH",
+              "CI",
+              "CJ",
+              "CK",
+              "CL",
+              "CM",
+              "CN",
+              "CO",
+              "CP",
+              "CQ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "CT16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 10
+        },
+        {
+          "id": "연결:매출액:영업수익",
+          "account": "매출액",
+          "required": "영업수익",
+          "excluded": "외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "DB",
+            "count_col": "DA",
+            "concat_col": "CZ",
+            "char_cols": [
+              "CU",
+              "CV",
+              "CW",
+              "CX",
+              "CY"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "DB16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 11
+        },
+        {
+          "id": "연결:영업이익:영업이익",
+          "account": "영업이익",
+          "required": "영업이익",
+          "excluded": "중기외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "DL",
+            "count_col": "DK",
+            "concat_col": "DJ",
+            "char_cols": [
+              "DC",
+              "DD",
+              "DE",
+              "DF",
+              "DG",
+              "DH",
+              "DI"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "DL16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 12
+        },
+        {
+          "id": "연결:영업이익:영업손실",
+          "account": "영업이익",
+          "required": "영업손실",
+          "excluded": "중기외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": "연결:영업이익:영업이익",
+          "excel": {
+            "flag_col": "DV",
+            "count_col": "DU",
+            "concat_col": "DT",
+            "char_cols": [
+              "DM",
+              "DN",
+              "DO",
+              "DP",
+              "DQ",
+              "DR",
+              "DS"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "DV16",
+            "label_formula": "+IF($DL$15=0,$DL$16,\"\")"
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 13
+        },
+        {
+          "id": "연결:영업이익:영업손익",
+          "account": "영업이익",
+          "required": "영업손익",
+          "excluded": "중기외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": "연결:영업이익:영업이익",
+          "excel": {
+            "flag_col": "EF",
+            "count_col": "EE",
+            "concat_col": "ED",
+            "char_cols": [
+              "DW",
+              "DX",
+              "DY",
+              "DZ",
+              "EA",
+              "EB",
+              "EC"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "EF16",
+            "label_formula": "+IF($DL$15=0,$DL$16,\"\")"
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 14
+        },
+        {
+          "id": "연결:기타영업외비용:기타비용",
+          "account": "기타영업외비용",
+          "required": "기타비용",
+          "excluded": "",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": {
+            "after_any_of": [
+              "연결:영업이익:영업손실",
+              "연결:영업이익:영업손익",
+              "연결:영업이익:영업이익"
+            ],
+            "before": "연결:법인세차감전계속사업이익:법인세차감전"
+          },
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "EM",
+            "count_col": "EL",
+            "concat_col": "EK",
+            "char_cols": [
+              "EG",
+              "EH",
+              "EI",
+              "EJ"
+            ],
+            "count_formula_r1c1": "IF(AND(R[0]C[-7]+R[0]C[-17]+R[0]C[-27]>0,R[0]C[16]=0),COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1]),0)",
+            "label_cell": "EM16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 15
+        },
+        {
+          "id": "연결:기타영업외비용:기타손실",
+          "account": "기타영업외비용",
+          "required": "기타손실",
+          "excluded": "",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": {
+            "after_any_of": [
+              "연결:영업이익:영업손실",
+              "연결:영업이익:영업손익",
+              "연결:영업이익:영업이익"
+            ],
+            "before": "연결:법인세차감전계속사업이익:법인세차감전"
+          },
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "ET",
+            "count_col": "ES",
+            "concat_col": "ER",
+            "char_cols": [
+              "EN",
+              "EO",
+              "EP",
+              "EQ"
+            ],
+            "count_formula_r1c1": "IF(AND(R[0]C[-34]+R[0]C[-14]+R[0]C[-24]>0,R[0]C[9]=0),COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1]),0)",
+            "label_cell": "ET16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 16
+        },
+        {
+          "id": "연결:법인세차감전계속사업이익:법인세차감전",
+          "account": "법인세차감전계속사업이익",
+          "required": "법인세차감전",
+          "excluded": "",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "FC",
+            "count_col": "FB",
+            "concat_col": "FA",
+            "char_cols": [
+              "EU",
+              "EV",
+              "EW",
+              "EX",
+              "EY",
+              "EZ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "FC16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 17
+        },
+        {
+          "id": "연결:당기순이익:순이익",
+          "account": "당기순이익",
+          "required": "순이익",
+          "excluded": "법계중포비귀지",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "FP",
+            "count_col": "FO",
+            "concat_col": "FN",
+            "char_cols": [
+              "FD",
+              "FE",
+              "FF",
+              "FG",
+              "FH",
+              "FI",
+              "FJ",
+              "FK",
+              "FL",
+              "FM"
+            ],
+            "count_formula_r1c1": "+COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "FP16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 18
+        },
+        {
+          "id": "연결:당기순이익:순손실",
+          "account": "당기순이익",
+          "required": "순손실",
+          "excluded": "법계중포비귀지",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "GC",
+            "count_col": "GB",
+            "concat_col": "GA",
+            "char_cols": [
+              "FQ",
+              "FR",
+              "FS",
+              "FT",
+              "FU",
+              "FV",
+              "FW",
+              "FX",
+              "FY",
+              "FZ"
+            ],
+            "count_formula_r1c1": "+COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "GC16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 19
+        },
+        {
+          "id": "연결:당기순이익:순손익",
+          "account": "당기순이익",
+          "required": "순손익",
+          "excluded": "법계중포비귀지",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "GP",
+            "count_col": "GO",
+            "concat_col": "GN",
+            "char_cols": [
+              "GD",
+              "GE",
+              "GF",
+              "GG",
+              "GH",
+              "GI",
+              "GJ",
+              "GK",
+              "GL",
+              "GM"
+            ],
+            "count_formula_r1c1": "+COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "GP16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 20
+        },
+        {
+          "id": "연결:지배기업 소유주지분 순이익:지배",
+          "account": "지배기업 소유주지분 순이익",
+          "required": "지배",
+          "excluded": "비포",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "GW",
+            "count_col": "GV",
+            "concat_col": "GU",
+            "char_cols": [
+              "GQ",
+              "GR",
+              "GS",
+              "GT"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "GW16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 21
+        }
+      ]
+    },
+    "개별": {
+      "calc_sheet": "개별재무제표",
+      "input_sheet": "(값복)drt개별별도",
+      "scan": {
+        "column": "A",
+        "first_line": 1,
+        "last_line": 325,
+        "excel_rows": "17:341"
+      },
+      "sections": [
+        {
+          "id": "재무상태표",
+          "required": "재무상태표",
+          "excluded": "첨작",
+          "ignored": "",
+          "excel": {
+            "state_col": "I",
+            "concat_col": "H",
+            "char_cols": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "formula_r1c1": "IF(OR(R[0]C85>0,R[0]C203>0),0,COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1]))"
+          },
+          "reset_by": [
+            "손익계산서",
+            "자본변동표"
+          ]
+        },
+        {
+          "id": "손익계산서",
+          "required": "손익계산서",
+          "excluded": "첨작",
+          "ignored": "포괄",
+          "excel": {
+            "state_col": "CG",
+            "concat_col": "CF",
+            "char_cols": [
+              "BW",
+              "BX",
+              "CA",
+              "CB",
+              "CC",
+              "CD",
+              "CE"
+            ],
+            "formula_r1c1": "IF(R[0]C203>0,0,COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1]))"
+          },
+          "reset_by": [
+            "자본변동표"
+          ]
+        },
+        {
+          "id": "자본변동표",
+          "required": "자본변동표",
+          "excluded": "",
+          "ignored": "",
+          "excel": {
+            "state_col": "GU",
+            "concat_col": "GT",
+            "char_cols": [
+              "GO",
+              "GP",
+              "GQ",
+              "GR",
+              "GS"
+            ],
+            "formula_r1c1": "COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1])"
+          },
+          "reset_by": []
+        },
+        {
+          "id": "종속기업현황",
+          "required": "종속기업현황",
+          "excluded": "",
+          "ignored": "",
+          "excel": {
+            "state_col": "HC",
+            "concat_col": "HB",
+            "char_cols": [
+              "GV",
+              "GW",
+              "GX",
+              "GY",
+              "GZ",
+              "HA"
+            ],
+            "formula_r1c1": "COUNTIF(R17C[-1]:R[0]C[-1],R16C[-1])"
+          },
+          "reset_by": []
+        }
+      ],
+      "markers": [],
+      "patterns": [
+        {
+          "id": "개별:자산총계:자산총계",
+          "account": "자산총계",
+          "required": "자산총계",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "P",
+            "count_col": "O",
+            "concat_col": "N",
+            "char_cols": [
+              "J",
+              "K",
+              "L",
+              "M"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "P16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 1
+        },
+        {
+          "id": "개별:자산총계:자산합계",
+          "account": "자산총계",
+          "required": "자산합계",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "W",
+            "count_col": "V",
+            "concat_col": "U",
+            "char_cols": [
+              "Q",
+              "R",
+              "S",
+              "T"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "W16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 2
+        },
+        {
+          "id": "개별:부채총계:부채총계",
+          "account": "부채총계",
+          "required": "부채총계",
+          "excluded": "본",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "AE",
+            "count_col": "AD",
+            "concat_col": "AC",
+            "char_cols": [
+              "X",
+              "Y",
+              "Z",
+              "AA",
+              "AB"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "AE16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 3
+        },
+        {
+          "id": "개별:부채총계:부채합계",
+          "account": "부채총계",
+          "required": "부채합계",
+          "excluded": "본",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "AM",
+            "count_col": "AL",
+            "concat_col": "AK",
+            "char_cols": [
+              "AF",
+              "AG",
+              "AH",
+              "AI",
+              "AJ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "AM16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 4
+        },
+        {
+          "id": "개별:자본총계:자본총계",
+          "account": "자본총계",
+          "required": "자본총계",
+          "excluded": "부",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "AU",
+            "count_col": "AT",
+            "concat_col": "AS",
+            "char_cols": [
+              "AN",
+              "AO",
+              "AP",
+              "AQ",
+              "AR"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "AU16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 5
+        },
+        {
+          "id": "개별:자본총계:자본합계",
+          "account": "자본총계",
+          "required": "자본합계",
+          "excluded": "부",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BC",
+            "count_col": "BB",
+            "concat_col": "BA",
+            "char_cols": [
+              "AV",
+              "AW",
+              "AX",
+              "AY",
+              "AZ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BC16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 6
+        },
+        {
+          "id": "개별:자본금:자본금",
+          "account": "자본금",
+          "required": "자본금",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BI",
+            "count_col": "BH",
+            "concat_col": "BG",
+            "char_cols": [
+              "BD",
+              "BE",
+              "BF"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BI16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 7
+        },
+        {
+          "id": "개별:납입자본:납입자본",
+          "account": "납입자본",
+          "required": "납입자본",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BP",
+            "count_col": "BO",
+            "concat_col": "BN",
+            "char_cols": [
+              "BJ",
+              "BK",
+              "BL",
+              "BM"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BP16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 8
+        },
+        {
+          "id": "개별:비지배지분:비지배",
+          "account": "비지배지분",
+          "required": "비지배",
+          "excluded": "",
+          "ignored": "",
+          "section": "재무상태표",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "BV",
+            "count_col": "BU",
+            "concat_col": "BT",
+            "char_cols": [
+              "BQ",
+              "BR",
+              "BS"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C9:R[0]C9,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "BV16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 9
+        },
+        {
+          "id": "개별:매출액:매출",
+          "account": "매출액",
+          "required": "매출",
+          "excluded": "상제서용기원가총",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "CT",
+            "count_col": "CS",
+            "concat_col": "CR",
+            "char_cols": [
+              "CH",
+              "CI",
+              "CJ",
+              "CK",
+              "CL",
+              "CM",
+              "CN",
+              "CO",
+              "CP",
+              "CQ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "CT16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 10
+        },
+        {
+          "id": "개별:매출액:영업수익",
+          "account": "매출액",
+          "required": "영업수익",
+          "excluded": "외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "DB",
+            "count_col": "DA",
+            "concat_col": "CZ",
+            "char_cols": [
+              "CU",
+              "CV",
+              "CW",
+              "CX",
+              "CY"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "DB16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 11
+        },
+        {
+          "id": "개별:영업이익:영업이익",
+          "account": "영업이익",
+          "required": "영업이익",
+          "excluded": "중기외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "DL",
+            "count_col": "DK",
+            "concat_col": "DJ",
+            "char_cols": [
+              "DC",
+              "DD",
+              "DE",
+              "DF",
+              "DG",
+              "DH",
+              "DI"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "DL16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 12
+        },
+        {
+          "id": "개별:영업이익:영업손실",
+          "account": "영업이익",
+          "required": "영업손실",
+          "excluded": "중기외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": "개별:영업이익:영업이익",
+          "excel": {
+            "flag_col": "DV",
+            "count_col": "DU",
+            "concat_col": "DT",
+            "char_cols": [
+              "DM",
+              "DN",
+              "DO",
+              "DP",
+              "DQ",
+              "DR",
+              "DS"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "DV16",
+            "label_formula": "+IF($DL$15=0,$DL$16,\"\")"
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 13
+        },
+        {
+          "id": "개별:영업이익:영업손익",
+          "account": "영업이익",
+          "required": "영업손익",
+          "excluded": "중기외",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": "개별:영업이익:영업이익",
+          "excel": {
+            "flag_col": "EF",
+            "count_col": "EE",
+            "concat_col": "ED",
+            "char_cols": [
+              "DW",
+              "DX",
+              "DY",
+              "DZ",
+              "EA",
+              "EB",
+              "EC"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "EF16",
+            "label_formula": "+IF($DL$15=0,$DL$16,\"\")"
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 14
+        },
+        {
+          "id": "개별:기타영업외비용:기타비용",
+          "account": "기타영업외비용",
+          "required": "기타비용",
+          "excluded": "",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": {
+            "after_any_of": [
+              "개별:영업이익:영업손실",
+              "개별:영업이익:영업손익",
+              "개별:영업이익:영업이익"
+            ],
+            "before": "개별:법인세차감전계속사업이익:법인세차감전"
+          },
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "EM",
+            "count_col": "EL",
+            "concat_col": "EK",
+            "char_cols": [
+              "EG",
+              "EH",
+              "EI",
+              "EJ"
+            ],
+            "count_formula_r1c1": "IF(AND(R[0]C[-7]+R[0]C[-17]+R[0]C[-27]>0,R[0]C[16]=0),COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1]),0)",
+            "label_cell": "EM16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 15
+        },
+        {
+          "id": "개별:기타영업외비용:기타손실",
+          "account": "기타영업외비용",
+          "required": "기타손실",
+          "excluded": "",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": {
+            "after_any_of": [
+              "개별:영업이익:영업손실",
+              "개별:영업이익:영업손익",
+              "개별:영업이익:영업이익"
+            ],
+            "before": "개별:법인세차감전계속사업이익:법인세차감전"
+          },
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "ET",
+            "count_col": "ES",
+            "concat_col": "ER",
+            "char_cols": [
+              "EN",
+              "EO",
+              "EP",
+              "EQ"
+            ],
+            "count_formula_r1c1": "IF(AND(R[0]C[-34]+R[0]C[-14]+R[0]C[-24]>0,R[0]C[9]=0),COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1]),0)",
+            "label_cell": "ET16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 16
+        },
+        {
+          "id": "개별:법인세차감전계속사업이익:법인세차감전",
+          "account": "법인세차감전계속사업이익",
+          "required": "법인세차감전",
+          "excluded": "",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "FC",
+            "count_col": "FB",
+            "concat_col": "FA",
+            "char_cols": [
+              "EU",
+              "EV",
+              "EW",
+              "EX",
+              "EY",
+              "EZ"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "FC16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 17
+        },
+        {
+          "id": "개별:당기순이익:순이익",
+          "account": "당기순이익",
+          "required": "순이익",
+          "excluded": "법계중포",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "FM",
+            "count_col": "FL",
+            "concat_col": "FK",
+            "char_cols": [
+              "FD",
+              "FE",
+              "FF",
+              "FG",
+              "FH",
+              "FI",
+              "FJ"
+            ],
+            "count_formula_r1c1": "+COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "FM16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 18
+        },
+        {
+          "id": "개별:당기순이익:순손실",
+          "account": "당기순이익",
+          "required": "순손실",
+          "excluded": "법계중포",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "FW",
+            "count_col": "FV",
+            "concat_col": "FU",
+            "char_cols": [
+              "FN",
+              "FO",
+              "FP",
+              "FQ",
+              "FR",
+              "FS",
+              "FT"
+            ],
+            "count_formula_r1c1": "+COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "FW16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 19
+        },
+        {
+          "id": "개별:당기순이익:순손익",
+          "account": "당기순이익",
+          "required": "순손익",
+          "excluded": "법계중포",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "GG",
+            "count_col": "GF",
+            "concat_col": "GE",
+            "char_cols": [
+              "FX",
+              "FY",
+              "FZ",
+              "GA",
+              "GB",
+              "GC",
+              "GD"
+            ],
+            "count_formula_r1c1": "+COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "GG16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 20
+        },
+        {
+          "id": "개별:지배기업 소유주지분 순이익:지배",
+          "account": "지배기업 소유주지분 순이익",
+          "required": "지배",
+          "excluded": "비포",
+          "ignored": "",
+          "section": "손익계산서",
+          "window": null,
+          "enabled_if_not_found": null,
+          "excel": {
+            "flag_col": "GN",
+            "count_col": "GM",
+            "concat_col": "GL",
+            "char_cols": [
+              "GH",
+              "GI",
+              "GJ",
+              "GK"
+            ],
+            "count_formula_r1c1": "COUNTIFS(R17C85:R[0]C85,1,R17C[-1]:R[0]C[-1],R16C[-1])",
+            "label_cell": "GN16",
+            "label_formula": null
+          },
+          "candidate": true,
+          "conditions": [],
+          "order": 21
+        }
+      ]
+    }
+  },
+  "accounts": {
+    "연결": [
+      {
+        "group": "재무상태표",
+        "excel_rows": "10:14",
+        "accounts": [
+          {
+            "name": "자산총계",
+            "excel_row": 10,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A10,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "부채총계",
+            "excel_row": 11,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A11,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "자본총계",
+            "excel_row": 12,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A12,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "자본금",
+            "excel_row": 13,
+            "fallback_account": "납입자본",
+            "fallback_values_from": null,
+            "c_formula": "+IFERROR(HLOOKUP(A13,연결재무제표!$A$11:$HL$12,2,FALSE),HLOOKUP(A26,연결재무제표!$A$11:$HL$12,2,FALSE))"
+          },
+          {
+            "name": "비지배지분",
+            "excel_row": 14,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A14,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          }
+        ]
+      },
+      {
+        "group": "손익계산서",
+        "excel_rows": "20:24",
+        "accounts": [
+          {
+            "name": "매출액",
+            "excel_row": 20,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A20,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "영업이익",
+            "excel_row": 21,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A21,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "법인세차감전계속사업이익",
+            "excel_row": 22,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A22,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "당기순이익",
+            "excel_row": 23,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A23,연결재무제표!$A$11:$HL$12,2,FALSE)"
+          },
+          {
+            "name": "지배기업 소유주지분 순이익",
+            "excel_row": 24,
+            "fallback_account": null,
+            "fallback_values_from": "당기순이익",
+            "c_formula": "+IFERROR(HLOOKUP(A24,연결재무제표!$A$11:$HL$12,2,FALSE),\"발견안됨\")"
+          }
+        ]
+      }
+    ],
+    "개별": [
+      {
+        "group": "재무상태표",
+        "excel_rows": "33:36",
+        "accounts": [
+          {
+            "name": "자산총계",
+            "excel_row": 33,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A33,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "부채총계",
+            "excel_row": 34,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A34,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "자본총계",
+            "excel_row": 35,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A35,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "자본금",
+            "excel_row": 36,
+            "fallback_account": "납입자본",
+            "fallback_values_from": null,
+            "c_formula": "+IFERROR(HLOOKUP(A36,개별재무제표!$A$11:$HP$12,2,FALSE),HLOOKUP(A48,개별재무제표!$A$11:$HP$12,2,FALSE))"
+          }
+        ]
+      },
+      {
+        "group": "손익계산서",
+        "excel_rows": "42:46",
+        "accounts": [
+          {
+            "name": "매출액",
+            "excel_row": 42,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A42,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "영업이익",
+            "excel_row": 43,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A43,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "법인세차감전계속사업이익",
+            "excel_row": 44,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A44,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "당기순이익",
+            "excel_row": 45,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A45,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          },
+          {
+            "name": "기타영업외비용",
+            "excel_row": 46,
+            "fallback_account": null,
+            "fallback_values_from": null,
+            "c_formula": "+HLOOKUP(A46,개별재무제표!$A$11:$GV$12,2,FALSE)"
+          }
+        ]
+      }
+    ]
+  }
+}

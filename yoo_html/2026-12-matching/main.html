@@ -1,0 +1,350 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>감사보고서 제출 공시 검증 · Version 26.12 · 계정 매칭 개선판</title><style>
+* {
+  box-sizing: border-box
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  color: #1e293b;
+  background: #f3f6fa
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column
+}
+
+.top {
+  height: 64px;
+  background: #0b2545;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 34px;
+  box-shadow: 0 2px 10px #0002
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.3px
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 38px
+}
+
+.admin {
+  border: 1px solid #ffffff55;
+  background: #ffffff12;
+  color: #fff;
+  border-radius: 7px;
+  padding: 8px 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 12px
+}
+
+.admin:hover {
+  background: #ffffff22
+}
+
+.wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 28px
+}
+
+.eyebrow {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 700;
+  letter-spacing: .08em
+}
+
+.title {
+  margin: 9px 0 7px;
+  font-size: 28px;
+  color: #0b2545
+}
+
+.sub {
+  margin: 0 0 34px;
+  color: #64748b;
+  font-size: 14px
+}
+
+.markets {
+  width: min(900px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px
+}
+
+.card {
+  min-height: 180px;
+  background: #fff;
+  border: 1px solid #dbe3ed;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #0b2545;
+  box-shadow: 0 6px 20px #0f172a0b;
+  transition: .18s
+}
+
+.card.active:hover {
+  transform: translateY(-3px);
+  border-color: #7ca4d8;
+  box-shadow: 0 10px 28px #0f172a14
+}
+
+.market {
+  font-size: 28px;
+  font-weight: 900
+}
+
+.eng {
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em
+}
+
+.soon {
+  margin-top: 18px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700
+}
+
+.active .soon {
+  background: #e8f0fb;
+  color: #1e4f91
+}
+
+.admin-view {
+  width: min(1050px, 100%);
+  display: none
+}
+
+.admin-title {
+  margin: 0 0 6px;
+  font-size: 26px;
+  color: #0b2545
+}
+
+.admin-desc {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0 0 26px
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px
+}
+
+.admin-market {
+  background: #fff;
+  border: 1px solid #dce4ee;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px #0f172a0a
+}
+
+.admin-mh {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e8edf3;
+  background: #fbfcfe
+}
+
+.admin-mn {
+  font-size: 20px;
+  font-weight: 900;
+  color: #0b2545
+}
+
+.admin-me {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-top: 3px
+}
+
+.admin-actions {
+  padding: 16px;
+  display: grid;
+  gap: 10px
+}
+
+.admin-btn {
+  display: block;
+  border: 1px solid #cfd9e5;
+  border-radius: 8px;
+  padding: 13px 14px;
+  text-decoration: none;
+  color: #1e3a5f;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 800
+}
+
+.admin-btn:hover {
+  background: #f6f9fc;
+  border-color: #8ba8ca
+}
+
+.admin-btn small {
+  display: block;
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 500;
+  margin-top: 4px
+}
+
+.admin-disabled {
+  color: #94a3b8;
+  background: #f8fafc;
+  cursor: default
+}
+
+.admin-disabled:hover {
+  background: #f8fafc;
+  border-color: #cfd9e5
+}
+
+.admin-tag {
+  float: right;
+  font-size: 9.5px;
+  background: #eef2f7;
+  color: #94a3b8;
+  border-radius: 12px;
+  padding: 3px 7px
+}
+
+.foot {
+  width: min(900px, 100%);
+  margin-top: 32px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 17px 20px;
+  color: #64748b;
+  font-size: 11.5px;
+  line-height: 1.75
+}
+
+.meta {
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 5px
+}
+
+.feedback {
+  margin-top: 4px
+}
+
+@media(max-width:800px) {
+  .admin-grid {
+    grid-template-columns: 1fr
+  }
+}
+
+@media(max-width:720px) {
+  .markets {
+    grid-template-columns: 1fr
+  }
+
+  .wrap {
+    justify-content: flex-start
+  }
+
+  .top {
+    padding: 0 18px
+  }
+
+  .nav-actions {
+    margin-left: 20px
+  }
+}
+
+.package-release {
+  display: inline-block;
+  vertical-align: middle;
+  white-space: nowrap;
+  font: 600 12px/1.5 "Malgun Gothic", sans-serif;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.foot .meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+@media (max-width: 600px) {
+  .top { height: auto; min-height: 64px; padding-block: 8px; }
+  .brand { flex-direction: column; align-items: flex-start; }
+  .nav-actions { margin-left: auto; padding-left: 8px; }
+}
+</style></head><body><header class="top"><div class="brand">감사보고서 제출 공시 검증 <span class="package-release">Version 26.12 · 계정 매칭 개선판</span></div><div class="nav-actions"><a class="admin" href="#" id="homeBtn" style="display:none">HOME</a><a class="admin" href="#" id="adminBtn">ADMIN</a></div></header><main class="wrap"><div id="homeView" style="display:contents"><div class="eyebrow">AUDIT REPORT DISCLOSURE VERIFICATION</div><h1 class="title">시장 선택</h1><p class="sub">검증 화면을 선택해 주세요.</p><section class="markets"><a class="card active" href="kospi.html"><div class="market">유가</div><div class="eng">KOSPI</div><div class="soon">검증 화면 열기</div></a><a class="card active" href="kosdaq.html"><div class="market">코스닥</div><div class="eng">KOSDAQ</div><div class="soon">검증 화면 열기</div></a><a class="card active" href="guide/index.html"><div class="market">설명</div><div class="eng">GUIDE</div><div class="soon">계정 찾는 규칙 · 확인 필요 안내</div></a><div class="card"><div class="market">코넥스</div><div class="eng">KONEX</div><div class="soon">준비 중</div></div></section><section class="foot"><div class="meta"><span class="package-release">Version 26.12 · 계정 매칭 개선판</span> <span>제작: 유희석 · 정재광</span></div><div>본 패키지는 각 시장 공시부 실무자의 업무 편의를 위해 제작자가 개인 자격으로 개발한 보조 도구입니다. 검증 로직이나 결과에 오류 또는 누락이 있을 수 있으므로, 최종 업무 처리 전 반드시 실무자가 원문과 결과를 직접 확인해 주시기 바랍니다.</div><div class="feedback">기능 개선 및 오류 보완을 위한 의견을 언제든 환영합니다.</div></section></div><section id="adminView" class="admin-view"><h1 class="admin-title">관리자 메뉴</h1><p class="admin-desc">시장별 DataPoint ID와 시장조치 판단 규칙을 관리합니다.</p><div class="admin-grid"><div class="admin-market"><div class="admin-mh"><div class="admin-mn">유가</div><div class="admin-me">KOSPI</div></div><div class="admin-actions"><a class="admin-btn" href="admin_dp_mapping/kospi_dp_mapping_admin.html" target="_blank" rel="noopener">DataPoint ID 관리<small>유가시장 공시서식 DataPoint ID 관리</small></a><a class="admin-btn" href="admin_market_action/kospi_market_action_rule_admin.html" target="_blank" rel="noopener">시장조치 규칙 관리<small>유가시장 시장조치 판단 규칙 관리</small></a></div></div><div class="admin-market"><div class="admin-mh"><div class="admin-mn">코스닥</div><div class="admin-me">KOSDAQ</div></div><div class="admin-actions"><a class="admin-btn" href="admin_dp_mapping/kosdaq_dp_mapping_admin.html" target="_blank" rel="noopener">DataPoint ID 관리<small>코스닥 공시서식 DataPoint ID 관리</small></a><a class="admin-btn" href="admin_market_action/kosdaq_market_action_rule_admin.html" target="_blank" rel="noopener">시장조치 규칙 관리<small>코스닥 시장조치 판단 규칙 관리</small></a></div></div><div class="admin-market"><div class="admin-mh"><div class="admin-mn">코넥스</div><div class="admin-me">KONEX</div></div><div class="admin-actions"><div class="admin-btn admin-disabled">DataPoint ID 관리 <span class="admin-tag">준비 중</span><small>코넥스시장 공시서식 DataPoint ID 관리</small></div><div class="admin-btn admin-disabled">시장조치 규칙 관리 <span class="admin-tag">준비 중</span><small>코넥스시장 시장조치 판단 규칙 관리</small></div></div></div></div></section></main><script>
+const homeView = document.getElementById('homeView'),
+  adminView = document.getElementById('adminView'),
+  adminBtn = document.getElementById('adminBtn'),
+  homeBtn = document.getElementById('homeBtn');
+
+function showAdmin() {
+  homeView.style.display = 'none';
+  adminView.style.display = 'block';
+  adminBtn.style.display = 'none';
+  homeBtn.style.display = 'inline-block'
+}
+
+function showHome() {
+  adminView.style.display = 'none';
+  homeView.style.display = 'contents';
+  homeBtn.style.display = 'none';
+  adminBtn.style.display = 'inline-block'
+}
+adminBtn.addEventListener('click', e => {
+  e.preventDefault();
+  showAdmin()
+});
+homeBtn.addEventListener('click', e => {
+  e.preventDefault();
+  showHome()
+});
+</script></body></html>

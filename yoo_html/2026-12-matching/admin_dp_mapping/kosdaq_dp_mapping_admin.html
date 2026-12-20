@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코스닥 공시 초안 DP 매핑 관리 · Version 26.11 · 베타 버전</title>
+<style>
+:root {
+  --navy: #17365d;
+  --blue: #2563eb;
+  --line: #d8dee8;
+  --soft: #f5f7fa;
+  --ink: #172033;
+  --muted: #64748b;
+  --sel: #fff7d6;
+  --ok: #087f5b;
+  --bad: #c92a2a
+}
+
+* {
+  box-sizing: border-box
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: "Malgun Gothic", Arial, sans-serif;
+  color: var(--ink);
+  background: #eef2f6
+}
+
+body {
+  display: flex;
+  flex-direction: column
+}
+
+.top {
+  height: 58px;
+  background: var(--navy);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  flex: 0 0 auto
+}
+
+.top h1 {
+  font-size: 18px;
+  margin: 0
+}
+
+.top small {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: .75;
+  margin-left: 10px
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px
+}
+
+button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  padding: 8px 12px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer
+}
+
+button:hover {
+  background: #f8fafc
+}
+
+.top button {
+  border-color: #ffffff55;
+  background: #ffffff14;
+  color: #fff
+}
+
+.top button:hover {
+  background: #ffffff24
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(680px, 1fr) 360px;
+  gap: 12px;
+  padding: 12px;
+  min-height: 0;
+  flex: 1
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 0;
+  box-shadow: 0 2px 8px #0f172a0a
+}
+
+.left {
+  display: flex;
+  flex-direction: column
+}
+
+.panel-head {
+  height: 48px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfe
+}
+
+.panel-head b {
+  font-size: 14px
+}
+
+.summary {
+  font-size: 12px;
+  color: var(--muted)
+}
+
+.form-wrap {
+  padding: 12px 0 50px;
+  overflow: auto;
+  flex: 1
+}
+
+.form-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 4px 0 14px
+}
+
+.section {
+  margin: 0 12px 18px
+}
+
+.section-title {
+  padding: 7px 10px;
+  background: #e8eef7;
+  color: var(--navy);
+  border: 1px solid #cbd5e1;
+  border-bottom: 0;
+  font-size: 12px;
+  font-weight: 800
+}
+
+.sub-title {
+  padding: 8px 3px 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #334155
+}
+
+.draft-mode-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: #f8fafc;
+  padding: 0 12px;
+  gap: 4px
+}
+
+.draft-mode-tab {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 11px 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 2px solid transparent
+}
+
+.draft-mode-tab.on {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+  background: #fff
+}
+
+.unit-wrap {
+  padding: 12px 0 4px
+}
+
+.unit-sec {
+  margin: 0 12px 18px
+}
+
+.unit-sec-hdr {
+  background: #e8eef7;
+  color: var(--navy);
+  font-weight: 800;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-bottom: 0;
+  font-size: 12px
+}
+
+.unit-note {
+  margin: 0 12px 12px;
+  padding: 9px 11px;
+  border: 1px solid #dbe2ea;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px
+}
+
+.extra {
+  margin: 16px 12px
+}
+
+.extra summary {
+  cursor: pointer;
+  padding: 9px;
+  background: #f1f5f9;
+  font-size: 12px;
+  font-weight: 700
+}
+
+.extra .section {
+  margin: 12px 0
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px
+}
+
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  vertical-align: middle
+}
+
+th {
+  background: #f8fafc;
+  text-align: center;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600
+}
+
+.label {
+  width: 42%;
+  background: #fff;
+  text-align: left
+}
+
+.dp-cell {
+  min-height: 34px;
+  text-align: right;
+  background: #fff;
+  cursor: pointer;
+  position: relative
+}
+
+.dp-cell:hover {
+  background: #f4f8ff
+}
+
+.dp-cell.selected {
+  background: var(--sel);
+  outline: 2px solid #f59f00;
+  outline-offset: -2px
+}
+
+.dp-id {
+  font-family: Consolas, monospace;
+  color: #124a8a;
+  font-weight: 800
+}
+
+.dp-cell.changed .dp-id {
+  color: #b45309
+}
+
+.period {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+  margin-top: 3px
+}
+
+.empty-form-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 12px 12px
+}
+
+.unit-table {
+  table-layout: auto
+}
+
+.unit-table .label {
+  min-width: 180px
+}
+
+.unit-table th {
+  font-size: 10.5px;
+  padding: 6px 7px
+}
+
+.unit-table td {
+  font-size: 11.5px;
+  padding: 6px 7px
+}
+
+.unit-table .dp-cell {
+  white-space: nowrap
+}
+
+.custom-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 12px 12px
+}
+
+.custom-tools p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px
+}
+
+.custom-table {
+  width: calc(100% - 24px);
+  margin: 0 12px;
+  table-layout: auto
+}
+
+.custom-table tr.data {
+  cursor: pointer
+}
+
+.custom-table tr.data:hover {
+  background: #f5f9ff
+}
+
+.custom-table tr.selected {
+  background: var(--sel);
+  outline: 2px solid #f59f00;
+  outline-offset: -2px
+}
+
+.custom-table td:first-child {
+  font-family: Consolas, monospace;
+  font-weight: 800;
+  color: #124a8a;
+  white-space: nowrap
+}
+
+.source-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e8eef7;
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 800
+}
+
+.required {
+  color: var(--bad)
+}
+
+.hint {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 5px
+}
+
+.wide-actions {
+  display: flex;
+  gap: 8px
+}
+
+.wide-actions .primary {
+  flex: 1
+}
+
+.field select {
+  width: 100%;
+  border: 1px solid #bdc7d4;
+  border-radius: 7px;
+  padding: 10px 11px;
+  background: #fff
+}
+
+.right {
+  display: flex;
+  flex-direction: column
+}
+
+.editor {
+  padding: 18px;
+  overflow: auto
+}
+
+.placeholder {
+  margin: 60px 15px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.7
+}
+
+.field {
+  margin-bottom: 15px
+}
+
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #475569;
+  margin-bottom: 6px
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid #bdc7d4;
+  border-radius: 7px;
+  padding: 10px 11px;
+  font: 13px "Malgun Gothic", Arial, sans-serif;
+  background: #fff
+}
+
+.field input:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #3b82f6
+}
+
+.field input[readonly] {
+  background: #f4f6f8;
+  color: #64748b
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px
+}
+
+.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  flex: 1
+}
+
+.primary:hover {
+  background: #1d4ed8
+}
+
+.danger {
+  color: var(--bad)
+}
+
+.status {
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  display: none
+}
+
+.status.ok {
+  display: block;
+  background: #ecfdf5;
+  color: var(--ok)
+}
+
+.status.bad {
+  display: block;
+  background: #fff1f2;
+  color: var(--bad)
+}
+
+.history {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px
+}
+
+.history h3 {
+  font-size: 12px;
+  margin: 0 0 8px
+}
+
+.history-list {
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.6
+}
+
+.legend {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+  background: #fbfcfe
+}
+
+@media(max-width:950px) {
+  .layout {
+    grid-template-columns: 1fr
+  }
+
+  .right {
+    min-height: 420px
+  }
+
+  .left {
+    min-height: 620px
+  }
+}
+
+.package-release {
+  display: inline-block;
+  vertical-align: middle;
+  white-space: nowrap;
+  font: 600 12px/1.5 "Malgun Gothic", sans-serif;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+</style>
+</head>
+<body>
+<header class="top"><h1>공시 초안 DP 매핑 관리 <small>코스닥 · 감사보고서 제출</small> <span class="package-release">Version 26.11 · 베타 버전</span></h1><div class="top-actions"><button onclick="exportMapping('js')">매핑 JS 내보내기</button><button onclick="exportMapping('json')">JSON 내보내기</button><button onclick="resetAll()">전체 초기화</button></div></header>
+<main class="layout">
+  <section class="panel left"><div class="panel-head"><b>2. 감사보고서 제출 공시 초안</b><span class="summary" id="summary"></span></div><div class="draft-mode-tabs"><button type="button" id="draft-mode-body" class="draft-mode-tab on" onclick="switchTab('body')">본문</button><button type="button" id="draft-mode-unit" class="draft-mode-tab" onclick="switchTab('unit')">단위서식</button><button type="button" id="draft-mode-custom" class="draft-mode-tab" onclick="switchTab('custom')">사용자 정의</button></div><div class="form-wrap" id="form"></div><div class="legend">본문·단위서식 DP와 사용자 정의 DP를 하나의 매핑 JS로 관리합니다. 매핑 JS를 내보내 <code>admin_dp_mapping/kosdaq_dp-mapping.js</code>를 교체하고 검증·규칙 관리 화면을 다시 열면 수정한 매핑이 적용됩니다.</div></section>
+  <aside class="panel right"><div class="panel-head"><b id="editorTitle">선택 셀 DP ID 수정</b><span class="summary" id="selectedKey">선택 없음</span></div><div class="editor" id="editor"><div class="placeholder">왼쪽에서 DP 항목을 선택해 주세요.</div></div></aside>
+</main>
+<script src="kosdaq_dp-mapping.js"></script>
+<script>
+(function legacyAdminDisabled() {
+  const STORAGE_KEY = 'kosdaq-audit-dp-mapping-v1';
+  const defs = (window.KOSDAQ_AUDIT_DP_MAPPING || []).map(d => ({
+    ...d,
+    key: d.key || `${d.section}|${d.item}|${d.period}`,
+    tab: d.tab || (['자본잠식률', '3개년 손실률', '5개년 영업손실', '손상차손'].includes(d.section) ? 'unit' : 'body')
+  }));
+
+  const defaults = Object.fromEntries(defs.map(d => [d.key, d.dpId]));
+  let mapping = load();
+  let selected = null;
+  let activeTab = 'body';
+  const changes = [];
+
+  function load() {
+    try {
+      return {
+        ...defaults,
+        ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
+      }
+    } catch {
+      return {
+        ...defaults
+      }
+    }
+  }
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    } [c]))
+  }
+
+  function cell(d) {
+    const changed = mapping[d.key] !== defaults[d.key];
+    return `<td class="dp-cell ${selected===d.key?'selected':''} ${changed?'changed':''}" data-key="${esc(d.key)}" tabindex="0" role="button" title="${esc(d.item)} · ${esc(d.period)}" onclick="selectCell(this.dataset.key)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCell(this.dataset.key)}"><span class="dp-id">${esc(mapping[d.key]||'미지정')}</span></td>`
+  }
+
+  function groupTable(title, items, periods) {
+    let h =
+      `<div class="sub-title">${esc(title)}</div><table><tr><th class="label">항목</th>${periods.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>`;
+    for (const item of items) {
+      h += `<tr><td class="label">${esc(item)}</td>`;
+      for (const p of periods) {
+        const d = defs.find(x => x.group === title && x.item === item && x.period === p);
+        h += d ? cell(d) : '<td></td>'
+      }
+      h += '</tr>'
+    }
+    return h + '</table>'
+  }
+
+  function formTable(title, section, items, group) {
+    let h =
+      `<div class="sub-title">${esc(title)}</div><table><tr><th class="label">항목</th><th>당해사업연도${group==='opinion'?'':' (원)'}</th><th>직전사업연도${group==='opinion'?'':' (원)'}</th></tr>`;
+    for (const item of items) {
+      h += `<tr><td class="label">${esc(item)}</td>`;
+      for (const period of ['당해', '직전']) {
+        const d = defs.find(x => x.section === section && x.item === item && x.period === period);
+        h += d ? cell(d) : '<td></td>'
+      }
+      h += '</tr>'
+    }
+    return h + '</table>'
+  }
+  const OPINIONS = ['감사의견', '계속기업 존속불확실성 사유 해당여부', '내부회계관리제도 감사(검토)의견 비적정 등 여부'];
+
+  function renderBody() {
+    let h = '<div class="empty-form-note">공시값을 입력하는 위치에 현재 DP ID가 표시됩니다.</div>';
+    h += '<div class="section"><div class="section-title">[연결재무제표 기준]</div>';
+    h += formTable('1. 연결 감사의견 등', '연결', OPINIONS, 'opinion');
+    h += formTable('2. 감사의견과 관련 없는 계속기업 존속 불확실성 기재여부', '연결', ['감사의견과 관련 없는 계속기업 존속 불확실성 기재여부'], 'opinion');
+    h += formTable('연결 재무내용(원)', '연결', ['자산총계', '부채총계', '자본총계', '자본금']);
+    h += formTable('연결 손익내용(원)', '연결', ['매출액', '영업이익', '법인세비용차감전계속사업이익', '당기순이익', '지배기업 소유주지분 순이익']);
+    h += '</div>';
+    h += '<div class="section"><div class="section-title">[별도재무제표 기준]</div>';
+    h += formTable('나. 감사의견 등', '개별/별도', OPINIONS, 'opinion');
+    h += formTable('다. 감사의견과 관련 없는 계속기업 존속 불확실성 기재여부', '개별/별도', ['감사의견과 관련 없는 계속기업 존속 불확실성 기재여부'],
+      'opinion');
+    h += formTable('라. 주요 재무내용(단위 : 원)', '개별/별도', ['자산총계', '부채총계', '자본총계', '자본금', '매출액', '영업이익',
+      '법인세비용차감전계속사업이익', '당기순이익'
+    ]);
+    h += '</div>';
+    h += '<details class="extra"><summary>본문의 다른 매핑 항목 펼치기 (결산기간 · 종속회사 수 · 기타 공시사항)</summary>';
+    h += '<div class="section">' + groupTable('1. 감사의견 및 재무내용', ['결산기간 시작일', '결산기간 종료일'], ['당해', '직전']) +
+      groupTable('4. 종속회사 수', ['연결대상 종속회사 수', '주요종속회사 수'], ['당해', '직전']) + groupTable('기타 공시사항', ['회계감사인명',
+        '감사보고서 수령일자', '연결재무제표 제출대상 해당 여부', '기타 투자판단에 참고할 사항', '관련공시'
+      ], ['-']) + '</div></details>';
+    return h
+  }
+
+  function unitTable(title, section, items, periods) {
+    let h =
+      `<div class="unit-sec"><div class="unit-sec-hdr">${esc(title)} <span style="font-weight:500;color:#64748b">${section==='손상차손'?'':'(단위 : %, 원)'}</span></div><table class="unit-table"><tr><th class="label">구분</th>${periods.map(p=>`<th>${esc({'당해':'당해사업연도','직전':'직전사업연도','T':'당해사업연도','T-1':'직전사업연도','T-2':'전전사업연도','T-3':'3년 전','T-4':'4년 전','-':'기재 내용'}[p]||p)}</th>`).join('')}</tr>`;
+    for (const item of items) {
+      h += `<tr><td class="label">${esc(item)}</td>`;
+      for (const period of periods) {
+        const d = defs.find(x => x.section === section && x.item === item && x.period === period);
+        h += d ? cell(d) : '<td></td>'
+      }
+      h += '</tr>'
+    }
+    return h + '</table></div>'
+  }
+
+  function renderUnit() {
+    return '<div class="unit-wrap"><p class="unit-note">검증 화면의 단위서식 네 구역에 대응하는 빈 서식입니다. 값 대신 DP ID가 표시됩니다.</p>' +
+      unitTable('[자본잠식률]', '자본잠식률', ['자본잠식률(%)', '자기자본[비지배지분 제외]', '자본금'], ['당해', '직전']) + unitTable(
+        '[최근 3사업연도의 법인세비용차감전계속사업손실률]', '3개년 손실률', ['법인세비용차감전계속사업손실률', '50%초과 여부', '법인세비용차감전계속사업손실',
+          '리픽싱조건부 금융부채 평가손실 제외 여부', '자기자본[비지배지분 포함]'
+        ], ['T', 'T-1', 'T-2']) + unitTable('[최근 5사업연도의 영업손실]', '5개년 영업손실', ['영업손실'], ['T', 'T-1', 'T-2',
+        'T-3', 'T-4'
+      ]) + unitTable('[손상차손비율 50%이상 해당여부]', '손상차손', ['손상차손비율 50%이상 여부'], ['-']) + '</div>'
+  }
+
+  function switchTab(tab) {
+    activeTab = tab === 'unit' ? 'unit' : 'body';
+    render()
+  }
+
+  function render() {
+    const open = document.querySelector('.extra')?.open;
+    document.getElementById('draft-mode-body').classList.toggle('on', activeTab === 'body');
+    document.getElementById('draft-mode-unit').classList.toggle('on', activeTab === 'unit');
+    document.getElementById('form').innerHTML = activeTab === 'body' ? renderBody() : renderUnit();
+    if (open && activeTab === 'body') document.querySelector('.extra').open = true;
+    document.getElementById('summary').textContent =
+      `DP ${defs.length}개 · 변경 ${Object.keys(mapping).filter(k=>mapping[k]!==defaults[k]).length}개`;
+    if (selected) renderEditor()
+  }
+
+  function selectCell(key) {
+    if (!defs.some(d => d.key === key)) return;
+    selected = key;
+    document.querySelectorAll('.dp-cell.selected').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.dp-cell').forEach(el => {
+      if (el.dataset.key === key) el.classList.add('selected')
+    });
+    renderEditor();
+    document.querySelector('.right').scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest'
+    })
+  }
+
+  function renderEditor() {
+    const d = defs.find(x => x.key === selected);
+    if (!d) return;
+    document.getElementById('selectedKey').textContent = mapping[d.key];
+    document.getElementById('editor').innerHTML =
+      `<div class="field"><label>영역</label><input readonly value="${esc(d.section)}"></div><div class="field"><label>항목</label><textarea readonly rows="2">${esc(d.item)}</textarea></div><div class="field"><label>기준시점</label><input readonly value="${esc(d.period)}"></div><div class="field"><label>최초 DP ID</label><input readonly value="${esc(defaults[d.key])}"></div><div class="field"><label>현재 DP ID</label><input id="dpInput" value="${esc(mapping[d.key]||'')}" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')saveCurrent()"></div><div class="editor-actions"><button class="primary" onclick="saveCurrent()">수정 저장</button><button onclick="resetCurrent()">원래 ID로 복원</button></div><div id="editStatus" class="status"></div><div class="history"><h3>이 셀의 변경 이력</h3><div class="history-list">${changes.filter(x=>x.key===d.key).slice().reverse().map(x=>`${esc(x.time)} · ${esc(x.from)} → ${esc(x.to)}`).join('<br>')||'이번 실행 중 변경 이력이 없습니다.'}</div></div>`;
+    setTimeout(() => document.getElementById('dpInput')?.focus(), 0)
+  }
+
+  function saveCurrent() {
+    const input = document.getElementById('dpInput'),
+      d = defs.find(x => x.key === selected),
+      v = input.value.trim(),
+      st = document.getElementById('editStatus');
+    if (!/^(?:\d{5}|L\d{4})-\d{1,3}$/.test(v)) {
+      st.className = 'status bad';
+      st.textContent = 'DP ID 형식을 확인해 주세요. 예: 70567-21 또는 L7038-1';
+      return
+    }
+    const duplicate = Object.entries(mapping).find(([k, id]) => k !== selected && id === v);
+    if (duplicate) {
+      st.className = 'status bad';
+      st.textContent = `이미 다른 셀에서 사용하는 DP ID입니다: ${v}`;
+      return
+    }
+    const old = mapping[selected];
+    mapping[selected] = v;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(mapping));
+    if (old !== v) changes.push({
+      key: selected,
+      from: old,
+      to: v,
+      time: new Date().toLocaleString('ko-KR')
+    });
+    render();
+    const ns = document.getElementById('editStatus');
+    ns.className = 'status ok';
+    ns.textContent = '수정한 DP ID를 이 브라우저에 저장했습니다.'
+  }
+
+  function resetCurrent() {
+    if (!selected) return;
+    document.getElementById('dpInput').value = defaults[selected];
+    saveCurrent()
+  }
+
+  function resetAll() {
+    if (!confirm('모든 DP ID를 최초 값으로 되돌릴까요?')) return;
+    mapping = {
+      ...defaults
+    };
+    localStorage.removeItem(STORAGE_KEY);
+    selected = null;
+    changes.length = 0;
+    render();
+    document.getElementById('selectedKey').textContent = '선택 없음';
+    document.getElementById('editor').innerHTML =
+      '<div class="placeholder">왼쪽 서식에서 DP ID가 표시된 셀을 선택해 주세요.</div>'
+  }
+  render();
+});
+</script>
+<script>
+const STORAGE_KEY_V2 = 'kosdaq-audit-dp-mapping-v1';
+const CUSTOM_STORAGE_KEY = 'kosdaq-audit-custom-dp-v1';
+const loadedDefs = (window.KOSDAQ_AUDIT_DP_MAPPING || []).map(d => ({
+  ...d,
+  key: d.key || `${d.section}|${d.item}|${d.period}`,
+  tab: d.tab || (['자본잠식률', '3개년 손실률', '5개년 영업손실', '손상차손'].includes(d.section) ? 'unit' : 'body'),
+  sourceType: d.sourceType || 'FORM'
+}));
+const builtInDefs = loadedDefs.filter(d => d.tab !== 'custom' && d.sourceType !== 'CUSTOM');
+const fileCustomDefs = loadedDefs.filter(d => d.tab === 'custom' || d.sourceType === 'CUSTOM');
+const builtInDefaults = Object.fromEntries(builtInDefs.map(d => [d.key, d.dpId]));
+let customDefs = loadCustomDefs(),
+  defs = [],
+  defaults = {},
+  mapping = {},
+  selected = null,
+  activeTab = 'body',
+  customDraft = null;
+const changes = [];
+
+function clone(v) {
+  return JSON.parse(JSON.stringify(v))
+}
+
+function loadCustomDefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || 'null');
+    return Array.isArray(saved) ? saved : clone(fileCustomDefs)
+  } catch {
+    return clone(fileCustomDefs)
+  }
+}
+
+function rebuildDefs() {
+  defs = [...builtInDefs, ...customDefs];
+  defaults = {
+    ...builtInDefaults,
+    ...Object.fromEntries(customDefs.map(d => [d.key, d.dpId]))
+  };
+  mapping = loadMapping();
+  for (const d of customDefs) mapping[d.key] = d.dpId
+}
+
+function loadMapping() {
+  try {
+    return {
+      ...builtInDefaults,
+      ...JSON.parse(localStorage.getItem(STORAGE_KEY_V2) || '{}')
+    }
+  } catch {
+    return {
+      ...builtInDefaults
+    }
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(Object.fromEntries(builtInDefs.map(d => [d.key, mapping[
+    d.key]]))));
+  localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customDefs))
+}
+
+function esc2(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  } [c]))
+}
+
+function officialId(v) {
+  return /^(?:\d{5}|L\d{4})-\d{1,3}$/.test(v)
+}
+
+function customId(v) {
+  return /^KQX-[A-Z0-9][A-Z0-9._-]{1,45}$/.test(v)
+}
+
+function findDef(key) {
+  return defs.find(x => x.key === key)
+}
+
+function valueCell(d) {
+  const changed = mapping[d.key] !== builtInDefaults[d.key] && d.tab !== 'custom';
+  return `<td class="dp-cell ${selected===d.key?'selected':''} ${changed?'changed':''}" data-key="${esc2(d.key)}" tabindex="0" role="button" onclick="selectDp(this.dataset.key)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDp(this.dataset.key)}"><span class="dp-id">${esc2(mapping[d.key]||d.dpId||'미지정')}</span></td>`
+}
+
+function groupTable2(title, items, periods) {
+  let h =
+    `<div class="sub-title">${esc2(title)}</div><table><tr><th class="label">항목</th>${periods.map(p=>`<th>${esc2(p)}</th>`).join('')}</tr>`;
+  for (const item of items) {
+    h += `<tr><td class="label">${esc2(item)}</td>`;
+    for (const p of periods) {
+      const d = defs.find(x => x.group === title && x.item === item && x.period === p);
+      h += d ? valueCell(d) : '<td></td>'
+    }
+    h += '</tr>'
+  }
+  return h + '</table>'
+}
+
+function formTable2(title, section, items, opinion) {
+  let h =
+    `<div class="sub-title">${esc2(title)}</div><table><tr><th class="label">항목</th><th>당해사업연도${opinion?'':' (원)'}</th><th>직전사업연도${opinion?'':' (원)'}</th></tr>`;
+  for (const item of items) {
+    h += `<tr><td class="label">${esc2(item)}</td>`;
+    for (const period of ['당해', '직전']) {
+      const d = defs.find(x => x.section === section && x.item === item && x.period === period);
+      h += d ? valueCell(d) : '<td></td>'
+    }
+    h += '</tr>'
+  }
+  return h + '</table>'
+}
+const OPINION_ITEMS = ['감사의견', '계속기업 존속불확실성 사유 해당여부', '내부회계관리제도 감사(검토)의견 비적정 등 여부'];
+
+function renderBody2() {
+  let h =
+    '<div class="empty-form-note">공시값을 입력하는 위치에 현재 DP ID가 표시됩니다.</div><div class="section"><div class="section-title">[연결재무제표 기준]</div>';
+  h += formTable2('1. 연결 감사의견 등', '연결', OPINION_ITEMS, true) + formTable2('2. 감사의견과 관련 없는 계속기업 존속 불확실성 기재여부',
+    '연결', ['감사의견과 관련 없는 계속기업 존속 불확실성 기재여부'], true) + formTable2('연결 재무내용(원)', '연결', ['자산총계', '부채총계', '자본총계',
+    '자본금'
+  ], false) + formTable2('연결 손익내용(원)', '연결', ['매출액', '영업이익', '법인세비용차감전계속사업이익', '당기순이익', '지배기업 소유주지분 순이익'],
+    false) + '</div>';
+  h += '<div class="section"><div class="section-title">[별도재무제표 기준]</div>' + formTable2('나. 감사의견 등', '개별/별도',
+    OPINION_ITEMS, true) + formTable2('다. 감사의견과 관련 없는 계속기업 존속 불확실성 기재여부', '개별/별도', [
+    '감사의견과 관련 없는 계속기업 존속 불확실성 기재여부'
+  ], true) + formTable2('라. 주요 재무내용(단위 : 원)', '개별/별도', ['자산총계', '부채총계', '자본총계', '자본금', '매출액', '영업이익',
+    '법인세비용차감전계속사업이익', '당기순이익'
+  ], false) + '</div>';
+  h += '<details class="extra"><summary>본문의 다른 매핑 항목 펼치기</summary><div class="section">' + groupTable2(
+    '1. 감사의견 및 재무내용', ['결산기간 시작일', '결산기간 종료일'], ['당해', '직전']) + groupTable2('4. 종속회사 수', ['연결대상 종속회사 수',
+    '주요종속회사 수'
+  ], ['당해', '직전']) + groupTable2('기타 공시사항', ['회계감사인명', '감사보고서 수령일자', '연결재무제표 제출대상 해당 여부', '기타 투자판단에 참고할 사항',
+    '관련공시'
+  ], ['-']) + '</div></details>';
+  return h
+}
+
+function unitTable2(title, section, items, periods) {
+  const periodNames = {
+    '당해': '당해사업연도',
+    '직전': '직전사업연도',
+    'T': '당해사업연도',
+    'T-1': '직전사업연도',
+    'T-2': '전전사업연도',
+    'T-3': '3년 전',
+    'T-4': '4년 전',
+    '-': '기재 내용'
+  };
+  let h =
+    `<div class="unit-sec"><div class="unit-sec-hdr">${esc2(title)} <span style="font-weight:500;color:#64748b">${section==='손상차손'?'':'(단위 : %, 원)'}</span></div><table class="unit-table"><tr><th class="label">구분</th>${periods.map(p=>`<th>${esc2(periodNames[p]||p)}</th>`).join('')}</tr>`;
+  for (const item of items) {
+    h += `<tr><td class="label">${esc2(item)}</td>`;
+    for (const period of periods) {
+      const d = defs.find(x => x.section === section && x.item === item && x.period === period);
+      h += d ? valueCell(d) : '<td></td>'
+    }
+    h += '</tr>'
+  }
+  return h + '</table></div>'
+}
+
+function renderUnit2() {
+  return '<div class="unit-wrap"><p class="unit-note">검증 화면의 단위서식 네 구역에 대응하는 빈 서식입니다.</p>' + unitTable2(
+    '[자본잠식률]', '자본잠식률', ['자본잠식률(%)', '자기자본[비지배지분 제외]', '자본금'], ['당해', '직전']) + unitTable2(
+    '[최근 3사업연도의 법인세비용차감전계속사업손실률]', '3개년 손실률', ['법인세비용차감전계속사업손실률', '50%초과 여부', '법인세비용차감전계속사업손실',
+      '리픽싱조건부 금융부채 평가손실 제외 여부', '자기자본[비지배지분 포함]'
+    ], ['T', 'T-1', 'T-2']) + unitTable2('[최근 5사업연도의 영업손실]', '5개년 영업손실', ['영업손실'], ['T', 'T-1', 'T-2',
+    'T-3', 'T-4'
+  ]) + unitTable2('[손상차손비율 50%이상 해당여부]', '손상차손', ['손상차손비율 50%이상 여부'], ['-']) + '</div>'
+}
+
+function renderCustom() {
+  let h =
+    '<div class="custom-tools"><p>공시 서식에 없는 과거정보·사용자 입력·계산값의 DP를 관리합니다.</p><button class="primary" style="flex:0 0 auto" onclick="newCustom()">+ 사용자 정의 DP</button></div>';
+  if (!customDefs.length) return h +
+    '<div class="placeholder">등록된 사용자 정의 DP가 없습니다.<br>오른쪽 위 버튼을 눌러 새 DP를 만드세요.</div>';
+  h +=
+    '<table class="custom-table"><thead><tr><th>DP ID</th><th>검토항목</th><th>출처</th><th>기간</th><th>유형·단위</th><th>상태</th></tr></thead><tbody>';
+  for (const d of customDefs) h +=
+    `<tr class="data ${selected===d.key?'selected':''}" data-key="${esc2(d.key)}" onclick="selectDp(this.dataset.key)"><td>${esc2(d.dpId)}</td><td>${esc2(d.item)}</td><td><span class="source-badge">${esc2(d.sourceType)}</span></td><td>${esc2(d.period)}</td><td>${esc2(d.valueType)}${d.unit?' · '+esc2(d.unit):''}</td><td>${d.active===false?'중지':'사용'}</td></tr>`;
+  return h + '</tbody></table>'
+}
+
+function switchTab(tab) {
+  activeTab = ['body', 'unit', 'custom'].includes(tab) ? tab : 'body';
+  selected = null;
+  customDraft = null;
+  clearEditor();
+  renderAll()
+}
+
+function renderAll() {
+  for (const t of ['body', 'unit', 'custom']) document.getElementById('draft-mode-' + t).classList.toggle(
+    'on', activeTab === t);
+  document.getElementById('form').innerHTML = activeTab === 'body' ? renderBody2() : activeTab === 'unit' ?
+    renderUnit2() : renderCustom();
+  const changed = builtInDefs.filter(d => mapping[d.key] !== builtInDefaults[d.key]).length;
+  document.getElementById('summary').textContent =
+    `전체 ${defs.length}개 · 사용자 정의 ${customDefs.length}개 · 변경 ${changed}개`
+}
+
+function clearEditor() {
+  document.getElementById('editorTitle').textContent = activeTab === 'custom' ? '사용자 정의 DP 관리' :
+    '선택 셀 DP ID 수정';
+  document.getElementById('selectedKey').textContent = '선택 없음';
+  document.getElementById('editor').innerHTML =
+    `<div class="placeholder">${activeTab==='custom'?'사용자 정의 DP를 선택하거나 새로 만드세요.':'왼쪽 서식에서 DP ID가 표시된 셀을 선택해 주세요.'}</div>`
+}
+
+function selectDp(key) {
+  const d = findDef(key);
+  if (!d) return;
+  selected = key;
+  if (d.tab === 'custom') {
+    customDraft = clone(d);
+    renderCustomEditor()
+  } else renderBuiltInEditor(d);
+  renderAll()
+}
+
+function renderBuiltInEditor(d) {
+  document.getElementById('editorTitle').textContent = '선택 셀 DP ID 수정';
+  document.getElementById('selectedKey').textContent = mapping[d.key];
+  document.getElementById('editor').innerHTML =
+    `<div class="field"><label>영역</label><input readonly value="${esc2(d.section)}"></div><div class="field"><label>항목</label><textarea readonly rows="2">${esc2(d.item)}</textarea></div><div class="field"><label>기준시점</label><input readonly value="${esc2(d.period)}"></div><div class="field"><label>최초 DP ID</label><input readonly value="${esc2(builtInDefaults[d.key])}"></div><div class="field"><label>현재 DP ID</label><input id="dpInput" value="${esc2(mapping[d.key]||'')}" onkeydown="if(event.key==='Enter')saveBuiltIn()"></div><div class="editor-actions"><button class="primary" onclick="saveBuiltIn()">수정 저장</button><button onclick="resetBuiltIn()">원래 ID로 복원</button></div><div id="editStatus" class="status"></div>`
+}
+
+function saveBuiltIn() {
+  const d = findDef(selected),
+    v = document.getElementById('dpInput').value.trim(),
+    st = document.getElementById('editStatus');
+  if (!officialId(v)) {
+    st.className = 'status bad';
+    st.textContent = '서식 DP ID 형식을 확인하세요. 예: 70567-21 또는 L7038-1';
+    return
+  }
+  const dup = defs.find(x => x.key !== selected && (x.tab === 'custom' ? x.dpId : mapping[x.key]) === v);
+  if (dup) {
+    st.className = 'status bad';
+    st.textContent = `이미 사용 중인 DP ID입니다: ${v}`;
+    return
+  }
+  const old = mapping[selected];
+  mapping[selected] = v;
+  saveState();
+  if (old !== v) changes.push({
+    key: selected,
+    from: old,
+    to: v,
+    time: new Date().toLocaleString('ko-KR')
+  });
+  renderAll();
+  renderBuiltInEditor(d);
+  const ns = document.getElementById('editStatus');
+  ns.className = 'status ok';
+  ns.textContent = '수정한 DP ID를 저장했습니다.'
+}
+
+function resetBuiltIn() {
+  document.getElementById('dpInput').value = builtInDefaults[selected];
+  saveBuiltIn()
+}
+
+function newCustom() {
+  selected = '__NEW__';
+  customDraft = {
+    dpId: 'KQX-',
+    item: '',
+    group: '과거 매출액',
+    period: '',
+    sourceType: 'HISTORY',
+    valueType: 'number',
+    unit: 'KRW',
+    statementScope: 'COMMON',
+    description: '',
+    active: true
+  };
+  renderCustomEditor();
+  renderAll()
+}
+
+function renderCustomEditor() {
+  const d = customDraft || clone(findDef(selected));
+  if (!d) return;
+  customDraft = d;
+  document.getElementById('editorTitle').textContent = selected === '__NEW__' ? '사용자 정의 DP 신규' :
+    '사용자 정의 DP 수정';
+  document.getElementById('selectedKey').textContent = selected === '__NEW__' ? '신규' : d.dpId;
+  document.getElementById('editor').innerHTML =
+    `<div class="field"><label>DP ID <span class="required">*</span></label><input id="c-dpId" value="${esc2(d.dpId||'')}" placeholder="KQX-REV-FY-PREV"><div class="hint">KQX-로 시작하며 영문 대문자·숫자·점·밑줄·하이픈을 사용할 수 있습니다.</div></div><div class="field"><label>검토항목 <span class="required">*</span></label><input id="c-item" value="${esc2(d.item||'')}" placeholder="직전사업연도 매출액"></div><div class="field"><label>그룹 <span class="required">*</span></label><input id="c-group" value="${esc2(d.group||'')}" placeholder="과거 매출액"></div><div class="field"><label>값 출처 <span class="required">*</span></label><select id="c-sourceType"><option value="HISTORY" ${d.sourceType==='HISTORY'?'selected':''}>과거정보 (HISTORY)</option><option value="USER_INPUT" ${d.sourceType==='USER_INPUT'?'selected':''}>사용자 입력 (USER_INPUT)</option><option value="CALCULATED" ${d.sourceType==='CALCULATED'?'selected':''}>계산값 (CALCULATED)</option></select></div><div class="field"><label>기간·기준시점 <span class="required">*</span></label><input id="c-period" value="${esc2(d.period||'')}" placeholder="직전사업연도"></div><div class="field"><label>값 유형 <span class="required">*</span></label><select id="c-valueType"><option value="number" ${d.valueType==='number'?'selected':''}>숫자</option><option value="string" ${d.valueType==='string'?'selected':''}>문자</option><option value="boolean" ${d.valueType==='boolean'?'selected':''}>참/거짓</option><option value="date" ${d.valueType==='date'?'selected':''}>날짜</option></select></div><div class="field"><label>단위</label><input id="c-unit" value="${esc2(d.unit||'')}" placeholder="KRW, %, 개"></div><div class="field"><label>연결·별도 범위</label><select id="c-scope"><option value="COMMON" ${d.statementScope==='COMMON'?'selected':''}>공통</option><option value="CONSOLIDATED" ${d.statementScope==='CONSOLIDATED'?'selected':''}>연결</option><option value="SEPARATE" ${d.statementScope==='SEPARATE'?'selected':''}>별도</option></select></div><div class="field"><label>설명</label><textarea id="c-description" rows="3">${esc2(d.description||'')}</textarea></div><div class="field"><label><input id="c-active" type="checkbox" style="width:auto" ${d.active!==false?'checked':''}> 사용</label></div><div class="wide-actions"><button class="primary" onclick="saveCustom()">저장</button>${selected!=='__NEW__'?'<button class="danger" onclick="deleteCustom()">삭제</button>':''}<button onclick="cancelCustom()">취소</button></div><div id="editStatus" class="status"></div>`
+}
+
+function readCustomForm() {
+  return {
+    dpId: document.getElementById('c-dpId').value.trim().toUpperCase(),
+    item: document.getElementById('c-item').value.trim(),
+    group: document.getElementById('c-group').value.trim(),
+    period: document.getElementById('c-period').value.trim(),
+    sourceType: document.getElementById('c-sourceType').value,
+    valueType: document.getElementById('c-valueType').value,
+    unit: document.getElementById('c-unit').value.trim() || null,
+    statementScope: document.getElementById('c-scope').value,
+    description: document.getElementById('c-description').value.trim(),
+    active: document.getElementById('c-active').checked
+  }
+}
+
+function saveCustom() {
+  const v = readCustomForm(),
+    st = document.getElementById('editStatus');
+  const errors = [];
+  if (!customId(v.dpId)) errors.push('DP ID는 KQX-로 시작해야 합니다.');
+  if (!v.item) errors.push('검토항목을 입력하세요.');
+  if (!v.group) errors.push('그룹을 입력하세요.');
+  if (!v.period) errors.push('기간·기준시점을 입력하세요.');
+  const oldKey = selected === '__NEW__' ? null : selected;
+  const dup = defs.find(x => x.key !== oldKey && (x.tab === 'custom' ? x.dpId : mapping[x.key]) === v.dpId);
+  if (dup) errors.push('이미 사용 중인 DP ID입니다.');
+  if (errors.length) {
+    st.className = 'status bad';
+    st.innerHTML = errors.map(esc2).join('<br>');
+    return
+  }
+  const row = {
+    key: `CUSTOM|${v.dpId}`,
+    section: '사용자 정의',
+    tab: 'custom',
+    ...v
+  };
+  if (oldKey) {
+    const i = customDefs.findIndex(x => x.key === oldKey);
+    customDefs[i] = row;
+    delete mapping[oldKey]
+  } else customDefs.push(row);
+  selected = row.key;
+  customDraft = clone(row);
+  rebuildDefs();
+  saveState();
+  renderAll();
+  renderCustomEditor();
+  const ns = document.getElementById('editStatus');
+  ns.className = 'status ok';
+  ns.textContent = '사용자 정의 DP를 저장했습니다.'
+}
+
+function deleteCustom() {
+  const d = findDef(selected);
+  if (!d || !confirm(`${d.dpId} 사용자 정의 DP를 삭제할까요?`)) return;
+  customDefs = customDefs.filter(x => x.key !== selected);
+  delete mapping[selected];
+  selected = null;
+  customDraft = null;
+  rebuildDefs();
+  saveState();
+  renderAll();
+  clearEditor()
+}
+
+function cancelCustom() {
+  selected = null;
+  customDraft = null;
+  renderAll();
+  clearEditor()
+}
+
+function resetAll() {
+  if (!confirm('서식 DP 수정과 사용자 정의 DP를 파일 기준으로 모두 되돌릴까요?')) return;
+  customDefs = clone(fileCustomDefs);
+  localStorage.removeItem(STORAGE_KEY_V2);
+  localStorage.removeItem(CUSTOM_STORAGE_KEY);
+  selected = null;
+  customDraft = null;
+  changes.length = 0;
+  rebuildDefs();
+  renderAll();
+  clearEditor()
+}
+
+function exportMapping(type) {
+  const rows = defs.map(d => ({
+    ...d,
+    dpId: d.tab === 'custom' ? d.dpId : mapping[d.key],
+    sourceType: d.sourceType || 'FORM'
+  }));
+  let text, name, mime;
+  if (type === 'js') {
+    text = 'window.KOSDAQ_AUDIT_DP_MAPPING = ' + JSON.stringify(rows, null, 2) + ';\n';
+    name = 'kosdaq_dp-mapping.js';
+    mime = 'text/javascript'
+  } else {
+    text = JSON.stringify({
+      formId: '70567',
+      exportedAt: new Date().toISOString(),
+      mapping: rows
+    }, null, 2);
+    name = 'kosdaq_dp-mapping.json';
+    mime = 'application/json'
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {
+    type: mime
+  }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+rebuildDefs();
+renderAll();
+clearEditor();
+</script>
+</body>
+</html>

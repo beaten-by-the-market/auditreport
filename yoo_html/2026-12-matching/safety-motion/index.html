@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>감사보고서 파일은 내 PC 밖으로 나가지 않습니다 — 검증 페이지 안전성 안내</title>
+<style>
+:root{
+  --ink:#161616; --red:#D7261E; --red-d:#FF6B5E; --red-soft:#FBEAE9;
+  --g50:#F6F6F6; --g100:#EDEDED; --g200:#D6D6D6; --g400:#9A9A9A; --g600:#555;
+  --green:#1E9E63; --navy:#0B2545;
+  --sans:"Pretendard Variable","Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --mono:Consolas,"D2Coding","SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0c0c0c;overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#fff;overflow:hidden;color:var(--ink);word-break:keep-all}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden}
+.dark{background:var(--ink);color:#fff}
+.abs{position:absolute}
+.kicker{position:absolute;left:120px;top:92px;font-size:28px;font-weight:700;color:var(--red);letter-spacing:.01em}
+.dark .kicker{color:var(--red-d)}
+.title{position:absolute;left:120px;top:132px;margin:0;font-size:62px;font-weight:800;letter-spacing:-.025em;line-height:1.22;width:1680px}
+em.hl{font-style:normal;color:var(--red)}
+.dark em.hl{color:var(--red-d)}
+.mono{font-family:var(--mono)}
+.w{display:inline-block}
+i.ic{display:inline-block;font-style:normal;line-height:0}
+i.ic svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* browser frame */
+.browser{position:absolute;background:#fff;border:2px solid var(--g200);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.12)}
+.bbar{height:52px;background:var(--g50);border-bottom:1px solid var(--g200);display:flex;align-items:center;gap:14px;padding:0 16px}
+.dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--g200)}
+.url{flex:1;height:34px;border-radius:17px;background:#fff;border:1px solid var(--g200);display:flex;align-items:center;padding:0 16px;font-family:var(--mono);font-size:19px;color:var(--g600);white-space:nowrap;overflow:hidden;position:relative}
+.bview{position:relative;line-height:0;overflow:hidden}
+.bview img,.shot img{display:block;width:100%}
+.caret{display:inline-block;width:2px;height:22px;background:var(--ink);margin-left:2px;vertical-align:middle}
+
+.spot{position:absolute;left:0;top:0;border:4px solid var(--red);border-radius:10px;box-shadow:0 0 0 3000px rgba(16,16,16,.48);pointer-events:none}
+.ring{position:absolute;border:4px solid var(--red);border-radius:10px;pointer-events:none}
+.mk{position:absolute;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;font-size:28px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}
+.cur{position:absolute;left:0;top:0;width:42px;height:42px;z-index:20;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.tag{display:inline-flex;align-items:center;height:48px;padding:0 22px;border:2px solid rgba(255,255,255,.45);border-radius:10px;font-size:24px;font-weight:700}
+
+/* cover */
+.lockpill{display:inline-flex;align-items:center;gap:14px;padding:16px 30px;border:2px solid rgba(255,255,255,.35);border-radius:999px;background:var(--navy);color:#fff;font-size:28px;font-weight:700}
+.lockpill i.ic{width:28px;height:28px}
+.pctab{position:absolute;left:44px;top:-24px;height:48px;padding:0 22px;display:flex;align-items:center;background:var(--ink);border:2px solid #666;border-radius:999px;font-size:24px;font-weight:700;color:#fff}
+
+/* summary rows */
+.srow{position:absolute;left:120px;width:1680px;height:170px}
+.srow .num{position:absolute;left:0;top:-14px;font-size:132px;font-weight:800;color:var(--red);line-height:1}
+.srow .sic{position:absolute;left:150px;top:18px;width:112px;height:112px;border-radius:28px;background:var(--g50);display:grid;place-items:center}
+.srow .sic i.ic{width:72px;height:72px}
+.srow h3{position:absolute;left:310px;top:14px;margin:0;font-size:48px;font-weight:800;letter-spacing:-.02em}
+.srow p{position:absolute;left:310px;top:84px;margin:0;font-size:30px;color:var(--g600);line-height:1.45;width:1370px}
+
+/* analogy */
+.phase{position:absolute;left:120px;top:282px;display:flex;align-items:baseline;gap:22px;white-space:nowrap}
+.phase b{font-size:38px;font-weight:800}
+.phase span{font-size:27px;color:var(--g600)}
+.node-lbl{position:absolute;width:400px;text-align:center;font-size:32px;font-weight:800}
+.chip{position:absolute;width:180px;text-align:center}
+.chip i.ic{width:64px;height:80px}
+.chip .lb{position:absolute;left:-20px;right:-20px;top:86px;font-size:20px;font-weight:700;white-space:nowrap}
+.cap{position:absolute;left:120px;width:1680px;text-align:center;font-size:34px;font-weight:700}
+.ana{position:absolute;left:120px;top:902px;width:1680px;padding:26px 36px;border-radius:18px;background:var(--g50);font-size:34px;line-height:1.4;display:flex;gap:28px;align-items:baseline}
+.ana b{color:var(--red);font-size:28px;white-space:nowrap}
+
+/* fetch list */
+.flist-h{position:absolute;font-size:28px;font-weight:800;color:var(--g600)}
+.frow{position:absolute;left:0;width:760px;height:80px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--g100)}
+.frow .arr{width:44px;height:44px;border-radius:12px;background:var(--g50);display:grid;place-items:center;flex:none}
+.frow .arr i.ic{width:24px;height:24px}
+.frow .fn{font-family:var(--mono);font-size:25px;font-weight:700;width:360px;flex:none}
+.frow .fd{font-size:22px;color:var(--g600)}
+.cnt{position:absolute;display:flex;gap:18px}
+.cnt div{height:64px;padding:0 26px;border-radius:14px;display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700;background:var(--g50)}
+.cnt b{font-size:40px;font-weight:800;min-width:26px;text-align:center}
+.cnt .send{background:var(--red-soft);color:var(--red)}
+.scan{position:absolute;display:flex;align-items:center;gap:6px;height:52px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18);font-family:var(--mono);font-weight:800;font-size:22px}
+.scan i.ic{width:26px;height:26px}
+
+/* upload */
+.shot{position:absolute;overflow:hidden;border-radius:12px;box-shadow:0 0 0 2px var(--g200),0 20px 50px rgba(0,0,0,.1);line-height:0}
+.empty{position:absolute;background:#fff;border:2px dashed #C9CFD8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;line-height:1.2}
+.empty b{font-size:22px}.empty span{font-size:17px;color:var(--g400)}
+.dchip{position:absolute;display:flex;align-items:center;gap:12px;height:68px;padding:0 20px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.22);font-size:21px;font-weight:700;white-space:nowrap}
+.dchip i.ic{width:36px;height:45px}
+.ucap{position:absolute;left:120px;top:818px;width:1680px;display:flex;gap:24px;align-items:flex-start}
+.ucap .n{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;font-size:28px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+.ucap h4{margin:0 0 8px;font-size:40px;font-weight:800}
+.ucap p{margin:0;font-size:30px;color:var(--g600)}
+
+/* zero */
+.hero0{position:absolute;left:120px;top:282px;width:620px}
+.hero0 .big{font-size:330px;font-weight:800;color:var(--red);line-height:1;letter-spacing:-.04em}
+.hero0 .big small{font-size:110px;margin-left:10px;letter-spacing:0}
+.hero0 p{margin:10px 0 0;font-size:32px;line-height:1.45;font-weight:700}
+.ztab{position:absolute;left:820px;top:300px;width:980px}
+.zh{display:flex;justify-content:space-between;font-size:23px;color:var(--g400);font-weight:700;padding:0 8px 14px;border-bottom:2px solid var(--ink)}
+.zr{position:relative;height:104px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;border-bottom:1px solid var(--g200)}
+.zr b{display:block;font-size:31px}
+.zr>div:first-child>span{display:block;font-size:23px;color:var(--g600);margin-top:4px}
+.zr .zc{font-size:54px;font-weight:800;white-space:nowrap}
+.zr .zc small{font-size:30px;margin-left:4px}
+.zr.red .zc{color:var(--red)}
+.zmeta{position:absolute;left:820px;top:786px;font-size:22px;color:var(--g600);line-height:1.6}
+.zmeta b{display:inline-block;width:64px;color:var(--ink)}
+.tip{position:absolute;left:120px;top:876px;width:1680px;padding:28px 36px;border-radius:18px;background:var(--g50);font-size:32px;line-height:1.45}
+kbd{display:inline-block;font-family:var(--mono);font-size:26px;font-weight:700;padding:4px 14px;border-radius:10px;background:#fff;border:2px solid var(--g200);border-bottom-width:5px;margin:0 4px}
+
+/* offline */
+.wifi{position:absolute;left:840px;top:330px;width:240px;height:240px}
+.offlbl{position:absolute;left:560px;top:600px;width:800px;text-align:center;font-size:40px;font-weight:800}
+.ocap{position:absolute;width:800px}
+.ocap b{display:block;font-size:30px;font-weight:800}
+.ocap span{display:block;font-size:24px;color:var(--g600);margin-top:6px}
+.concl{position:absolute;left:120px;top:960px;width:1680px;font-size:40px;font-weight:800}
+
+/* faq */
+.qcard{position:absolute;width:820px;height:300px;padding:38px 44px;border-radius:22px;background:var(--g50)}
+.qcard h3{margin:0 0 18px;font-size:35px;font-weight:800;letter-spacing:-.02em}
+.qcard h3 em{font-style:normal;color:var(--red);margin-right:16px}
+.qcard p{margin:0;font-size:28px;line-height:1.55;color:var(--g600)}
+.qcard p b{color:var(--ink)}
+
+/* divider */
+.steps{position:absolute;left:120px;top:720px;display:flex;align-items:center;gap:30px}
+.stp{display:flex;align-items:center;gap:18px;height:96px;padding:0 34px 0 22px;border-radius:999px;border:2px solid #444;font-size:34px;font-weight:700}
+.stp .n,.s1st .n{width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none}
+.stp-arr{width:70px;height:24px}
+
+/* step1 */
+.s1st{position:absolute;left:1240px;width:560px;display:flex;gap:22px}
+.s1st h4{margin:6px 0 8px;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.s1st p{margin:0;font-size:23px;color:var(--g600);line-height:1.45}
+.btn-code{display:inline-flex;align-items:center;padding:0 12px;height:38px;border-radius:8px;background:#1F883D;color:#fff;font-family:var(--mono);font-size:21px;vertical-align:2px}
+.btn-dz{display:inline-flex;align-items:center;padding:0 12px;height:38px;border-radius:8px;border:2px solid var(--g200);font-size:22px;vertical-align:2px}
+.zipres{position:absolute;left:1240px;top:842px;width:560px;height:118px;padding:0 24px 0 100px;border-radius:18px;background:var(--g50);display:flex;flex-direction:column;justify-content:center}
+.zipres b{font-size:27px}.zipres span{font-size:22px;color:var(--g600);margin-top:4px}
+.zipico{position:absolute;width:56px;height:70px}
+
+/* step2 */
+.warn{position:absolute;left:120px;top:288px;width:660px;padding:24px 30px;border-radius:18px;background:var(--red-soft)}
+.warn b{display:block;font-size:31px;color:var(--red);margin-bottom:8px}
+.warn span{font-size:24px;line-height:1.5}
+.exl{position:absolute;left:120px;top:478px;font-size:22px;color:var(--g400);font-weight:700}
+.exr{position:absolute;height:62px;display:flex;align-items:center;gap:16px;padding:0 18px;border-radius:12px;font-size:28px;font-weight:700;white-space:nowrap}
+.exr i.ic{width:42px;height:42px}
+.exr .dbl{color:var(--red);font-size:24px;font-weight:800;margin-left:8px}
+.s2note{position:absolute;left:120px;top:800px;width:660px;font-size:26px;line-height:1.5;color:var(--g600)}
+.s2note b{color:var(--ink)}
+.fcall{position:absolute;left:880px;top:748px;width:640px;padding:24px 28px;border-radius:16px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.25);border:2px solid var(--red)}
+.fcall b{display:block;font-size:27px;margin-bottom:8px}
+.fcall span{font-size:22px;color:var(--g600);line-height:1.5}
+.u-old{position:relative;color:var(--g600)}
+.u-old .strike{position:absolute;left:-2px;right:-2px;top:50%;height:3px;background:var(--red);transform-origin:left center}
+.u-new b{color:var(--red);background:var(--red-soft);border-radius:4px;padding:0 2px}
+
+/* compare */
+.ctab{position:absolute;left:120px;top:290px;width:1680px}
+.crow{display:grid;grid-template-columns:480px 600px 600px;align-items:center;min-height:118px;border-bottom:1px solid var(--g200)}
+.crow>div{padding:0 28px;font-size:30px;line-height:1.35}
+.crow>div:first-child{font-weight:700;color:var(--g600);font-size:28px}
+.crow.head{min-height:104px;border-bottom:2px solid var(--ink)}
+.crow.head>div{font-size:33px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:14px}
+.crow.head i.ic{width:38px;height:38px}
+.crow.hot{background:var(--red-soft)}
+.crow.hot>div:not(:first-child){color:var(--red);font-weight:800;display:flex;align-items:center;gap:12px}
+.crow.hot i.ic{width:34px;height:34px}
+
+/* close */
+.links{position:absolute;left:120px;top:772px;display:flex;flex-direction:column;gap:22px}
+.lk{display:flex;align-items:center;gap:24px}
+.lk span{flex:none;width:200px;height:52px;border-radius:999px;border:2px solid #555;display:grid;place-items:center;font-size:24px;font-weight:700}
+.lk a{color:#fff;font-family:var(--mono);font-size:26px;text-decoration:none;border-bottom:2px solid rgba(255,255,255,.3)}
+.lk a:hover{border-bottom-color:var(--red-d)}
+
+/* ui */
+#ui{position:fixed;left:0;right:0;bottom:0;padding:22px 28px 18px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;transition:opacity .35s;font-family:var(--sans);z-index:50}
+#ui.hide{opacity:0;pointer-events:none}
+#bar{display:flex;gap:4px;height:22px;align-items:center;cursor:pointer;margin-bottom:12px}
+.seg{position:relative;height:5px;background:rgba(255,255,255,.28);border-radius:3px;overflow:hidden;transition:height .15s}
+#bar:hover .seg{height:9px}
+.seg i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+.seg.cur i{background:var(--red-d)}
+.ctrls{display:flex;align-items:center;gap:8px;font-size:15px}
+.ctrls button{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:8px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctrls button:hover{background:rgba(255,255,255,.14)}
+.ctrls button svg{width:22px;height:22px}
+.ctrls .txt{width:auto;padding:0 12px;font-size:15px;font-family:var(--sans);font-weight:600}
+.ctrls .txt.on{background:rgba(255,255,255,.2)}
+#chap{margin-left:10px;opacity:.9;font-weight:600}
+#tm{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.75;margin-right:10px}
+#notes{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:min(1100px,90vw);padding:18px 26px;border-radius:14px;background:rgba(0,0,0,.82);color:#fff;font-size:19px;line-height:1.6;display:none;z-index:40}
+#notes.on{display:block}
+#notes b{display:block;font-size:14px;color:var(--red-d);margin-bottom:4px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- 1. 표지 -->
+<section class="scene dark" id="s1" data-name="표지">
+  <div class="kicker fi">공시부 실무자 안내 · 2026년 12월</div>
+  <h1 class="abs" id="c-title" data-split style="left:120px;top:286px;margin:0;font-size:100px;font-weight:800;letter-spacing:-.035em;line-height:1.18">감사보고서 파일은<br>내 PC 밖으로<br><em class="hl">나가지 않습니다</em></h1>
+  <p class="abs fu" id="c-sub" style="left:120px;top:690px;margin:0;font-size:36px;color:#BDBDBD">감사보고서 제출 공시 검증 페이지를 안심하고 쓰는 법</p>
+  <div class="abs fu tag" id="c-ver" style="left:120px;top:772px">Version 26.12</div>
+  <div class="abs" style="left:1170px;top:250px;width:630px;height:600px">
+    <svg class="abs pop" id="c-bound" width="630" height="600" style="left:0;top:0"><rect x="3" y="3" width="624" height="594" rx="40" fill="none" stroke="#5a5a5a" stroke-width="3" stroke-dasharray="16 12"/></svg>
+    <div class="pctab fi" id="c-pctab">내 PC</div>
+    <i class="ic fu" id="c-mon" data-ic="monitor" style="position:absolute;left:105px;top:70px;width:420px;height:350px;color:#fff"></i>
+    <i class="ic" id="c-doc" data-ic="doc" style="position:absolute;left:261px;top:146px;width:108px;height:135px;opacity:0"></i>
+    <div class="abs fu" id="c-lock" style="left:0;top:470px;width:630px;text-align:center"><span class="lockpill"><i class="ic" data-ic="lock"></i>브라우저 내부 처리 · 서버 전송 없음</span></div>
+  </div>
+</section>
+
+<!-- 2. 요약 -->
+<section class="scene" id="s2" data-name="요약">
+  <div class="kicker fi">요약</div>
+  <h2 class="title" data-split>결론부터 말씀드리면 세 가지입니다</h2>
+  <div class="srow" id="r1" style="top:318px">
+    <div class="num fu">1</div><div class="sic pop"><i class="ic" data-ic="pcdoc"></i></div>
+    <h3 data-split>파일은 내 PC에서만 읽습니다</h3>
+    <p class="fi">.drt를 올려도 인터넷으로 보내지 않습니다. 검증은 내 컴퓨터의 브라우저(크롬·엣지)가 혼자 합니다.</p>
+  </div>
+  <div class="srow" id="r2" style="top:540px">
+    <div class="num fu">2</div><div class="sic pop"><i class="ic" data-ic="wifioff"></i></div>
+    <h3 data-split>인터넷을 끊어도 됩니다</h3>
+    <p class="fi">페이지를 연 뒤 인터넷을 끊고 감사보고서를 올려 봤습니다. 똑같이 작동했습니다.</p>
+  </div>
+  <div class="srow" id="r3" style="top:762px">
+    <div class="num fu">3</div><div class="sic pop"><i class="ic" data-ic="zip"></i></div>
+    <h3 data-split>그래도 걱정되면 내려받아 쓰세요</h3>
+    <p class="fi">ZIP 파일 하나를 받아 압축을 풀면, 인터넷 없이 내 PC에서 바로 열립니다.</p>
+  </div>
+</section>
+
+<!-- 3. 계산기 비유 -->
+<section class="scene" id="s3" data-name="왜 안전한가 ① 계산기 비유">
+  <div class="kicker fi">왜 안전한가</div>
+  <h2 class="title" data-split>이 페이지는 <em class="hl">계산기</em>를 나눠 주는 곳입니다</h2>
+  <div class="phase fu" id="a-phA"><b>보통의 업로드 사이트</b><span>웹메일 첨부, 클라우드 드라이브</span></div>
+  <div class="phase fu" id="a-phB"><b>이 검증 페이지</b><span>GitHub Pages에 올려 둔 검증 화면</span></div>
+  <i class="ic fu" id="a-pc" data-ic="monitor" style="position:absolute;left:390px;top:400px;width:420px;height:350px"></i>
+  <div class="node-lbl fi" id="a-pcl" style="left:400px;top:768px">내 PC</div>
+  <i class="ic fu" id="a-srv" data-ic="server" style="position:absolute;left:1240px;top:410px;width:200px;height:250px"></i>
+  <i class="ic fu" id="a-cloud" data-ic="cloud" style="position:absolute;left:1180px;top:440px;width:320px;height:230px"></i>
+  <div class="node-lbl fi" id="a-srvl" style="left:1140px;top:768px">상대방 서버</div>
+  <div class="node-lbl fi" id="a-cll" style="left:1140px;top:768px">GitHub</div>
+  <svg class="abs" width="360" height="40" style="left:840px;top:520px;overflow:visible">
+    <g id="a-arrA" style="color:var(--red)"><path d="M0 20H350" pathLength="1" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none" class="draw"/><path d="M326 4L352 20L326 36" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" class="fi"/></g>
+    <g id="a-arrB" style="color:var(--ink)"><path d="M350 20H0" pathLength="1" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none" class="draw"/><path d="M24 4L-2 20L24 36" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" class="fi"/></g>
+  </svg>
+  <div class="chip" id="a-file" style="left:510px;top:476px"><i class="ic" data-ic="doc"></i><div class="lb" id="a-flA">내 파일</div><div class="lb fi" id="a-flB">.drt는 여기 그대로</div></div>
+  <div class="chip" id="a-prog" style="left:1250px;top:476px"><i class="ic" data-ic="calc"></i><div class="lb">검증 프로그램</div></div>
+  <div class="cap fi" id="a-capA" style="top:836px">파일이 상대방 서버로 <em class="hl">건너가 저장됩니다.</em></div>
+  <div class="cap fi" id="a-capB" style="top:836px">프로그램이 내 PC로 옵니다. <em class="hl">.drt 파일은 제자리에 있습니다.</em></div>
+  <div class="ana fu" id="a-ana"><b>비유하면</b><span data-split>가게에서 계산기를 사 오면, 계산할 때마다 가게에 숫자를 알려 주지 않는 것과 같습니다.</span></div>
+</section>
+
+<!-- 4. 받아오는 파일 -->
+<section class="scene" id="s4" data-name="왜 안전한가 ② 받아오는 파일">
+  <div class="kicker fi">왜 안전한가</div>
+  <h2 class="title" data-split>페이지를 열 때는 검증 프로그램만 <em class="hl">받아옵니다</em></h2>
+  <div class="browser fu" id="f-br" style="left:120px;top:290px;width:860px">
+    <div class="bbar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span id="f-url"></span><span id="f-url2" style="position:absolute;left:16px;opacity:0">https://beaten-by-the-market.github.io/…/kosdaq.html</span></div></div>
+    <div class="bview"><img src="assets/main-page.png" alt="검증 페이지 첫 화면(시장 선택)" class="fi" id="f-img">
+      <div class="ring pop" id="f-ring" style="left:338px;top:144px;width:182px;height:117px"></div>
+      <div class="cur" id="f-cur"><i class="ic" data-ic="cursor" style="width:42px;height:42px"></i></div>
+    </div>
+  </div>
+  <p class="abs fi" id="f-note" style="left:120px;top:878px;margin:0;font-size:26px;color:var(--g600)">주소창에 입력하면 이 화면이 내 PC로 <b style="color:var(--ink)">내려옵니다.</b></p>
+  <div class="abs" style="left:1040px;top:290px;width:760px;height:600px">
+    <div class="flist-h fi" id="f-lh" style="left:0;top:0">코스닥 검증 화면을 열 때 실제로 받아온 파일</div>
+    <div class="frow fu" style="top:52px"><span class="arr"><i class="ic" data-ic="down"></i></span><span class="fn">kosdaq.html</span><span class="fd">검증 화면 그 자체</span></div>
+    <div class="frow fu" style="top:132px"><span class="arr"><i class="ic" data-ic="down"></i></span><span class="fn">audit-matching.js</span><span class="fd">계정 찾는 규칙</span></div>
+    <div class="frow fu" style="top:212px"><span class="arr"><i class="ic" data-ic="down"></i></span><span class="fn">kosdaq_dp-mapping.js</span><span class="fd">공시 항목과 감사보고서 항목 대응표</span></div>
+    <div class="frow fu" style="top:292px"><span class="arr"><i class="ic" data-ic="down"></i></span><span class="fn" style="font-size:22px">kosdaq_market-action-rules.js</span><span class="fd">시장조치 판단 규칙</span></div>
+    <div class="frow fu" style="top:372px"><span class="arr"><i class="ic" data-ic="down"></i></span><span class="fn">disclosure-values.js</span><span class="fd">과거 공시 수치(이미 공시된 자료)</span></div>
+    <div class="scan" id="f-scan" style="left:600px;top:66px"><i class="ic" data-ic="search"></i>.drt</div>
+    <div class="cnt fi" id="f-cnt" style="left:0;top:486px"><div>받기 <b id="f-n">0</b>건</div><div class="send">보내기 <b>0</b>건</div></div>
+  </div>
+  <p class="abs" id="f-none" data-split style="left:1040px;top:870px;margin:0;font-size:38px;font-weight:800">목록에 .drt 파일은 <em class="hl">없습니다.</em></p>
+</section>
+
+<!-- 5. 업로드 화면 -->
+<section class="scene" id="s5" data-name="왜 안전한가 ③ 업로드 화면">
+  <div class="kicker fi">왜 안전한가</div>
+  <h2 class="title" data-split>파일을 올리면 내 화면에서 바로 읽혀 표시됩니다</h2>
+  <div class="shot fu" id="u-shot" style="left:120px;top:280px;width:1680px;height:498px">
+    <img src="assets/upload-screen.png" alt="감사보고서 두 개를 올린 코스닥 검증 화면">
+    <div class="empty" id="u-e1" style="left:574px;top:187px;width:532px;height:151px"><b>🔗 연결감사보고서</b><span>감사보고서(.drt) 파일</span></div>
+    <div class="empty" id="u-e2" style="left:1115px;top:187px;width:534px;height:151px"><b>📑 별도감사보고서</b><span>감사보고서(.drt) 파일</span></div>
+    <div class="spot" id="u-spot"></div>
+    <div class="mk pop" id="u-m1" style="left:1318px;top:8px">1</div>
+    <div class="mk pop" id="u-m2" style="left:1272px;top:60px">2</div>
+    <div class="mk pop" id="u-m3" style="left:506px;top:236px">3</div>
+  </div>
+  <div class="dchip" id="u-d1" style="left:790px;top:508px"><i class="ic" data-ic="doc"></i>20210219_코나아이_연결.DRT</div>
+  <div class="dchip" id="u-d2" style="left:1332px;top:508px"><i class="ic" data-ic="doc"></i>20210219_코나아이_별도.DRT</div>
+  <div class="ucap fi" id="u-c1"><span class="n">1</span><div><h4>“서버 전송 없음” 표시</h4><p>화면 오른쪽 위에 늘 떠 있습니다.</p></div></div>
+  <div class="ucap fi" id="u-c2"><span class="n">2</span><div><h4>안내문에도 같은 말</h4><p>“파일은 현재 PC의 브라우저 안에서만 처리됩니다.”</p></div></div>
+  <div class="ucap fi" id="u-c3"><span class="n">3</span><div><h4>올리자마자 초록 체크</h4><p>어디로 보냈다 받아오지 않고 내 PC가 바로 읽었습니다.</p></div></div>
+  <p class="abs fi" id="u-src" style="left:120px;top:1000px;margin:0;font-size:22px;color:var(--g400)">화면: 2021년 공시된 코나아이 감사보고서(연결·별도) 두 개를 올린 모습</p>
+</section>
+
+<!-- 6. 통신 0건 -->
+<section class="scene" id="s6" data-name="직접 확인 ① 통신 0건">
+  <div class="kicker fi">직접 확인</div>
+  <h2 class="title" data-split>파일을 올리는 동안 인터넷 통신은 <em class="hl">0건</em>이었습니다</h2>
+  <div class="hero0">
+    <div class="big" id="z-big">0<small>건</small></div>
+    <p class="fi" id="z-lbl">감사보고서 .drt 2개를 올리는 동안<br>인터넷으로 나간 요청</p>
+  </div>
+  <div class="ztab">
+    <div class="zh fi" id="z-h"><span>상황</span><span>통신 건수</span></div>
+    <div class="zr fu"><div><b>검증 페이지를 처음 열 때</b><span>검증 프로그램 받기 (앞 장의 5개)</span></div><div class="zc"><span id="z-n5">0</span><small>건</small></div></div>
+    <div class="zr fu red"><div><b>.drt 파일을 올릴 때</b><span>아무것도 보내지 않음</span></div><div class="zc">0<small>건</small></div></div>
+    <div class="zr fu red"><div><b>인터넷을 끊고 .drt를 올릴 때</b><span>정상 작동 (다음 장)</span></div><div class="zc">0<small>건</small></div></div>
+    <div class="zr fu red"><div><b>ZIP 받아 내 PC에서 열고 올릴 때</b><span>인터넷 없이 정상 작동</span></div><div class="zc">0<small>건</small></div></div>
+  </div>
+  <div class="zmeta fi" id="z-meta"><b>측정</b>2026. 12. 20. 크롬 브라우저의 통신 기록 기능<br><b>대상</b>코나아이 2020 사업연도 연결·별도 감사보고서 (2021. 2. 공시)</div>
+  <div class="tip fu" id="z-tip"><b>누구나 확인할 수 있습니다.</b> 크롬에서 <kbd id="z-k1">F12</kbd> → <kbd id="z-k2">Network</kbd> 탭을 열어 둔 채 파일을 올려 보세요. 목록이 늘지 않습니다.</div>
+</section>
+
+<!-- 7. 오프라인 -->
+<section class="scene" id="s7" data-name="직접 확인 ② 인터넷을 끊어도">
+  <div class="kicker fi">직접 확인</div>
+  <h2 class="title" data-split>인터넷을 끊어도 검증은 그대로 됩니다</h2>
+  <div class="wifi" id="o-wifi"><i class="ic" data-ic="wifibig" style="width:240px;height:240px"></i></div>
+  <div class="offlbl fi" id="o-lbl">인터넷을 끊은 상태</div>
+  <div class="browser fu" id="o-l" style="left:120px;top:300px;width:800px">
+    <div class="bbar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span id="o-u1"></span></div></div>
+    <div class="bview"><img src="assets/offline-naver.png" alt="인터넷 연결 끊김 화면" class="fi" id="o-i1"></div>
+  </div>
+  <div class="browser fu" id="o-r" style="left:1000px;top:300px;width:800px">
+    <div class="bbar"><div class="dots"><i></i><i></i><i></i></div><div class="url" style="font-size:17px"><span id="o-u2"></span></div></div>
+    <div class="bview"><img src="assets/offline-verify.png" alt="인터넷을 끊은 상태에서 감사보고서 두 개를 올린 검증 화면" class="fi" id="o-i2"></div>
+  </div>
+  <div class="ocap fi" id="o-c1" style="left:120px;top:850px"><b>인터넷을 끊은 상태</b><span>네이버도 열리지 않습니다.</span></div>
+  <div class="ocap fi" id="o-c2" style="left:1000px;top:850px"><b>같은 상태에서 감사보고서 2개 업로드</b><span>연결·별도 모두 초록 체크, 재무제표도 정상 표시</span></div>
+  <div class="concl" id="o-concl" data-split>보낼 길이 끊겨도 똑같이 돈다면, <em class="hl">처음부터 아무것도 보내지 않는다는 뜻</em></div>
+</section>
+
+<!-- 8. FAQ -->
+<section class="scene" id="s8" data-name="자주 묻는 질문">
+  <div class="kicker fi">직접 확인</div>
+  <h2 class="title" data-split>자주 묻는 질문</h2>
+  <div class="qcard fu" style="left:120px;top:286px"><h3><em>Q</em>내 .drt가 GitHub에 저장되나요?</h3><p class="fi"><b>아니요.</b> GitHub는 검증 프로그램을 나눠 주기만 합니다. 파일을 받아 저장하는 기능이 페이지에 없습니다.</p></div>
+  <div class="qcard fu" style="left:980px;top:286px"><h3><em>Q</em>다른 사람이 내 파일을 볼 수 있나요?</h3><p class="fi"><b>아니요.</b> 같은 주소로 들어와도 각자 자기 PC에서 따로 돌아갑니다. 내 화면은 나만 봅니다.</p></div>
+  <div class="qcard fu" style="left:120px;top:624px"><h3><em>Q</em>창을 닫으면 어떻게 되나요?</h3><p class="fi"><b>읽어 둔 내용은 바로 사라집니다.</b> 브라우저에 따로 저장해 두지 않습니다. 결과 파일은 내가 다운로드 버튼을 누를 때만 내 PC에 생깁니다.</p></div>
+  <div class="qcard fu" style="left:980px;top:624px"><h3><em>Q</em>GitHub에는 정말 아무것도 안 남나요?</h3><p class="fi">여느 웹사이트처럼 <b>“언제 페이지를 열었는지”</b> 정도의 접속 기록만 남습니다. 파일 내용이나 회사명은 남지 않습니다.</p></div>
+</section>
+
+<!-- 9. 간지 -->
+<section class="scene dark" id="s9" data-name="내 PC에서 쓰기">
+  <div class="kicker fi">내 PC에서 쓰기</div>
+  <h2 class="abs" data-split id="d-title" style="left:120px;top:290px;margin:0;font-size:92px;font-weight:800;letter-spacing:-.035em;line-height:1.2">그래도 불안하다면<br><em class="hl">내 PC에 내려받아</em> 쓰세요</h2>
+  <p class="abs fu" id="d-sub" style="left:120px;top:560px;margin:0;font-size:36px;color:#BDBDBD">ZIP 파일 하나, 두 단계면 됩니다. 그 뒤로는 인터넷이 필요 없습니다.</p>
+  <div class="steps">
+    <div class="stp fu" id="d-s1"><span class="n">1</span>GitHub에서 ZIP 받기</div>
+    <svg class="stp-arr" viewBox="0 0 70 24"><path d="M2 12H64M54 3L66 12L54 21" pathLength="1" stroke="#888" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="draw" id="d-arr"/></svg>
+    <div class="stp fu" id="d-s2"><span class="n">2</span>압축 풀고 main.html 더블클릭</div>
+  </div>
+</section>
+
+<!-- 10. 1단계 -->
+<section class="scene" id="s10" data-name="1단계 ZIP 받기">
+  <div class="kicker fi">내 PC에서 쓰기 · 1단계</div>
+  <h2 class="title" data-split>GitHub에서 ZIP 파일 받기</h2>
+  <div class="browser fu" id="g-br" style="left:120px;top:290px;width:1040px">
+    <div class="bbar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span id="g-url"></span><span class="caret" id="g-caret"></span></div></div>
+    <div class="bview"><img src="assets/github-code-menu.png" alt="GitHub 저장소의 Code 메뉴" class="fi" id="g-img">
+      <div class="spot" id="g-spot"></div>
+      <div class="cur" id="g-cur"><i class="ic" data-ic="cursor" style="width:42px;height:42px"></i></div>
+    </div>
+  </div>
+  <div class="s1st fu" id="g-s1" style="top:296px"><span class="n">1</span><div><h4>주소창에 입력</h4><p class="mono" style="font-size:21px">github.com/beaten-by-the-market/auditreport</p></div></div>
+  <div class="s1st fu" id="g-s2" style="top:470px"><span class="n">2</span><div><h4>초록색 <span class="btn-code">&lt;&gt; Code</span> 버튼 클릭</h4><p>로그인은 필요 없습니다.</p></div></div>
+  <div class="s1st fu" id="g-s3" style="top:644px"><span class="n">3</span><div><h4>맨 아래 <span class="btn-dz">Download ZIP</span> 클릭</h4><p>ZIP에는 검증 화면 전체가 들어 있습니다. 웹페이지와 내용이 같습니다.</p></div></div>
+  <div class="zipres fi" id="g-res"><b>auditreport-main.zip (약 9MB)</b><span>다운로드 폴더에 저장됩니다.</span></div>
+  <i class="ic zipico" id="g-zip" data-ic="zip" style="left:754px;top:726px;opacity:0"></i>
+</section>
+
+<!-- 11. 2단계 -->
+<section class="scene" id="s11" data-name="2단계 압축 풀고 열기">
+  <div class="kicker fi">내 PC에서 쓰기 · 2단계</div>
+  <h2 class="title" data-split>압축을 풀고 main.html 더블클릭</h2>
+  <div class="warn fu" id="e-warn"><b>압축은 꼭 풀어 주세요.</b><span>ZIP 안에서 바로 열면 검증 화면이 제대로 열리지 않습니다. [모두 압축 풀기] 후 여세요.</span></div>
+  <div class="exl fi" id="e-lbl">압축을 푼 폴더</div>
+  <div class="exr fu" style="left:120px;top:516px"><i class="ic" data-ic="folder"></i>auditreport-main</div>
+  <div class="exr fu" style="left:166px;top:584px"><i class="ic" data-ic="folder"></i>yoo_html</div>
+  <div class="exr fu" style="left:212px;top:652px"><i class="ic" data-ic="folder"></i>2026-12-matching</div>
+  <div class="exr fu" id="e-main" style="left:258px;top:720px"><i class="ic" data-ic="html"></i>main.html<span class="dbl fi" id="e-dbl">← 더블클릭</span></div>
+  <div class="cur" id="e-cur"><i class="ic" data-ic="cursor" style="width:42px;height:42px"></i></div>
+  <p class="s2note fi" id="e-note"><b>크롬이나 엣지로 열립니다.</b><br>그다음부터는 웹페이지와 똑같이 씁니다.</p>
+  <div class="browser fu" id="e-br" style="left:840px;top:290px;width:960px">
+    <div class="bbar"><div class="dots"><i></i><i></i><i></i></div><div class="url" style="font-size:16.5px"><span class="u-old fi" id="e-old">https://<span class="strike" id="e-strike"></span></span><span class="u-new" id="e-new" style="position:absolute;left:16px"><b class="fi" id="e-fp">file:///</b><span id="e-rest"></span></span></div></div>
+    <div class="bview"><img src="assets/offline-verify.png" alt="내 PC 사본으로 연 검증 화면" class="fi" id="e-img"></div>
+  </div>
+  <div class="fcall fu" id="e-call"><b>주소가 https:// 가 아니라 <span style="color:var(--red)">file:///</span> 로 시작합니다</b><span>인터넷이 아니라 내 PC의 파일을 연 것입니다. 이 화면도 인터넷을 끊은 채 찍었습니다.</span></div>
+</section>
+
+<!-- 12. 비교 -->
+<section class="scene" id="s12" data-name="두 방법 비교">
+  <div class="kicker fi">내 PC에서 쓰기</div>
+  <h2 class="title" data-split>두 방법 모두 안전합니다. <em class="hl">편한 쪽</em>을 고르세요</h2>
+  <div class="ctab">
+    <div class="crow head fi"><div></div><div><i class="ic" data-ic="globe"></i>웹페이지로 바로 쓰기</div><div><i class="ic" data-ic="zip"></i>ZIP 받아 내 PC에서 쓰기</div></div>
+    <div class="crow hot"><div class="fu">.drt 파일이 밖으로 나가나</div><div class="fu"><i class="ic pop" data-ic="shield"></i>나가지 않음</div><div class="fu"><i class="ic pop" data-ic="shield"></i>나가지 않음</div></div>
+    <div class="crow"><div class="fu">인터넷이 필요한 때</div><div class="fu">페이지를 열 때만</div><div class="fu">ZIP 받을 때 한 번만</div></div>
+    <div class="crow"><div class="fu">새 버전이 나오면</div><div class="fu">열 때마다 자동으로 최신</div><div class="fu">ZIP을 다시 받아야 함</div></div>
+    <div class="crow"><div class="fu">이럴 때 추천</div><div class="fu"><b>평소 업무</b></div><div class="fu"><b>그래도 불안할 때,<br>인터넷이 안 되는 PC</b></div></div>
+  </div>
+</section>
+
+<!-- 13. 정리 -->
+<section class="scene dark" id="s13" data-name="정리">
+  <div class="kicker fi">정리</div>
+  <h2 class="abs" data-split id="z13-title" style="left:120px;top:290px;margin:0;font-size:86px;font-weight:800;letter-spacing:-.035em;line-height:1.22">프로그램을 받아오는 곳이지,<br><em class="hl">파일을 보내는 곳이 아닙니다</em></h2>
+  <p class="abs fi" id="z13-line" style="left:120px;top:566px;margin:0;font-size:34px;line-height:1.55;color:#BDBDBD">.drt는 공시 전까지 <b style="color:#fff">미공개정보</b>입니다.<br>이 페이지는 그 파일을 내 PC 밖으로 내보내지 않습니다.</p>
+  <div class="links">
+    <div class="lk fu"><span>웹페이지로 쓰기</span><a href="https://beaten-by-the-market.github.io/auditreport/yoo_html/2026-12-matching/main.html" target="_blank" rel="noopener">beaten-by-the-market.github.io/auditreport/yoo_html/2026-12-matching/main.html</a></div>
+    <div class="lk fu"><span>ZIP 받기</span><a href="https://github.com/beaten-by-the-market/auditreport" target="_blank" rel="noopener">github.com/beaten-by-the-market/auditreport</a><em style="font-style:normal;font-size:26px;color:#BDBDBD">→ Code → Download ZIP</em></div>
+  </div>
+</section>
+
+</div>
+
+<div id="notes"><b>발표 노트</b><span id="notes-t"></span></div>
+<div id="ui">
+  <div id="bar"></div>
+  <div class="ctrls">
+    <button id="b-prev" title="이전 장면 (←)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="b-play" title="재생/일시정지 (Space)"><svg viewBox="0 0 24 24" fill="currentColor" id="i-play"><path d="M7 4v16l13-8z"/></svg></button>
+    <button id="b-next" title="다음 장면 (→)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <span id="chap"></span>
+    <span id="tm"></span>
+    <button class="txt" id="b-notes" title="발표 노트 보기 (N)">발표 노트</button>
+    <button id="b-fs" title="전체 화면 (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div>
+
+<noscript><p style="color:#fff;padding:40px;font-size:20px">이 안내는 자바스크립트가 켜져 있어야 재생됩니다.</p></noscript>
+
+<script src="assets/gsap.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s,r){return (r||document).querySelector(s);};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+/* ---------- 아이콘 ---------- */
+var IC = {
+  monitor:'<svg viewBox="0 0 120 100"><rect x="5" y="5" width="110" height="70" rx="7" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M60 76v14M40 93h40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>',
+  doc:'<svg viewBox="0 0 80 100"><path d="M8 4h44l20 20v72H8z" fill="#fff" stroke="#161616" stroke-width="5" stroke-linejoin="round"/><path d="M52 4v20h20" fill="none" stroke="#161616" stroke-width="5" stroke-linejoin="round"/><text x="40" y="72" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="21" fill="#D7261E">.drt</text></svg>',
+  calc:'<svg viewBox="0 0 80 100"><rect x="5" y="4" width="70" height="92" rx="10" fill="#161616"/><rect x="14" y="14" width="52" height="20" rx="3" fill="#9BE3B9"/><g fill="#fff"><rect x="14" y="44" width="14" height="12" rx="2"/><rect x="33" y="44" width="14" height="12" rx="2"/><rect x="52" y="44" width="14" height="12" rx="2"/><rect x="14" y="62" width="14" height="12" rx="2"/><rect x="33" y="62" width="14" height="12" rx="2"/><rect x="14" y="80" width="14" height="8" rx="2"/><rect x="33" y="80" width="14" height="8" rx="2"/></g><rect x="52" y="62" width="14" height="26" rx="2" fill="#D7261E"/></svg>',
+  server:'<svg viewBox="0 0 100 125"><g fill="none" stroke="currentColor" stroke-width="4.5"><rect x="6" y="6" width="88" height="32" rx="6" class="srv-top" style="fill:#fff"/><rect x="6" y="46" width="88" height="32" rx="6"/><rect x="6" y="86" width="88" height="32" rx="6"/></g><g fill="currentColor"><circle cx="22" cy="22" r="4"/><circle cx="22" cy="62" r="4"/><circle cx="22" cy="102" r="4"/></g><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M56 22h26M56 62h26M56 102h26"/></g></svg>',
+  cloud:'<svg viewBox="0 0 140 100"><path d="M38 88h68a28 28 0 0 0 2-56 36 36 0 0 0-68-6A31 31 0 0 0 38 88z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="2.2"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2" fill="#F5C04A"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  pcdoc:'<svg viewBox="0 0 120 100"><rect x="5" y="5" width="110" height="70" rx="7" fill="none" stroke="currentColor" stroke-width="6"/><path d="M60 76v14M40 93h40" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M48 18h18l8 8v34H48z" fill="#D7261E"/></svg>',
+  wifioff:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M10 40a57 57 0 0 1 80 0M24 56a37 37 0 0 1 52 0M38 72a17 17 0 0 1 24 0"/><circle cx="50" cy="86" r="5" fill="currentColor" stroke="none"/><path d="M14 12L86 92" stroke="#D7261E"/></svg>',
+  wifibig:'<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round"><g stroke="#161616" stroke-width="6"><path d="M10 40a57 57 0 0 1 80 0M24 56a37 37 0 0 1 52 0M38 72a17 17 0 0 1 24 0"/></g><circle cx="50" cy="86" r="5" fill="#161616"/><path id="o-slash" d="M12 10L88 94" pathLength="1" stroke="#D7261E" stroke-width="7" class="draw"/></svg>',
+  zip:'<svg viewBox="0 0 80 100"><path d="M8 4h44l20 20v72H8z" fill="#fff" stroke="#161616" stroke-width="5" stroke-linejoin="round"/><path d="M52 4v20h20" fill="none" stroke="#161616" stroke-width="5" stroke-linejoin="round"/><g fill="#161616"><rect x="30" y="8" width="8" height="8"/><rect x="38" y="16" width="8" height="8"/><rect x="30" y="24" width="8" height="8"/><rect x="38" y="32" width="8" height="8"/><rect x="30" y="40" width="8" height="8"/></g><rect x="28" y="52" width="20" height="22" rx="3" fill="#D7261E"/><text x="40" y="91" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="14" fill="#161616">ZIP</text></svg>',
+  folder:'<svg viewBox="0 0 100 80"><path d="M4 12a6 6 0 0 1 6-6h24l9 10h47a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#F2B544"/><path d="M4 26h92v42a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#F8C95A"/></svg>',
+  html:'<svg viewBox="0 0 80 100"><path d="M8 4h44l20 20v72H8z" fill="#D7261E"/><path d="M52 4v20h20" fill="#fff" opacity=".55"/><path d="M33 48l-10 10 10 10M47 48l10 10-10 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="#161616" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="#D7261E" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
+  cursor:'<svg viewBox="0 0 24 24"><path d="M5 2.5l13.5 10.2-6.2 1.2 3.7 7.3-2.8 1.4-3.7-7.4L5 19.6z" fill="#161616" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="#161616" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.8-3.4 8.6-8 9.8-4.6-1.2-8-5-8-9.8V5.5z" fill="#D7261E"/><path d="M8 12.2l2.8 2.8L16.2 9.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+$$('i.ic[data-ic]').forEach(function(el){ el.innerHTML = IC[el.getAttribute('data-ic')] || ''; });
+
+/* ---------- 단어 분리 (제목 블러-인) ---------- */
+function split(el){
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+      if(ch.nodeType===3){
+        var frag=document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach(function(p){
+          if(!p) return;
+          if(/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p));
+          else { var s=document.createElement('span'); s.className='w'; s.textContent=p; frag.appendChild(s); }
+        });
+        node.replaceChild(frag,ch);
+      } else if(ch.nodeType===1 && ch.tagName!=='BR') walk(ch);
+    });
+  })(el);
+  return $$('.w',el);
+}
+var WORDS = new Map();
+$$('[data-split]').forEach(function(el){ WORDS.set(el, split(el)); });
+
+/* ---------- 초기 상태 ---------- */
+gsap.set('.scene',{autoAlpha:0});
+WORDS.forEach(function(ws){ gsap.set(ws,{opacity:0, filter:'blur(8px)'}); });
+gsap.set('.fu',{opacity:0, y:30});
+gsap.set('.fi',{opacity:0});
+gsap.set('.pop',{opacity:0, scale:.85});
+gsap.set('.draw',{strokeDasharray:1, strokeDashoffset:1});
+gsap.set('.cur',{opacity:0});
+gsap.set('.spot',{opacity:0});
+gsap.set(['#a-file','#a-prog','#u-d1','#u-d2','#f-scan'],{opacity:0});
+
+/* ---------- 타임라인 도우미 ---------- */
+function show(tl, t, sel, o){ return tl.to(sel, Object.assign({opacity:1, y:0, scale:1, duration:.8, ease:'expo.out'}, o||{}), t); }
+function fade(tl, t, sel, o){ return tl.to(sel, Object.assign({opacity:1, duration:.5, ease:'power2.out'}, o||{}), t); }
+function out(tl, t, sel, o){ return tl.to(sel, Object.assign({opacity:0, filter:'blur(8px)', duration:.22, ease:'power2.in'}, o||{}), t); }
+function words(tl, t, el, st){ el = typeof el==='string' ? $(el) : el; return tl.to(WORDS.get(el), {opacity:1, filter:'blur(0px)', duration:.32, stagger:st||.07, ease:'power2.out'}, t); }
+function draw(tl, t, sel, d){ return tl.to(sel,{strokeDashoffset:0, duration:d||.6, ease:'power2.inOut'}, t); }
+function type(tl, t, el, text, d){
+  el = $(el); var o={n:0};
+  return tl.to(o,{n:text.length, duration:d, ease:'none', onUpdate:function(){ el.textContent = text.slice(0, Math.round(o.n)); }}, t);
+}
+function count(tl, t, el, to, d){
+  el = $(el); var o={v:0};
+  return tl.to(o,{v:to, duration:d, ease:'none', onUpdate:function(){ el.textContent = Math.ceil(o.v - 1e-6); }}, t);
+}
+function click(tl, t, sel){ return tl.to(sel,{scale:.82, duration:.09, ease:'power2.in', yoyo:true, repeat:1}, t); }
+function head(tl, sc){ fade(tl, .15, $('.kicker', sc)); words(tl, .35, $('.title, h1[data-split], h2[data-split]', sc)); }
+function hold(tl, d){ tl.to({}, {duration:d}, 0); return tl; }
+function TL(){ return gsap.timeline({defaults:{ease:'expo.out'}}); }
+
+/* ---------- 장면별 연출 ---------- */
+var S = [];
+
+// 1. 표지
+S.push(function(sc){ var tl=TL();
+  fade(tl,.2,$('.kicker',sc));
+  words(tl,.45,'#c-title',.09);
+  show(tl,1.5,'#c-bound',{duration:1});
+  fade(tl,1.8,'#c-pctab');
+  show(tl,1.9,'#c-mon');
+  tl.fromTo('#c-doc',{opacity:0, y:-170},{opacity:1, y:0, duration:1, ease:'expo.out', immediateRender:false},2.5);
+  show(tl,2.9,'#c-sub');
+  show(tl,3.3,'#c-lock');
+  show(tl,3.5,'#c-ver');
+  return hold(tl,10);
+});
+
+// 2. 요약
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  ['#r1','#r2','#r3'].forEach(function(r,i){ var t=1.6+i*4.6;
+    show(tl,t,r+' .num');
+    show(tl,t+.12,r+' .sic');
+    words(tl,t+.25,$(r+' h3'),.08);
+    fade(tl,t+.8,r+' p');
+  });
+  return hold(tl,17.4);
+});
+
+// 3. 계산기 비유
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  show(tl,1.6,'#a-phA');
+  show(tl,2.0,'#a-pc'); fade(tl,2.2,'#a-pcl');
+  show(tl,2.2,'#a-srv'); fade(tl,2.4,'#a-srvl');
+  show(tl,2.9,'#a-file',{opacity:1});
+  draw(tl,3.4,'#a-arrA .draw',.6); fade(tl,3.85,'#a-arrA .fi',{duration:.2});
+  tl.to('#a-file',{x:740, duration:1.25, ease:'power2.inOut'},3.9);
+  tl.to('#a-file',{scale:.45, y:-30, opacity:0, duration:.35, ease:'power3.in'},5.2);
+  tl.to('#a-srv .srv-top',{fill:'#D7261E', duration:.25, ease:'power2.out'},5.45);
+  fade(tl,5.5,'#a-capA');
+  // 방향이 바뀐다
+  out(tl,9.2,['#a-phA','#a-capA','#a-arrA','#a-srv','#a-srvl']);
+  show(tl,9.5,'#a-phB');
+  tl.fromTo('#a-cloud',{filter:'blur(10px)'},{filter:'blur(0px)', opacity:1, y:0, duration:.5, ease:'power2.out', immediateRender:false},9.5);
+  fade(tl,9.6,'#a-cll');
+  tl.set('#a-file',{x:0, y:0, scale:1, filter:'blur(0px)'},9.45);
+  tl.set('#a-flA',{opacity:0},9.45); tl.set('#a-flB',{opacity:1},9.45);
+  fade(tl,9.9,'#a-file',{duration:.4});
+  draw(tl,10.4,'#a-arrB .draw',.6); fade(tl,10.85,'#a-arrB .fi',{duration:.2});
+  tl.fromTo('#a-prog',{opacity:0, scale:.6},{opacity:1, scale:1, duration:.5, ease:'expo.out', immediateRender:false},10.6);
+  tl.to('#a-prog',{x:-630, duration:1.25, ease:'power2.inOut'},11.2);
+  tl.to('#a-file',{x:-85, duration:.7, ease:'power2.inOut'},11.8);
+  fade(tl,12.6,'#a-capB');
+  show(tl,16.6,'#a-ana');
+  words(tl,16.9,$('#a-ana span'),.06);
+  return hold(tl,23.5);
+});
+
+// 4. 받아오는 파일
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  show(tl,1.3,'#f-br');
+  type(tl,1.8,'#f-url','https://beaten-by-the-market.github.io/…/main.html',1.3);
+  fade(tl,3.2,'#f-img',{duration:.6});
+  fade(tl,3.5,'#f-note');
+  tl.fromTo('#f-cur',{opacity:0,x:640,y:440},{opacity:1, duration:.2, ease:'none', immediateRender:false},4.2);
+  tl.to('#f-cur',{x:420, y:196, duration:.9, ease:'power3.inOut'},4.4);
+  click(tl,5.35,'#f-cur');
+  show(tl,5.4,'#f-ring',{duration:.5});
+  tl.to('#f-url',{opacity:0, duration:.15},5.6); tl.to('#f-url2',{opacity:1, duration:.2},5.75);
+  fade(tl,5.7,'#f-lh');
+  fade(tl,5.9,'#f-cnt');
+  show(tl,6.0,$$('#s4 .frow'),{stagger:.55, duration:.6});
+  count(tl,6.0,'#f-n',5,2.75);
+  tl.fromTo('#f-scan',{opacity:0},{opacity:1, duration:.25, ease:'none', immediateRender:false},9.4);
+  tl.to('#f-scan',{y:320, duration:1.7, ease:'power1.inOut'},9.6);
+  tl.to('#f-scan',{opacity:0, duration:.3, ease:'power2.in'},11.3);
+  words(tl,11.4,'#f-none',.08);
+  return hold(tl,20.5);
+});
+
+// 5. 업로드 화면
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  var spot='#u-spot';
+  var R = { badge:{x:1390,y:9,width:274,height:51}, note:{x:6,y:62,width:1256,height:47}, boxes:{x:568,y:181,width:1087,height:163} };
+  gsap.set(spot, R.badge);
+  show(tl,1.2,'#u-shot');
+  tl.fromTo(['#u-d1','#u-d2'],{opacity:0, y:360},{opacity:1, y:0, duration:.95, stagger:.15, ease:'expo.out', immediateRender:false},2.0);
+  tl.to(['#u-d1','#u-d2'],{opacity:0, scale:.7, duration:.25, ease:'power2.in'},3.15);
+  out(tl,3.2,['#u-e1','#u-e2'],{duration:.25});
+  tl.to(spot,{opacity:1, duration:.35, ease:'power2.out'},3.8);
+  show(tl,3.9,'#u-m1',{duration:.5}); fade(tl,3.9,'#u-c1');
+  tl.to(spot,Object.assign({duration:.65, ease:'power2.inOut'},R.note),8.0);
+  out(tl,7.95,'#u-c1'); show(tl,8.4,'#u-m2',{duration:.5}); fade(tl,8.3,'#u-c2');
+  tl.to(spot,Object.assign({duration:.65, ease:'power2.inOut'},R.boxes),12.8);
+  out(tl,12.75,'#u-c2'); show(tl,13.2,'#u-m3',{duration:.5}); fade(tl,13.1,'#u-c3');
+  tl.to(spot,{opacity:0, duration:.4, ease:'power2.out'},17.6);
+  fade(tl,17.8,'#u-src');
+  return hold(tl,20.5);
+});
+
+// 6. 통신 0건
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  tl.fromTo('#z-big',{opacity:0, scale:1.18, filter:'blur(14px)'},{opacity:1, scale:1, filter:'blur(0px)', duration:1, ease:'expo.out', immediateRender:true},1.3);
+  fade(tl,1.9,'#z-lbl');
+  fade(tl,2.7,'#z-h');
+  var rows=$$('#s6 .zr');
+  rows.forEach(function(r,i){ show(tl,3.1+i*.9,r,{duration:.7}); });
+  count(tl,3.3,'#z-n5',5,.7);
+  fade(tl,7.0,'#z-meta');
+  show(tl,8.0,'#z-tip');
+  click(tl,9.0,'#z-k1'); click(tl,9.5,'#z-k2');
+  return hold(tl,22.5);
+});
+
+// 7. 인터넷을 끊어도
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  tl.fromTo('#o-wifi',{opacity:0, scale:.8},{opacity:1, scale:1, duration:.7, ease:'expo.out', immediateRender:true},1.1);
+  draw(tl,1.8,'#o-slash',.45);
+  fade(tl,2.2,'#o-lbl');
+  out(tl,3.6,'#o-lbl');
+  tl.to('#o-wifi',{x:840, y:-262, scale:.36, duration:.85, ease:'power3.inOut'},3.6);
+  show(tl,4.3,'#o-l');
+  type(tl,4.7,'#o-u1','https://www.naver.com',.6);
+  fade(tl,5.4,'#o-i1');
+  fade(tl,5.8,'#o-c1');
+  show(tl,8.6,'#o-r');
+  type(tl,9.0,'#o-u2','https://beaten-by-the-market.github.io/…/kosdaq.html',1.0);
+  fade(tl,10.1,'#o-i2');
+  fade(tl,10.6,'#o-c2');
+  words(tl,14.6,'#o-concl',.08);
+  return hold(tl,22.5);
+});
+
+// 8. FAQ
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  $$('#s8 .qcard').forEach(function(c,i){ var t=1.2+i*5.6;
+    show(tl,t,c);
+    fade(tl,t+.6,$('p',c),{duration:.6});
+  });
+  return hold(tl,25.8);
+});
+
+// 9. 간지
+S.push(function(sc){ var tl=TL();
+  fade(tl,.2,$('.kicker',sc));
+  words(tl,.45,'#d-title',.09);
+  show(tl,1.9,'#d-sub');
+  show(tl,2.7,'#d-s1');
+  draw(tl,3.2,'#d-arr',.5);
+  show(tl,3.6,'#d-s2');
+  return hold(tl,9.5);
+});
+
+// 10. 1단계
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  var spot='#g-spot';
+  var R = { code:{x:896,y:84,width:136,height:50}, dz:{x:586,y:392,width:150,height:48} };
+  gsap.set(spot,R.code);
+  show(tl,1.2,'#g-br');
+  show(tl,1.4,'#g-s1');
+  type(tl,1.7,'#g-url','https://github.com/beaten-by-the-market/auditreport',1.5);
+  tl.to('#g-caret',{opacity:0, duration:.1},3.3);
+  fade(tl,3.4,'#g-img',{duration:.6});
+  tl.fromTo('#g-cur',{opacity:0, x:520, y:300},{opacity:1, duration:.2, ease:'none', immediateRender:false},4.2);
+  tl.to('#g-cur',{x:958, y:104, duration:.9, ease:'power3.inOut'},4.4);
+  click(tl,5.35,'#g-cur');
+  tl.to(spot,{opacity:1, duration:.3, ease:'power2.out'},5.4);
+  show(tl,5.5,'#g-s2');
+  tl.to('#g-cur',{x:650, y:412, duration:.85, ease:'power3.inOut'},8.5);
+  tl.to(spot,Object.assign({duration:.6, ease:'power2.inOut'},R.dz),8.7);
+  click(tl,9.4,'#g-cur');
+  show(tl,9.5,'#g-s3');
+  tl.fromTo('#g-zip',{opacity:0, scale:.6},{opacity:1, scale:1, duration:.4, ease:'expo.out', immediateRender:false},10.6);
+  tl.to('#g-zip',{x:510, y:134, duration:1.0, ease:'power3.inOut'},11.0);
+  fade(tl,11.7,'#g-res');
+  return hold(tl,20.5);
+});
+
+// 11. 2단계
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  show(tl,1.2,'#e-warn');
+  fade(tl,2.6,'#e-lbl');
+  show(tl,2.9,$$('#s11 .exr'),{stagger:.4, duration:.6});
+  tl.fromTo('#e-cur',{opacity:0, x:600, y:880},{opacity:1, duration:.2, ease:'none', immediateRender:false},4.6);
+  tl.to('#e-cur',{x:420, y:752, duration:.8, ease:'power3.inOut'},4.7);
+  click(tl,5.6,'#e-cur'); click(tl,5.85,'#e-cur');
+  tl.to('#e-main',{backgroundColor:'#FBEAE9', duration:.2, ease:'none'},5.6);
+  fade(tl,5.7,'#e-dbl');
+  tl.fromTo('#e-br',{opacity:0, y:0, scale:.94},{opacity:1, scale:1, duration:.8, ease:'expo.out', immediateRender:false},6.4);
+  fade(tl,6.8,'#e-old',{duration:.3});
+  tl.fromTo('#e-strike',{scaleX:0},{scaleX:1, duration:.35, ease:'power2.inOut', immediateRender:true},7.4);
+  out(tl,8.0,'#e-old');
+  fade(tl,8.2,'#e-fp',{duration:.3});
+  type(tl,8.4,'#e-rest','C:/Users/(내 이름)/Downloads/auditreport-main/…/kosdaq.html',1.1);
+  fade(tl,9.4,'#e-img');
+  fade(tl,9.9,'#e-note');
+  show(tl,11.0,'#e-call');
+  return hold(tl,24.5);
+});
+
+// 12. 비교
+S.push(function(sc){ var tl=TL(); head(tl,sc);
+  fade(tl,1.2,'#s12 .crow.head');
+  $$('#s12 .crow:not(.head)').forEach(function(r,i){ show(tl,2.0+i*1.4,$$('.fu',r),{stagger:.15, duration:.6}); });
+  show(tl,2.5,$$('#s12 .crow.hot .pop'),{stagger:.15, duration:.5});
+  return hold(tl,19);
+});
+
+// 13. 정리
+S.push(function(sc){ var tl=TL();
+  fade(tl,.2,$('.kicker',sc));
+  words(tl,.5,'#z13-title',.1);
+  fade(tl,2.8,'#z13-line',{duration:.7});
+  show(tl,4.4,$$('#s13 .lk'),{stagger:.3});
+  return hold(tl,16);
+});
+
+/* ---------- 발표 노트(PPT 원본) ---------- */
+var NOTES = [
+ '오늘 드릴 말씀은 한 문장입니다. 감사보고서 제출 공시 검증 페이지에 .drt 파일을 올려도, 그 파일은 내 PC 밖으로 나가지 않습니다. 왜 그런지, 실제로 확인한 결과, 그리고 그래도 불안할 때 쓰는 방법을 차례로 보여 드리겠습니다.',
+ '결론부터 말씀드리면 세 가지입니다. 첫째, 파일은 내 PC에서만 읽힙니다. 둘째, 인터넷을 끊어도 똑같이 작동합니다. 이건 직접 실험해 봤습니다. 셋째, 그래도 마음이 놓이지 않으면 ZIP 파일로 받아 내 PC에서 쓰시면 됩니다.',
+ '업로드라는 말 때문에 파일이 어딘가로 올라간다고 느끼실 수 있습니다. 웹메일 첨부나 클라우드는 실제로 파일이 상대방 서버로 건너갑니다. 이 검증 페이지는 방향이 반대입니다. GitHub가 검증 프로그램, 비유하면 계산기를 내 PC로 보내 주고, 계산은 내 PC에서 합니다. 화면에 파일을 끌어다 놓는 것은 내 책상 위의 계산기에 숫자를 넣는 것일 뿐, 가게로 보내는 게 아닙니다.',
+ '코스닥 검증 화면을 열 때 브라우저가 GitHub에서 받아온 것을 모두 기록해 보면 이 다섯 개가 전부입니다. 검증 화면과 규칙 파일들이고, 모두 받아오기만 합니다. 우리 .drt 파일은 이 목록 어디에도 없습니다. 2026년 12월 20일, 크롬으로 실제 페이지를 열어 기록한 결과입니다.',
+ '실제 화면입니다. 2021년에 공시된 코나아이 감사보고서 연결·별도 두 개를 올린 모습입니다. 1번, 화면 오른쪽 위에 브라우저 내부 처리, 서버 전송 없음이라고 늘 표시돼 있습니다. 2번, 안내문에도 파일은 현재 PC의 브라우저 안에서만 처리된다고 적혀 있습니다. 3번, 파일을 놓자마자 초록색 체크로 바뀌는데, 어디로 보냈다가 받아오는 과정이 없기 때문에 이렇게 바로 바뀝니다.',
+ '말로만 안전하다고 하지 않고 직접 재 봤습니다. 크롬에는 브라우저가 주고받는 통신을 하나도 빠짐없이 기록하는 기능이 있습니다. 페이지를 처음 열 때는 검증 프로그램 다섯 개를 받아오느라 5건이 기록됩니다. 그다음 감사보고서 두 개를 올리는 동안에는 0건입니다. 인터넷을 끊고 해도 0건, ZIP으로 받아 내 PC에서 해도 0건입니다. 궁금하신 분은 F12를 눌러 Network 탭을 열어 둔 채 파일을 올려 보시면 목록이 늘지 않는 것을 직접 보실 수 있습니다.',
+ '두 번째 실험입니다. 검증 페이지를 연 다음 인터넷을 완전히 끊었습니다. 왼쪽처럼 네이버도 안 열리는 상태입니다. 이 상태에서 감사보고서 두 개를 올렸더니 오른쪽처럼 둘 다 초록색 체크가 뜨고 재무제표도 정상으로 보입니다. 파일을 어딘가로 보내야 하는 프로그램이라면 여기서 멈췄을 겁니다. 인터넷이 없어도 똑같이 돈다는 건, 처음부터 아무것도 보내지 않는다는 뜻입니다.',
+ '자주 나올 질문 네 가지입니다. GitHub에 저장되지 않습니다. 다른 사람이 볼 수 없습니다. 창을 닫으면 읽어 둔 내용은 사라지고, 결과 파일은 내가 다운로드 버튼을 눌렀을 때만 내 PC에 생깁니다. 마지막으로 GitHub에는 일반 웹사이트처럼 언제 페이지를 열었는지 정도의 접속 기록만 남고, 파일 내용이나 회사명은 남지 않습니다.',
+ '여기까지 들으셔도 웹페이지라는 것 자체가 마음에 걸리실 수 있습니다. 그럴 때는 프로그램 전체를 내 PC에 내려받아 쓰시면 됩니다. 두 단계면 됩니다.',
+ '첫 단계입니다. 인터넷 주소창에 github.com/beaten-by-the-market/auditreport를 입력합니다. 초록색 Code 버튼을 누르면 메뉴가 열리고, 맨 아래 Download ZIP을 누르면 됩니다. 로그인은 필요 없습니다. 약 9MB짜리 ZIP 파일이 다운로드 폴더에 저장됩니다. 인터넷은 이때 한 번만 씁니다.',
+ '두 번째 단계입니다. 받은 ZIP 파일을 오른쪽 클릭해서 모두 압축 풀기를 하세요. ZIP 안에서 바로 열면 검증 화면이 제대로 열리지 않습니다. 압축을 푼 폴더에서 yoo_html, 2026-12-matching으로 들어가 main.html을 더블클릭하면 크롬이나 엣지로 열립니다. 주소창을 보시면 https가 아니라 file:///로 시작합니다. 인터넷이 아니라 내 PC의 파일을 열었다는 뜻입니다. 오른쪽 화면도 인터넷을 끊은 상태에서 감사보고서 두 개를 올려 찍은 것입니다.',
+ '정리하면 두 방법 모두 .drt 파일은 밖으로 나가지 않습니다. 차이는 편의성입니다. 웹페이지는 열 때마다 최신 버전이 자동으로 반영되고, ZIP은 새 버전이 나오면 다시 받아야 합니다. 평소에는 웹페이지로, 그래도 불안하시거나 인터넷이 안 되는 PC에서는 ZIP으로 쓰시면 됩니다.',
+ '기억하실 한 문장입니다. 이 검증 페이지는 프로그램을 받아오는 곳이지, 파일을 보내는 곳이 아닙니다. 공시 전 감사보고서라는 민감한 파일을 다루지만, 그 파일은 내 PC 밖으로 나가지 않습니다. 평소엔 웹페이지 주소로, 불안하시면 ZIP으로 받아 쓰시면 됩니다.'
+];
+
+/* ---------- 마스터 타임라인 ---------- */
+var scenes = $$('.scene');
+var master = gsap.timeline({paused:true, onComplete:function(){ setPlayIcon(); }});
+var starts=[], durs=[], t=0, FADE=.35;
+scenes.forEach(function(sc,i){
+  var tl = S[i](sc), d = tl.duration();
+  master.to(sc,{autoAlpha:1, duration:FADE, ease:'power2.out'}, t);
+  master.add(tl, t);
+  if(i<scenes.length-1) master.to(sc,{autoAlpha:0, duration:FADE, ease:'power2.in'}, t+d-FADE);
+  starts.push(t); durs.push(d); t+=d;
+});
+var TOTAL = master.duration();
+window.__motion = {tl:master, starts:starts, durs:durs};
+
+/* ---------- 화면 맞춤 ---------- */
+var stage=$('#stage');
+function fit(){
+  var s=Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform='translate('+((innerWidth-1920*s)/2)+'px,'+((innerHeight-1080*s)/2)+'px) scale('+s+')';
+}
+addEventListener('resize',fit); fit();
+
+/* ---------- 컨트롤 ---------- */
+var bar=$('#bar'), segs=[];
+scenes.forEach(function(sc,i){
+  var s=document.createElement('div'); s.className='seg'; s.style.flex=durs[i]+' 1 0';
+  s.title=(i+1)+'. '+sc.getAttribute('data-name'); s.appendChild(document.createElement('i'));
+  s.addEventListener('click',function(e){ var r=s.getBoundingClientRect(); var f=(e.clientX-r.left)/r.width; go(starts[i]+durs[i]*Math.max(0,Math.min(.999,f))); });
+  bar.appendChild(s); segs.push(s);
+});
+function idx(time){ for(var i=starts.length-1;i>=0;i--) if(time>=starts[i]-1e-6) return i; return 0; }
+function fmt(x){ x=Math.max(0,Math.floor(x)); return Math.floor(x/60)+':'+('0'+x%60).slice(-2); }
+var lastIdx=-1;
+function ui(){
+  var tm=master.time(), k=idx(tm);
+  segs.forEach(function(s,i){ var f = i<k?1 : i>k?0 : (tm-starts[i])/durs[i]; s.firstChild.style.transform='scaleX('+Math.max(0,Math.min(1,f))+')'; s.classList.toggle('cur',i===k); });
+  $('#tm').textContent=fmt(tm)+' / '+fmt(TOTAL);
+  if(k!==lastIdx){ lastIdx=k; $('#chap').textContent=(k+1)+' / '+scenes.length+'  ·  '+scenes[k].getAttribute('data-name'); $('#notes-t').textContent=NOTES[k]||''; }
+}
+gsap.ticker.add(ui);
+
+function setPlayIcon(){
+  var p = master.isActive() || (!master.paused() && master.progress()<1);
+  $('#i-play').innerHTML = p ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : (master.progress()>=1 ? '<path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z"/>' : '<path d="M7 4v16l13-8z"/>');
+}
+function play(){ if(master.progress()>=1) master.seek(0, false); master.play(); setPlayIcon(); poke(); }
+function pause(){ master.pause(); setPlayIcon(); poke(); }
+function toggle(){ (master.paused()||master.progress()>=1) ? play() : pause(); }
+function go(time){ master.seek(Math.max(0,Math.min(TOTAL-.01,time)), false); master.play(); setPlayIcon(); poke(); }
+function next(){ var k=idx(master.time()); if(k<starts.length-1) go(starts[k+1]); }
+function prev(){ var tm=master.time(), k=idx(tm); go(tm-starts[k]>1.5 ? starts[k] : starts[Math.max(0,k-1)]); }
+function notes(){ $('#notes').classList.toggle('on'); $('#b-notes').classList.toggle('on'); }
+function fs(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+
+$('#b-play').onclick=toggle; $('#b-next').onclick=next; $('#b-prev').onclick=prev; $('#b-notes').onclick=notes; $('#b-fs').onclick=fs;
+stage.addEventListener('click',function(e){ if(e.target.closest('a')) return; toggle(); });
+addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k===' '||k==='k'||k==='K'){ e.preventDefault(); toggle(); }
+  else if(k==='ArrowRight'||k==='PageDown'){ e.preventDefault(); next(); }
+  else if(k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); prev(); }
+  else if(k==='Home'){ go(0); }
+  else if(k==='n'||k==='N'){ notes(); }
+  else if(k==='f'||k==='F'){ fs(); }
+  else if(/^[1-9]$/.test(k)){ var n=+k-1; if(n<starts.length) go(starts[n]); }
+});
+
+/* 컨트롤 자동 숨김 */
+var hideT=null;
+function poke(){ $('#ui').classList.remove('hide'); clearTimeout(hideT); hideT=setTimeout(function(){ if(!master.paused() && master.progress()<1) $('#ui').classList.add('hide'); },2600); }
+addEventListener('mousemove',poke);
+master.eventCallback('onComplete',function(){ setPlayIcon(); poke(); });
+
+/* 시작: #5 처럼 장면 번호로 바로 열 수 있다 */
+var m=/^#(\d+)$/.exec(location.hash), startAt = m ? starts[Math.min(starts.length,Math.max(1,+m[1]))-1] : 0;
+master.seek(startAt, false);
+if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ setPlayIcon(); ui(); poke(); }
+else { play(); }
+})();
+</script>
+</body>
+</html>

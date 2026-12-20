@@ -309,9 +309,9 @@ function marketRuleDpIds(defaultIds, config, definitions) {
 <div class="recognition-row" id="status-sep" role="status"><b>별도 감사보고서</b><i class="signal"></i><span class="up-sub">인식 대기</span></div>
 <div class="recognition-row" id="status-con" role="status"><b>연결 감사보고서</b><i class="signal"></i><span class="up-sub">인식 대기 · 해당 시</span></div>
 </div></div><input type="file" id="fi-draft" accept=".xls,.xlsx,.xlsm" hidden onchange="fileChanged(event,'draft')">
-<div class="prior-bar" id="prior-bar"><button class="btn btn-ghost" type="button" onclick="document.getElementById('fi-prior').click()">📚 과거 사업연도 엑셀 추가 (감사보고서·연결감사 시트)</button><span id="prior-list" class="prior-list">과거 사업연도 엑셀이 없으면 직전 기간 값은 올해 보고서의 전기 열을 참고로만 보여 주고 확인 필요로 표시합니다.</span><label title="그 해 거래소 공시에 연결 금액·연결 첨부가 없고 별도 감사보고서만 제출된 것이 확인된 경우에만 선택"><input type="checkbox" id="prior-seponly" onchange="kpTogglePriorSepOnly(this.checked)"> 연결 미제출 연도는 별도 당기 수치 사용</label><button class="btn btn-ghost" type="button" onclick="kpClearPriors()">과거 엑셀 비우기</button></div>
+<div class="prior-bar" id="prior-bar"><button class="btn btn-ghost" type="button" onclick="document.getElementById('fi-prior').click()">📚 과거 사업연도 엑셀 추가 (감사보고서·연결감사 시트)</button><span id="prior-list" class="prior-list">공시 본문의 직전 사업연도 값은 올해 감사보고서의 전기 열과 비교합니다. 하단 검증표의 과거 기간 값은 그 해 공시와 대조하며, 그 해 엑셀을 추가하면 함께 확인합니다.</span><label title="그 해 거래소 공시에 연결 금액·연결 첨부가 없고 별도 감사보고서만 제출된 것이 확인된 경우에만 선택"><input type="checkbox" id="prior-seponly" onchange="kpTogglePriorSepOnly(this.checked)"> 연결 미제출 연도는 별도 당기 수치 사용</label><button class="btn btn-ghost" type="button" onclick="kpClearPriors()">과거 엑셀 비우기</button></div>
 <input type="file" id="fi-prior" accept=".xlsx,.xlsm" multiple hidden onchange="priorWorkbookChanged(event)">
-<div class="actions"><button class="btn btn-primary prototype-action" id="verifyBtn" disabled onclick="verifyAll()" title="유가시장 서식과 비교 규칙 반영 후 사용">🔍 검증 실행</button><button class="btn btn-ghost" onclick="resetAll()">초기화</button><button class="btn btn-ghost" onclick="openAliasModal()">항목명뭉치</button><label class="history-corp" title="직전·과거 사업연도 값은 그 해 '감사보고서 제출' 공시와 대조합니다. 회사는 감사보고서 시트의 회사명으로 찾고, 못 찾으면 여기서 고릅니다.">과거 공시 대조 회사 <input id="historyCorp" list="historyCorpList" placeholder="자동 인식" autocomplete="off"></label><datalist id="historyCorpList"></datalist><span id="historyStatus" class="hint history-status" role="status"></span><span id="aliasStatus" class="alias-status" role="status" aria-live="polite" title="사용자 지정 항목명이 설정된 검증 항목 수">0개 적용중</span><span class="action-sep" aria-hidden="true"></span><button class="btn btn-utility" onclick="window.open('./disclosure-history/history_kospi.html', '_blank', 'noopener')" title="유가시장 과거 공시 조회 화면을 새 창에서 엽니다">📄 과거 공시 보기</button><span class="action-sep" aria-hidden="true"></span><button class="btn btn-utility btn-market-action" type="button" onclick="openMarketActionSupport()" title="시장조치 판단지원 화면을 새 창에서 엽니다">⚖ 시장조치 판단지원</button><span class="action-sep" aria-hidden="true"></span><button class="btn btn-utility" type="button" onclick="window.open('./guide/separate.html','_blank','noopener')" title="확인 필요가 뜨는 이유와 확인 방법을 새 창에서 엽니다">❓ 확인 필요 안내</button><button class="btn btn-utility" type="button" onclick="window.open('./guide/index.html','_blank','noopener')" title="계정을 찾는 규칙을 사례와 함께 설명합니다">📘 계정 찾는 규칙</button><span class="hint" id="upload-message">별도·연결 감사보고서 인식 상태는 엑셀 파일을 선택하면 표시됩니다.</span></div></div></div>
+<div class="actions"><button class="btn btn-primary prototype-action" id="verifyBtn" disabled onclick="verifyAll()" title="유가시장 서식과 비교 규칙 반영 후 사용">🔍 검증 실행</button><button class="btn btn-ghost" onclick="resetAll()">초기화</button><button class="btn btn-ghost" onclick="openAliasModal()">항목명뭉치</button><label class="history-corp" title="하단 검증표의 과거 사업연도 값은 그 해 '감사보고서 제출' 공시와 대조합니다(공시 본문의 직전 사업연도 값은 올해 감사보고서의 전기 열과 비교하고, 그 해 공시 값은 참고로 보여 줍니다). 회사는 감사보고서 시트의 회사명으로 찾고, 못 찾으면 여기서 고릅니다.">과거 공시 대조 회사 <input id="historyCorp" list="historyCorpList" placeholder="자동 인식" autocomplete="off"></label><datalist id="historyCorpList"></datalist><span id="historyStatus" class="hint history-status" role="status"></span><span id="aliasStatus" class="alias-status" role="status" aria-live="polite" title="사용자 지정 항목명이 설정된 검증 항목 수">0개 적용중</span><span class="action-sep" aria-hidden="true"></span><button class="btn btn-utility" onclick="window.open('./disclosure-history/history_kospi.html', '_blank', 'noopener')" title="유가시장 과거 공시 조회 화면을 새 창에서 엽니다">📄 과거 공시 보기</button><span class="action-sep" aria-hidden="true"></span><button class="btn btn-utility btn-market-action" type="button" onclick="openMarketActionSupport()" title="시장조치 판단지원 화면을 새 창에서 엽니다">⚖ 시장조치 판단지원</button><span class="action-sep" aria-hidden="true"></span><button class="btn btn-utility" type="button" onclick="window.open('./guide/separate.html','_blank','noopener')" title="확인 필요가 뜨는 이유와 확인 방법을 새 창에서 엽니다">❓ 로직이 잡지 못하는 유형</button><button class="btn btn-utility" type="button" onclick="window.open('./guide/index.html','_blank','noopener')" title="계정을 찾는 규칙을 사례와 함께 설명합니다">📘 검증로직</button><span class="hint" id="upload-message">별도·연결 감사보고서 인식 상태는 엑셀 파일을 선택하면 표시됩니다.</span></div></div></div>
 <div class="summary" id="summary" style="display:none"><div class="sum"><div class="l">전체</div><div class="n">—</div></div><div class="sum ok"><div class="l">일치 <span class="status-help-wrap">
           <button type="button" class="status-help" aria-label="일치 상태 설명">?</button>
           <span class="status-tooltip" role="tooltip">첨부된 별도/연결 감사보고서의 대응 항목을 확인했으며, 비교 값이 일치합니다. 검증 결과 일치 상태인 셀은 연한 녹색으로 표시됩니다.<span class="tip-color"><span class="status-chip ok"></span>연한 녹색</span></span>
@@ -320,7 +320,7 @@ function marketRuleDpIds(defaultIds, config, definitions) {
           <span class="status-tooltip" role="tooltip">첨부된 별도/연결 감사보고서의 대응 항목은 확인되었으나, 비교 값이 일치하지 않습니다. 검증 결과 불일치 상태인 셀은 연한 붉은색으로 표시됩니다.<span class="tip-color"><span class="status-chip bad"></span>연한 붉은색</span></span>
         </span></div><div class="n">—</div></div><div class="sum warn"><div class="l">확인 필요 <span class="status-help-wrap">
           <button type="button" class="status-help" aria-label="확인 필요 상태 설명">?</button>
-          <span class="status-tooltip" role="tooltip">첨부된 별도/연결 감사보고서에서 대응 항목을 찾지 못했거나 후보가 여러 개여서 자동으로 판단하기 어려운 경우입니다. 검증 결과 확인 필요 상태인 셀은 연한 주황색으로 표시됩니다.<span class="tip-color"><span class="status-chip warn"></span>연한 주황색</span></span>
+          <span class="status-tooltip" role="tooltip">첨부된 별도/연결 감사보고서에서 대응 항목을 찾지 못했거나, 후보가 여러 개이거나, 납입자본으로 대신 비교했거나, '손실(이익)' 표기라 손익 방향을 정할 수 없는 등 자동으로 판단하기 어려운 경우입니다. 검증 결과 확인 필요 상태인 셀은 연한 주황색으로 표시됩니다.<span class="tip-color"><span class="status-chip warn"></span>연한 주황색</span></span>
         </span></div><div class="n">—</div></div><div class="sum miss"><div class="l">값 없음 <span class="status-help-wrap">
           <button type="button" class="status-help" aria-label="값 없음 상태 설명">?</button>
           <span class="status-tooltip" role="tooltip">공시 초안에 검증할 값이 입력되어 있지 않은 경우입니다. 값 없음 상태의 셀은 옅은 회색으로 표시됩니다.<span class="tip-color"><span class="status-chip miss"></span>옅은 회색</span></span>
@@ -817,8 +817,11 @@ window.addEventListener('message',event=>{
 //  · 재무제표 구간: '연결/별도/요약' 접두어·띄어쓰기 제목, '(계속)' 이어짐, 주석 제목에서 끝, 125행 제한 해제
 //  · 손익계산서와 포괄손익계산서를 이어서 읽어 지배주주 순이익의 귀속 위치를 판정
 //  · 금액 열: 머리글의 기수·날짜로 당기·전기를 정하고(괄호 오타 포함) 하위 열 중 오른쪽 금액, '-'는 0, '===' 제거
-//  · 계정 선택: YooMatching.resolve · 직전 기간은 과거 사업연도 엑셀의 당기 열과 비교, 올해 전기 열은 참고
-//  · 단위서식: 자본총계[비지배지분 제외]는 상단 '비지배지분 제외 자본총계' 매핑 재사용, 직전 기간 추가
+//  · 계정 선택: YooMatching.resolve · 공시 본문 직전 기간은 올해 감사보고서의 전기 열과 비교(작년 엑셀·작년 공시 값은 참고)
+//  · 부호: 표 안의 계산(YooMatching.arithmeticSigns)으로 먼저 정하고(원문 계정명과 다르면 메모), 계산이 안 될 때만 계정명.
+//    '손실(이익)' 표기에서 계산도 안 되고 금액은 같고 부호만 다르면 확인 필요(sign_convention)
+//  · 머리글: '제 (당)51 기'처럼 (당)·(전)이 숫자 앞에 와도 기수를 읽고, (당)·(전) 표시가 분명하면 기수 숫자보다 표시를 따름
+//  · 단위서식: 자본총계[비지배지분 제외]는 상단 '비지배지분 제외 자본총계' 매핑 재사용, 직전 기간 추가(그 해 공시·과거 사업연도 엑셀과 대조)
 // ===================================================================================
 const YM = YooMatching;
 const KP_BASE = {findStatementRanges, statementUnit, statementAmounts, resetAll, switchReport, rowLabel, sheetRows};
@@ -884,7 +887,9 @@ statementUnit = function(rows, range){
   return KP_BASE.statementUnit(rows, range);
 };
 const KP_PERIODS = new WeakMap();
-const KP_FISCAL = /제\s*(\d+)\s*[(（]?\s*(?:당|전)?\s*[)）]?\s*기/;
+// '제 51(당) 기'와 '제 (당)51 기'(한솔로지스틱스)처럼 (당)·(전)이 숫자 앞뒤 어디에 와도 기수를 읽는다
+const KP_FISCAL = /제\s*(?:[(（]\s*(?:당|전)\s*[)）]\s*)?(\d+)\s*[(（]?\s*(?:당|전)?\s*[)）]?\s*기/;
+const KP_PERIOD_CELL = /제\s*(?:[(（]\s*[당전]\s*[)）]\s*)?\d+.*기|당\s*기|전\s*기/;
 function kpPeriodColumns(rows, range){
   let cache = KP_PERIODS.get(rows); if (!cache) { cache = new Map(); KP_PERIODS.set(rows, cache); }
   const ck = range.start + ':' + range.end;
@@ -893,13 +898,13 @@ function kpPeriodColumns(rows, range){
   for (let n = range.start; n <= Math.min(range.start + 15, range.end) && !found; n++) {
     const header = rows.get(n) || {};
     const headLabel = nlabel(rowLabel(header));
-    const periodCells = Object.entries(header).filter(([col, v]) => col !== 'A' && /제\s*\d+.*기|당\s*기|전\s*기/.test(String(v))).length;
+    const periodCells = Object.entries(header).filter(([col, v]) => col !== 'A' && KP_PERIOD_CELL.test(String(v))).length;
     if (!/^(?:과목|과|구분|계정과목|항목)/.test(headLabel) && !(!headLabel && periodCells >= 2)) continue;
-    const cols = Object.entries(header).filter(([col, v]) => col !== 'A' && /제\s*\d+.*기|당\s*기|전\s*기|(?:19|20)\d{2}/.test(String(v)))
+    const cols = Object.entries(header).filter(([col, v]) => col !== 'A' && (KP_PERIOD_CELL.test(String(v)) || /(?:19|20)\d{2}/.test(String(v))))
       .map(([col, v]) => {
         const text = String(v), m = text.match(KP_FISCAL), d = YM.fiscalDates([text])[0] || null;
         return {col: reportColumnNumber(col), fiscal: m ? Number(m[1]) : null, date: d,
-          cur: /당\s*\)?\s*기|현재/.test(text), prev: /전\s*\)?\s*기/.test(text), begin: /기\s*초|개시/.test(text)};
+          cur: /[(（]\s*당\s*[)）]|당\s*\)?\s*기|현재/.test(text), prev: /[(（]\s*전\s*[)）]|전\s*\)?\s*기/.test(text), begin: /기\s*초|개시/.test(text)};
       }).sort((a, b) => a.col - b.col);
     if (cols.length < 2) continue;
     const spans = cols.map((c, i) => ({...c, end: cols[i + 1]?.col ?? Infinity}));
@@ -907,7 +912,10 @@ function kpPeriodColumns(rows, range){
     let current = null, prior = null;
     const fiscal = [...new Set(usable.map(c => c.fiscal).filter(Number.isFinite))].sort((a, b) => b - a);
     const dates = [...new Set(usable.map(c => c.date).filter(Boolean))].sort().reverse();
-    if (fiscal.length >= 2) { current = usable.find(c => c.fiscal === fiscal[0]); prior = usable.find(c => c.fiscal === fiscal[1]); }
+    // (당)·(전) 표시가 분명하고 당기 열이 왼쪽이면 기수 숫자보다 표시를 따른다('제36(당)기 | 제37(전)기' 같은 기수 오기 대비, 코스닥 화면과 같은 규칙)
+    const marked = {cur: usable.filter(c => c.cur && !c.prev), prev: usable.filter(c => c.prev && !c.cur)};
+    if (marked.cur.length && marked.prev.length && marked.cur[0].col < marked.prev[0].col) { current = marked.cur[0]; prior = marked.prev[0]; }
+    else if (fiscal.length >= 2) { current = usable.find(c => c.fiscal === fiscal[0]); prior = usable.find(c => c.fiscal === fiscal[1]); }
     else if (dates.length >= 2) { current = usable.find(c => c.date === dates[0]); prior = usable.find(c => c.date === dates[1]); }
     else { current = usable.find(c => c.cur) || usable[0]; prior = usable.find(c => c.prev && c !== current) || usable.find(c => c !== current); }
     if (current && prior) found = {current, prior};
@@ -1127,7 +1135,7 @@ function kpRenderPriors(){
   const items = book.priors.slice().sort((a, b) => String(b.dates[0]).localeCompare(String(a.dates[0])))
     .map(p => '<span class="prior-chip">' + (p.scope === 'con' ? '연결' : '별도') + ' · ' + escapeHTML(p.dates[0] || '결산일 미확인') + (p.scope === 'sep' && book.priorSepOnly.has(p.dates[0]) ? ' · 연결 대용' : '') + '</span>');
   const errs = (book.priorErrors || []).map(x => '<span class="prior-chip err">' + escapeHTML(x) + '</span>');
-  el.innerHTML = items.length || errs.length ? items.concat(errs).join('') : '과거 사업연도 엑셀이 없으면 직전 기간 값은 올해 보고서의 전기 열을 참고로만 보여 주고 확인 필요로 표시합니다.';
+  el.innerHTML = items.length || errs.length ? items.concat(errs).join('') : '공시 본문의 직전 사업연도 값은 올해 감사보고서의 전기 열과 비교합니다. 하단 검증표의 과거 기간 값은 그 해 공시와 대조하며, 그 해 엑셀을 추가하면 함께 확인합니다.';
   const tabs = document.getElementById('viewer-head-tabs');
   if (tabs) {
     tabs.querySelectorAll('[data-prior-tab]').forEach(x => x.remove());
@@ -1156,15 +1164,35 @@ function kpJudge(label, value, resolved, col){
   if (resolved.unit === 'FX') return {status: 'warn', category: 'foreign_currency', reason: `외화 표시 재무제표라 원화 공시값과 직접 비교하지 않았습니다. 대응 행: ${resolved.label}`};
   if (resolved.unresolvedColumns?.includes(col ? 'prior' : 'current')) return {status: 'warn', category: 'unresolved', reason: resolved.columnReason || '대응 항목을 찾지 못했습니다.'};
   const raw = col ? resolved.prior : resolved.current;
-  const amount = YM.signedAmount(label, resolved.label, raw, auditNumberText);
+  const signCol = col ? 'prior' : 'current';
+  const amount = YM.signedAmount(label, resolved.label, raw, auditNumberText, resolved.signHint?.[signCol]);
   if (amount === null) return {status: 'warn', category: 'unresolved', reason: `대응 행(${resolved.label})에 해당 기간 금액이 없습니다.`};
   const same = compareValue(value, amount, resolved.unit);
   if (/^대체계정 납입자본/.test(resolved.reason || '')) return {status: 'warn', category: 'substitute_mismatch', amount,
     reason: `${resolved.label}은 자본금의 대체 후보입니다. 자본금과 주식발행초과금의 구성을 주석에서 확인해 주세요.`};
   const warn = resolved.balanceWarn?.cols?.includes(col ? 'prior' : 'current')
     ? ` · 원문 검산 경고: 감사보고서 원문의 자산총계가 부채총계+자본총계와 다릅니다(${resolved.balanceWarn.detail}). 계정 행은 정상 식별했습니다.` : '';
+  // '영업손실(이익)'처럼 손실을 앞에 쓴 표기는 회사마다 괄호 금액의 뜻이 반대다(서원인텍: 괄호=이익, 이월드·대덕: 괄호=손실).
+  // 금액이 같고 부호만 다르면 불일치로 단정하지 않고 확인 필요로 둔다
+  if (same === false && !resolved.signHint?.[signCol] && /손실\s*[(（]\s*이익\s*[)）]/.test(resolved.label || '') && amount !== '0') {
+    const d = auditNumberText(value, true);
+    if (d != null && compareValue(d.replace(/^-/, ''), String(amount).replace(/^-/, ''), resolved.unit) === true)
+      return {status: 'warn', category: 'sign_convention', amount, reason: `"${resolved.label}" 표기는 회사마다 괄호 금액의 뜻(손실 또는 이익)이 달라 부호를 자동으로 정할 수 없습니다. 금액은 같고 부호만 다르므로 손익 방향을 원문에서 확인해 주세요.`};
+  }
   return {status: same === true ? 'ok' : same === false ? 'bad' : 'warn', category: same === null ? 'value_unreadable' : null, amount, balanceWarning: !!warn,
-    reason: (same === null ? '대응 값 또는 단위를 확인할 수 없습니다.' : (same ? '단위 보정 후 값이 일치합니다.' : '단위 보정 후 값이 서로 다릅니다.') + (resolved.reason ? ' · 매칭: ' + resolved.reason : '')) + warn};
+    reason: (same === null ? '대응 값 또는 단위를 확인할 수 없습니다.' : (same ? '단위 보정 후 값이 일치합니다.' : '단위 보정 후 값이 서로 다릅니다.') + (resolved.reason ? ' · 매칭: ' + resolved.reason : '')) + warn
+      + (resolved.signNote?.[signCol] ? ' · ' + resolved.signNote[signCol] : '')};
+}
+// 참고 정보: 작년 감사보고서의 당기 값과 작년 '감사보고서 제출' 공시 값(판정에는 쓰지 않는다)
+function kpPriorNotes(kind, label, alias, stmt, value){
+  const notes = [], p = kpPriorFor(kind, 1);
+  if (p.report) {
+    const j = kpJudge(label, value, kpResolve(kind, p.report.key, label, alias, stmt).resolved, 0);
+    if (j.amount != null) notes.push(`참고: ${p.expected} 결산 감사보고서 당기 값 ${formatNumber(j.amount)}(${j.status === 'ok' ? '공시값과 같음' : '공시값과 다름'}).`);
+  }
+  const h = YM.historyLookup(kpHistoryCtx(), `${kind}|${label.replace(/\s+/g, '')}`, 1);
+  if (h && !h.missing && h.value != null) notes.push(`참고: ${kpHistorySource(h)}의 당기 값 ${formatNumber(h.value)}(${YM.historySame(value, h.value, auditNumberText) ? '공시값과 같음' : '공시값과 다름'}).`);
+  return notes.length ? ' ' + notes.join(' ') : '';
 }
 function kpSource(kind, r){
   if (!r || r.exception || r.unresolved) return null;
@@ -1208,6 +1236,11 @@ comparisonResult = function(comp, pi, value){
     return {...j, key: here.resolved?.statementKey || stmt, source: kpSource(kind, here.resolved), kind, label: here.resolved?.label ?? null};
   }
   const ref = kpJudge(label, value, here.resolved, 1);
+  // 감사보고서 제출 공시의 전년 비교수치는 올해 첨부 감사보고서의 전기 열에서 가져온다.
+  // 그 열로 판정할 수 있으면 그대로 판정하고, 작년 감사보고서·작년 공시 값은 참고로만 적는다
+  if (ref.status === 'ok' || ref.status === 'bad' || ref.category === 'sign_convention')
+    return {...ref, reason: '올해 감사보고서의 전기 열과 비교했습니다. ' + ref.reason + kpPriorNotes(kind, label, alias, stmt, value), currentPrior: true,
+      key: here.resolved?.statementKey || stmt, source: kpSource(kind, here.resolved), kind, period: 'reference', label: here.resolved?.label ?? null};
   const p = kpPriorFor(kind, 1);
   const refText = ref.amount != null ? `참고: 올해 감사보고서 전기 비교표시 ${formatNumber(ref.amount)}(${ref.status === 'ok' ? '공시값과 같음' : ref.status === 'bad' ? '공시값과 다름' : '비교 불가'}).` : '올해 보고서의 전기 비교표시도 확인되지 않습니다.';
   // 과거 원문이 입력되지 않은 경우 올해 보고서의 전기 열로 대체 비교한다.
@@ -1287,7 +1320,7 @@ function kpHistoryMerge(base, h, draft){
 const kpCompareBase = comparisonResult;
 comparisonResult = function(comp, pi, value){
   const base = kpCompareBase(comp, pi, value);
-  if (!pi || base.status === 'empty') return base;
+  if (!pi || base.status === 'empty' || base.currentPrior) return base;
   const [kind, label] = comp;
   const h = YM.historyLookup(kpHistoryCtx(), `${kind}|${label.replace(/\s+/g, '')}`, 1);
   return h && !h.missing && h.value != null ? kpHistoryMerge(base, h, value) : base;

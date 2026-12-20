@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>확인 필요 안내 · 감사보고서 검증 안내서</title><link rel="stylesheet" href="assets/vendor/modern-normalize.css"><link rel="stylesheet" href="assets/guide.css?v=202612201130"><script src="assets/guide.js?v=202612201130" defer></script></head><body>
+<title>로직이 잡지 못하는 유형 · 감사보고서 검증 안내서</title><link rel="stylesheet" href="assets/vendor/modern-normalize.css"><link rel="stylesheet" href="assets/guide.css?v=202612210014"><script src="assets/guide.js?v=202612210014" defer></script></head><body>
 <a class="skip-link" href="#content">본문으로 이동</a>
 <header class="site-header"><div class="header-inner">
 <a class="site-title" href="index.html">감사보고서 검증 안내서</a>
@@ -10,22 +10,22 @@
 <div class="shell"><aside class="sidebar"><div class="sidebar-inner">
 <label class="market-filter" for="case-market">시장
 <select id="case-market" data-case-market-filter>
-<option value="">전체</option><option value="Y">유가</option><option value="K">코스닥</option>
+<option value="">전체</option><option value="Y">유가</option><option value="K" selected>코스닥</option>
 </select></label>
-<nav class="page-nav" aria-label="안내서 메뉴"><a href="index.html">검증 원리</a><a href="separate.html" aria-current="page">확인 필요 안내</a><a href="typos.html">공시 오타</a></nav>
-<nav class="section-nav" aria-label="이 페이지 목차"><a href="#capital_note">자본금이 &#x27;납입자본&#x27;으로 묶여 표시된 회사 <span class="nav-count" data-nav-count="capital_note">(12사)</span></a><a href="#ambiguous">같은 이름의 행이 서로 다른 금액으로 두 번 이상 나옴 <span class="nav-count" data-nav-count="ambiguous">(2사)</span></a><a href="#equity_parent">비지배지분 제외 자본을 계산할 수 없음 <span class="nav-count" data-nav-count="equity_parent">(1사)</span></a><a href="#period">첨부 감사보고서가 다른 연도의 보고서 <span class="nav-count" data-nav-count="period">(2사)</span></a><a href="#prior_choice">공시가 &#x27;직전 연도&#x27;를 다르게 정한 경우 <span class="nav-count" data-nav-count="prior_choice">(1사)</span></a><a href="#refixing_note">리픽싱 평가손실 제외 &#x27;해당&#x27; 기간 <span class="nav-count" data-nav-count="refixing_note">(24사)</span></a><a href="#pdf">감사보고서가 PDF로만 첨부된 공시 <span class="nav-count" data-nav-count="pdf">(21사)</span></a><a href="#finance">금융업: 여러 수익을 더해야 나오는 매출액 <span class="nav-count" data-nav-count="finance">(31사)</span></a><a href="#fin_format">보험·증권사의 고유 손익계산서 서식 <span class="nav-count" data-nav-count="fin_format">(1사)</span></a></nav>
+<nav class="page-nav" aria-label="안내서 메뉴"><a href="index.html">검증로직</a><a href="separate.html" aria-current="page">로직이 잡지 못하는 유형</a><a href="excel.html">엑셀 로직 보완 사항</a><a href="typos.html">(참고) 과거 공시오타 사례</a></nav>
+<nav class="section-nav" aria-label="이 페이지 목차"><a href="#capital_note">자본금이 &#x27;납입자본&#x27;으로 묶여 표시된 회사 <span class="nav-count" data-nav-count="capital_note">(12사)</span></a><a href="#ci_only">지배기업에 귀속되는 당기순이익 행 확인 <span class="nav-count" data-nav-count="ci_only">(2사)</span></a><a href="#split">지배주주 순이익: 계속·중단 두 줄을 더해도 검산이 맞지 않음 <span class="nav-count" data-nav-count="split">(1사)</span></a><a href="#ambiguous">같은 이름의 행이 서로 다른 금액으로 두 번 이상 나옴 <span class="nav-count" data-nav-count="ambiguous">(5사)</span></a><a href="#equity_parent">비지배지분 제외 자본을 계산할 수 없음 <span class="nav-count" data-nav-count="equity_parent">(1사)</span></a><a href="#label">감사보고서에서 대응 행을 특정하기 어려운 경우 <span class="nav-count" data-nav-count="label">(1사)</span></a><a href="#period">첨부 감사보고서가 다른 연도의 보고서 <span class="nav-count" data-nav-count="period">(2사)</span></a><a href="#prior_choice">공시가 &#x27;직전 연도&#x27;를 다르게 정한 경우 <span class="nav-count" data-nav-count="prior_choice">(1사)</span></a><a href="#refixing_note">리픽싱 평가손실 제외 &#x27;해당&#x27; 기간 <span class="nav-count" data-nav-count="refixing_note">(25사)</span></a><a href="#pdf">감사보고서가 PDF로만 첨부된 공시 <span class="nav-count" data-nav-count="pdf">(21사)</span></a><a href="#finance">금융업: 여러 수익을 더해야 나오는 매출액 <span class="nav-count" data-nav-count="finance">(31사)</span></a><a href="#fin_format">보험·증권사의 고유 손익계산서 서식 <span class="nav-count" data-nav-count="fin_format">(3사)</span></a></nav>
 </div></aside><main id="content" class="guide"><div class="intro" id="overview"><h1>도구가 자동으로 걸러 내지 못하는 경우</h1>
 <p>이 도구는 공시 서식의 항목마다 감사보고서의 같은 계정을 찾아 숫자를 자동으로 대조합니다. 대부분의 공시는 사람이 원문을 다시 볼 필요 없이 '일치·불일치'까지 나옵니다.</p>
 <p><b>하지만 아래 유형은 로직을 아무리 돌려도 자동으로 걸러지지 않습니다.</b> 판단에 필요한 근거가 재무제표 본문이 아니라 주석·공시 문장·PDF에 있거나,
 회사마다 적는 방식이 달라서 규칙으로 정하면 다른 회사의 판정까지 틀어지기 때문입니다. 이런 항목은 도구가 '확인 필요'로 표시하니, 원문을 직접 확인해 주세요.</p>
 <p class="small">유형마다 '왜 자동으로 못 잡는지'를 먼저 설명하고, 그 아래에 실제 공시 목록을 붙였습니다. 목록의 행을 누르면 공시 본문과 첨부 감사보고서를 나란히 볼 수 있습니다.</p></div>
-<div class="guide-section"><section class="topic" id="capital_note" data-market-totals="{&quot;items&quot;:83,&quot;filings&quot;:31,&quot;companies&quot;:12,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:26,&quot;filings&quot;:10,&quot;companies&quot;:4},&quot;K&quot;:{&quot;items&quot;:57,&quot;filings&quot;:21,&quot;companies&quot;:8}}}"><h2>자본금이 &#x27;납입자본&#x27;으로 묶여 표시된 회사</h2>
+<div class="guide-section"><section class="topic" id="capital_note" data-market-totals="{&quot;items&quot;:105,&quot;filings&quot;:40,&quot;companies&quot;:12,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:34,&quot;filings&quot;:14,&quot;companies&quot;:4},&quot;K&quot;:{&quot;items&quot;:71,&quot;filings&quot;:26,&quot;companies&quot;:8}}}"><h2>자본금이 &#x27;납입자본&#x27;으로 묶여 표시된 회사</h2>
 <div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>재무상태표에 &#x27;납입자본&#x27;이라는 한 줄만 있어요. 회사가 주식을 팔아 받은 돈 전체인데, 그 안에 &#x27;자본금(액면가 × 주식 수)&#x27;과 &#x27;주식발행초과금(액면가보다 더 받은 돈)&#x27;이 섞여 있을 수 있어요. 영수증에 합계만 찍혀 있고 품목별 금액은 없는 셈이에요.</p><p>도구는 자본변동표와 같은 공시의 별도 재무제표까지 찾아봐요. 그런데 이 회사들은 거기에도 &#x27;납입자본&#x27; 한 칸뿐이라, 합계를 둘로 나눌 단서가 재무제표 어디에도 없어요.</p><p>나누는 비율을 짐작하게 하면 그건 검증이 아니라 추측이 돼요. 그래서 주석의 자본금 설명(발행주식 수 × 액면가)을 한 번 봐 주셔야 해요.</p></div><p class="body-copy">재무상태표에 &#x27;자본금&#x27; 행 없이 &#x27;납입자본&#x27;만 있고, 자본변동표로도 자본금을 따로 가를 수 없는 회사입니다.</p>
 <dl class="reason"><dt>근거</dt><dd>자본변동표에도 &#x27;납입자본&#x27; 열만 있거나, &#x27;자본금&#x27;이라는 열이 있어도 자본잉여금 열이 따로 없어 그 금액에 주식발행초과금이 섞였는지 알 수 없습니다. 예를 들어 금강공업은 연결 자본변동표의 &#x27;자본금&#x27; 열이 631.0억원으로 납입자본과 같지만, 공시 자본금은 299.2억원입니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>주석의 자본금 항목(발행주식수 × 액면가)을 확인해 주세요. 자본변동표에 &#x27;자본금&#x27; 열이 따로 있어 금액이 갈리는 회사(텔레칩스, 현대바이오 등)와 자본잉여금 열이 따로 있는 회사(한빛소프트 등)는 자동으로 처리합니다.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>&#x27;자본금&#x27;이라는 열 이름만 믿거나 납입자본을 그대로 자본금으로 쓰게 하면, 금강공업처럼 주식발행초과금이 섞인 금액을 &#x27;일치&#x27;로 확정할 위험이 있습니다.</p></div></details>
 <section class="case-inventory" data-inventory="capital_note" aria-label="전체 사례 목록">
 <header class="inventory-header"><h3 data-inventory-title>12개 회사</h3>
-<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 83개 항목 · 공시 31건</p></header>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 105개 항목 · 공시 40건</p></header>
 <div class="inventory-tools"><label>목록에서 검색
 <input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
 <button type="button" data-case-download>CSV 받기</button></div>
@@ -36,13 +36,47 @@
 <nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
-</section></section><section class="topic" id="ambiguous" data-market-totals="{&quot;items&quot;:4,&quot;filings&quot;:4,&quot;companies&quot;:2,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:4,&quot;filings&quot;:4,&quot;companies&quot;:2},&quot;K&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0}}}"><h2>같은 이름의 행이 서로 다른 금액으로 두 번 이상 나옴</h2>
+</section></section><section class="topic" id="ci_only" data-market-totals="{&quot;items&quot;:2,&quot;filings&quot;:2,&quot;companies&quot;:2,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:1,&quot;filings&quot;:1,&quot;companies&quot;:1},&quot;K&quot;:{&quot;items&quot;:1,&quot;filings&quot;:1,&quot;companies&quot;:1}}}"><h2>지배기업에 귀속되는 당기순이익 행 확인</h2>
+<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>손익계산서에 &#x27;당기순이익 중 우리 회사(지배기업) 몫&#x27;이 아예 적혀 있지 않은 경우예요. 대신 기타포괄손익까지 더한 &#x27;총포괄이익의 몫&#x27;만 있어요.</p><p>총포괄이익의 몫을 쓰면 다른 숫자가 섞여요. 도구는 자본변동표에서 검산이 맞을 때만 값을 가져오고, 그것도 안 되면 사람이 보도록 남겨요.</p></div><p class="body-copy">손익계산서에 당기순이익의 지배기업 몫이 없고(총포괄이익의 귀속만 적음), 비지배지분 몫도 실제로 있는데, 자본변동표로도 지배 몫을 검산하지 못한 회사입니다.</p>
+<dl class="reason"><dt>근거</dt><dd>예를 들어 유틸렉스(2023년 공시)는 손익계산서에 총포괄손익의 귀속(지배기업 327.7억원, 비지배 10.4억원, 모두 손실)만 적었습니다. 비지배 몫이 있어 당기순이익 전액을 지배 몫으로 볼 수 없고, 총포괄손익의 지배 몫에는 기타포괄손익이 섞여 있습니다.</dd>
+<dt>담당자가 볼 곳</dt><dd>자본변동표의 &#x27;당기순이익&#x27; 줄에서 지배기업 소유주 열 값을 공시와 비교해 주세요. 비지배 몫이 0인 회사(자본변동표 비지배지분 열이 &#x27;-&#x27;), 총포괄이익과 당기순이익이 같은 회사, 계속·중단영업 귀속을 나눠 적은 회사, 자본변동표로 검산되는 회사(더본코리아 등)는 자동으로 처리합니다.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>총포괄이익의 지배 몫을 쓰면 기타포괄손익까지 섞입니다. 도구는 자본변동표 &#x27;당기순이익&#x27; 줄의 합계가 손익계산서 당기순이익과 같고 &#x27;지배 소계 + 비지배 = 합계&#x27;로 검산될 때만 그 지배 소계를 씁니다(더본코리아). 검산이 안 되거나 자본변동표를 읽지 못하면 다른 숫자로 대신하지 않고 남깁니다.</p></div></details>
+<section class="case-inventory" data-inventory="ci_only" aria-label="전체 사례 목록">
+<header class="inventory-header"><h3 data-inventory-title>2개 회사</h3>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 2개 항목 · 공시 2건</p></header>
+<div class="inventory-tools"><label>목록에서 검색
+<input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
+<button type="button" data-case-download>CSV 받기</button></div>
+<div class="table-scroll"><table class="reference-table inventory-table">
+<thead><tr><th scope="col">회사 · 대표 공시</th><th scope="col">공시 항목 · 기간</th>
+<th scope="col">감사보고서 라벨 · 확인 상태</th><th scope="col">원문</th></tr></thead>
+<tbody data-case-rows><tr><td colspan="4">목록을 불러오는 중입니다.</td></tr></tbody></table></div>
+<nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
+<label>페이지 <input type="number" min="1" value="1" data-case-page></label>
+<button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
+</section></section><section class="topic" id="split" data-market-totals="{&quot;items&quot;:1,&quot;filings&quot;:1,&quot;companies&quot;:1,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0},&quot;K&quot;:{&quot;items&quot;:1,&quot;filings&quot;:1,&quot;companies&quot;:1}}}"><h2>지배주주 순이익: 계속·중단 두 줄을 더해도 검산이 맞지 않음</h2>
+<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>지배기업 몫이 계속영업·중단영업 두 줄로 나뉘어 있는데, 두 줄을 더해도 &#x27;지배 몫 + 다른 주주 몫 = 당기순이익&#x27; 검산이 맞지 않아요.</p><p>검산이 안 맞는다는 건 표에 다른 줄이 섞였다는 뜻이에요. 검산 없이 더하게 하면 엉뚱한 줄을 더한 값을 &#x27;맞다&#x27;고 할 수 있어서 멈춰요.</p></div><p class="body-copy">계속·중단영업 두 행을 합산할 때는 지배 몫과 비지배 몫이 당기순이익 합계를 설명하는지 확인합니다. 이 검산이 안 되면 어느 행을 합쳐야 하는지 원문을 다시 봅니다.</p>
+<dl class="reason"><dt>근거</dt><dd>검산이 안 맞는다는 것은 표에 다른 줄이 섞였거나 줄 구성이 특이하다는 뜻입니다.</dd>
+<dt>담당자가 볼 곳</dt><dd>원문의 지배기업 몫 줄들을 직접 더해 공시와 비교해 주세요.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>검산 없이 더하게 하면 엉뚱한 줄을 더한 값을 &#x27;확정&#x27;할 위험이 생깁니다.</p></div></details>
+<section class="case-inventory" data-inventory="split" aria-label="전체 사례 목록">
+<header class="inventory-header"><h3 data-inventory-title>1개 회사</h3>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 1개 항목 · 공시 1건</p></header>
+<div class="inventory-tools"><label>목록에서 검색
+<input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
+<button type="button" data-case-download>CSV 받기</button></div>
+<div class="table-scroll"><table class="reference-table inventory-table">
+<thead><tr><th scope="col">회사 · 대표 공시</th><th scope="col">공시 항목 · 기간</th>
+<th scope="col">감사보고서 라벨 · 확인 상태</th><th scope="col">원문</th></tr></thead>
+<tbody data-case-rows><tr><td colspan="4">목록을 불러오는 중입니다.</td></tr></tbody></table></div>
+<nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
+<label>페이지 <input type="number" min="1" value="1" data-case-page></label>
+<button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
+</section></section><section class="topic" id="ambiguous" data-market-totals="{&quot;items&quot;:10,&quot;filings&quot;:9,&quot;companies&quot;:5,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:7,&quot;filings&quot;:7,&quot;companies&quot;:3},&quot;K&quot;:{&quot;items&quot;:3,&quot;filings&quot;:2,&quot;companies&quot;:2}}}"><h2>같은 이름의 행이 서로 다른 금액으로 두 번 이상 나옴</h2>
 <div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>같은 이름으로 읽히는 줄이 두 번, 서로 다른 금액으로 나와요. 예를 들어 &#x27;영업수익&#x27;과 그 아래 &#x27;매출액&#x27;이 둘 다 매출로 읽히는데 금액이 달라요.</p><p>도구는 이름과 위치로만 줄을 고르고, 공시 금액에 맞춰 고르지는 않아요. 숫자 맞추기로 고르면 틀린 공시도 &#x27;일치&#x27;가 되니까요. 그런데 이 경우는 두 줄 모두 그럴듯해요.</p><p>&#x27;위에 있는 줄을 고른다&#x27; 같은 규칙을 넣으면 반대로 쓰는 다른 회사들이 한꺼번에 틀어져요. 그래서 두 후보를 보여 드리고, 어느 쪽인지는 원문을 보고 골라 주시도록 남겼어요.</p></div><p class="body-copy">KC그린홀딩스는 손익계산서에 &#x27;영업수익&#x27;과 그 아래 하위 행 &#x27;매출액&#x27;이 서로 다른 금액으로 함께 있습니다. 둘 다 매출액으로 읽히는 이름이라 어느 쪽이 공시 매출액인지 표만으로는 정할 수 없습니다.</p>
 <dl class="reason"><dt>근거</dt><dd>두 행 모두 매출액으로 읽히는 이름이고 금액이 다릅니다. 공시 금액으로 고르면 &#x27;숫자로 행을 고르지 않는다&#x27;는 원칙이 깨집니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>화면이 후보 행을 보여 주니 원문에서 어느 쪽이 맞는지 골라 주세요. 같은 금액이 반복된 경우는 자동으로 하나로 봅니다.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>&#x27;위 행(합계)을 고른다&#x27;나 &#x27;아래 행(세부)을 고른다&#x27; 같은 위치 규칙을 넣으면, 반대 기준으로 공시하는 회사들의 판정이 한꺼번에 틀어집니다.</p></div></details>
 <section class="case-inventory" data-inventory="ambiguous" aria-label="전체 사례 목록">
-<header class="inventory-header"><h3 data-inventory-title>2개 회사</h3>
-<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 4개 항목 · 공시 4건</p></header>
+<header class="inventory-header"><h3 data-inventory-title>5개 회사</h3>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 10개 항목 · 공시 9건</p></header>
 <div class="inventory-tools"><label>목록에서 검색
 <input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
 <button type="button" data-case-download>CSV 받기</button></div>
@@ -54,7 +88,7 @@
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
 </section></section><section class="topic" id="equity_parent" data-market-totals="{&quot;items&quot;:1,&quot;filings&quot;:1,&quot;companies&quot;:1,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:1,&quot;filings&quot;:1,&quot;companies&quot;:1},&quot;K&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0}}}"><h2>비지배지분 제외 자본을 계산할 수 없음</h2>
-<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>&#x27;비지배지분 제외 자본&#x27;은 자본총계에서 다른 주주 몫(비지배지분)을 빼서 구해요. 그런데 이 회사는 빼야 할 줄의 이름이 특이해서, 어느 줄이 다른 주주 몫인지 이름만으로 확신할 수 없어요.</p><p>&#x27;비지배&#x27;가 들어간 줄을 아무거나 빼게 하면 부채로 분류된 줄까지 빼서 엉뚱한 자본이 나와요. 잘못된 뺄셈으로 &#x27;일치&#x27;를 만드는 것보다, 원문에서 비지배지분 금액을 확인하는 편이 안전해요.</p></div><p class="body-copy">지배기업 귀속 자본 행이 없고, 비지배지분 행 이름도 특이해 &#x27;자본총계 − 비지배지분&#x27;을 계산할 수 없는 회사입니다(조이시티, 디알젬 등).</p>
+<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>&#x27;비지배지분 제외 자본&#x27;은 자본총계에서 다른 주주 몫(비지배지분)을 빼서 구해요. 그런데 이 회사는 빼야 할 줄의 이름이 특이해서, 어느 줄이 다른 주주 몫인지 이름만으로 확신할 수 없어요.</p><p>&#x27;비지배&#x27;가 들어간 줄을 아무거나 빼게 하면 부채로 분류된 줄까지 빼서 엉뚱한 자본이 나와요. 잘못된 뺄셈으로 &#x27;일치&#x27;를 만드는 것보다, 원문에서 비지배지분 금액을 확인하는 편이 안전해요.</p></div><p class="body-copy">지배기업 귀속 자본 행이 없고, 비지배지분 행 이름도 특이해 &#x27;자본총계 − 비지배지분&#x27;을 계산할 수 없는 회사입니다.</p>
 <dl class="reason"><dt>근거</dt><dd>어느 행을 빼야 하는지 이름으로 확정할 수 없습니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>연결 재무상태표 자본 항목에서 비지배지분 금액을 찾아 자본총계에서 빼 확인해 주세요.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>&#x27;비지배&#x27;가 들어간 아무 행이나 빼게 하면, 비지배지분부채처럼 부채로 잡힌 항목까지 빼서 틀린 자본이 나옵니다(이런 부채형은 자동으로 제외하도록 이미 고쳤습니다).</p></div></details>
 <section class="case-inventory" data-inventory="equity_parent" aria-label="전체 사례 목록">
@@ -70,8 +104,25 @@
 <nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
+</section></section><section class="topic" id="label" data-market-totals="{&quot;items&quot;:2,&quot;filings&quot;:1,&quot;companies&quot;:1,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0},&quot;K&quot;:{&quot;items&quot;:2,&quot;filings&quot;:1,&quot;companies&quot;:1}}}"><h2>감사보고서에서 대응 행을 특정하기 어려운 경우</h2>
+<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>공시 항목에 해당하는 줄이 감사보고서에 따로 적혀 있지 않은 경우예요. 예를 들어 합병 전 스팩 보고서는 영업손익 줄 없이 영업수익·영업비용만 적기도 해요.</p><p>없는 줄을 다른 숫자로 만들어 내게 하면 회사가 실제로 어떻게 계산했는지와 달라질 수 있어요.</p></div><p class="body-copy">원문에 해당 계정이 별도 행으로 표시됐는지 확인합니다. 합병 전 스팩 보고서에는 영업수익과 영업비용만 적힌 경우가 있습니다.</p>
+<dl class="reason"><dt>근거</dt><dd>재무제표의 계정명과 행 위치에서 대응 근거를 확인합니다. 스팩 서식에서 영업손익이 별도로 표시되지 않으면 구성 계정이나 합병 공시를 확인합니다.</dd>
+<dt>담당자가 볼 곳</dt><dd>해당 사업연도의 원문과 회사가 공시에 적은 계정의 산출 근거를 확인해 주세요.</dd></dl>
+<section class="case-inventory" data-inventory="label" aria-label="전체 사례 목록">
+<header class="inventory-header"><h3 data-inventory-title>1개 회사</h3>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 2개 항목 · 공시 1건</p></header>
+<div class="inventory-tools"><label>목록에서 검색
+<input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
+<button type="button" data-case-download>CSV 받기</button></div>
+<div class="table-scroll"><table class="reference-table inventory-table">
+<thead><tr><th scope="col">회사 · 대표 공시</th><th scope="col">공시 항목 · 기간</th>
+<th scope="col">감사보고서 라벨 · 확인 상태</th><th scope="col">원문</th></tr></thead>
+<tbody data-case-rows><tr><td colspan="4">목록을 불러오는 중입니다.</td></tr></tbody></table></div>
+<nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
+<label>페이지 <input type="number" min="1" value="1" data-case-page></label>
+<button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
 </section></section><section class="topic" id="period" data-market-totals="{&quot;items&quot;:16,&quot;filings&quot;:2,&quot;companies&quot;:2,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:16,&quot;filings&quot;:2,&quot;companies&quot;:2},&quot;K&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0}}}"><h2>첨부 감사보고서가 다른 연도의 보고서</h2>
-<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>공시는 2024년 결산인데 첨부된 감사보고서는 2023년 보고서인 식이에요. 비교할 서류 자체가 다른 거라, 계정을 아무리 정확히 찾아도 다른 해 숫자와 비교하게 돼요.</p><p>도구는 이런 경우 비교를 멈추고 &#x27;첨부가 다르다&#x27;고 알려 줘요. 올바른 연도의 보고서가 첨부됐는지 확인해 주세요.</p></div><p class="body-copy">공시 결산기간은 2019년인데 첨부된 별도 감사보고서는 2018년 보고서인 경우 등입니다(이화산업, 삼부토건).</p>
+<div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>공시는 2024년 결산인데 첨부된 감사보고서는 2023년 보고서인 식이에요. 비교할 서류 자체가 다른 거라, 계정을 아무리 정확히 찾아도 다른 해 숫자와 비교하게 돼요.</p><p>도구는 이런 경우 비교를 멈추고 &#x27;첨부가 다르다&#x27;고 알려 줘요. 올바른 연도의 보고서가 첨부됐는지 확인해 주세요.</p></div><p class="body-copy">공시의 결산기간과 첨부 감사보고서의 결산일이 다른 경우입니다. 이화산업은 2024년에 낸 2019년 결산 공시에 2018년 별도 감사보고서를, 삼부토건은 2023년 결산 공시에 2022년 별도 감사보고서를 첨부했습니다.</p>
 <dl class="reason"><dt>근거</dt><dd>비교할 보고서 자체가 다릅니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>올바른 연도의 감사보고서를 첨부했는지 확인해 주세요. 제목의 연도만 잘못 적은 보고서(제이엠티 등)는 다른 재무제표의 날짜로 확인해 정상 비교합니다.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>같은 계정명이 있어도 다른 사업연도의 보고서라면 해당 공시의 근거 행으로 쓸 수 없습니다.</p></div></details>
 <section class="case-inventory" data-inventory="period" aria-label="전체 사례 목록">
@@ -104,13 +155,13 @@
 <nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
-</section></section><section class="topic" id="refixing_note" data-market-totals="{&quot;items&quot;:26,&quot;filings&quot;:26,&quot;companies&quot;:24,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0},&quot;K&quot;:{&quot;items&quot;:26,&quot;filings&quot;:26,&quot;companies&quot;:24}}}"><h2>리픽싱 평가손실 제외 &#x27;해당&#x27; 기간</h2>
+</section></section><section class="topic" id="refixing_note" data-market-totals="{&quot;items&quot;:27,&quot;filings&quot;:27,&quot;companies&quot;:25,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0},&quot;K&quot;:{&quot;items&quot;:27,&quot;filings&quot;:27,&quot;companies&quot;:25}}}"><h2>리픽싱 평가손실 제외 &#x27;해당&#x27; 기간</h2>
 <div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>리픽싱 조건이 붙은 금융부채의 평가손실은 공시에서 빼고 적어요. 그래서 공시의 세전손실은 감사보고서 숫자와 원래 달라요.</p><p>뺀 금액은 주석에만 있고, 주석 표 모양이 회사마다 제각각이에요. 주석에서 그 금액을 찾게 하면 이름이 비슷한 다른 평가손익을 집어 올 수 있어요. 도구는 &#x27;맞는 줄&#x27;까지만 찾아 드리고, 뺀 금액은 주석을 보고 확인해 주시면 돼요.</p></div><p class="body-copy">공시 세전손실은 감사보고서 금액에서 평가손실을 뺀 값이라 숫자가 다릅니다.</p>
 <dl class="reason"><dt>근거</dt><dd>뺀 금액은 주석에만 있고, 주석 표 모양이 회사마다 다릅니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>화면은 맞는 행인지까지 확인합니다. 뺀 금액은 주석의 리픽싱 평가손실로 확인해 주세요.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>주석에서 금액을 자동으로 찾게 하면 다른 평가손익 숫자를 잘못 집을 수 있습니다.</p></div></details>
 <section class="case-inventory" data-inventory="refixing_note" aria-label="전체 사례 목록">
-<header class="inventory-header"><h3 data-inventory-title>24개 회사</h3>
-<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 26개 항목 · 공시 26건</p></header>
+<header class="inventory-header"><h3 data-inventory-title>25개 회사</h3>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 27개 항목 · 공시 27건</p></header>
 <div class="inventory-tools"><label>목록에서 검색
 <input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
 <button type="button" data-case-download>CSV 받기</button></div>
@@ -121,13 +172,13 @@
 <nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
-</section></section><section class="topic" id="pdf" data-market-totals="{&quot;items&quot;:1542,&quot;filings&quot;:61,&quot;companies&quot;:21,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:216,&quot;filings&quot;:6,&quot;companies&quot;:2},&quot;K&quot;:{&quot;items&quot;:1326,&quot;filings&quot;:55,&quot;companies&quot;:19}}}"><h2>감사보고서가 PDF로만 첨부된 공시</h2>
+</section></section><section class="topic" id="pdf" data-market-totals="{&quot;items&quot;:1014,&quot;filings&quot;:81,&quot;companies&quot;:21,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:144,&quot;filings&quot;:8,&quot;companies&quot;:2},&quot;K&quot;:{&quot;items&quot;:870,&quot;filings&quot;:73,&quot;companies&quot;:19}}}"><h2>감사보고서가 PDF로만 첨부된 공시</h2>
 <div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>이 회사들은 감사보고서를 PDF로만 올렸어요. 도구는 표의 칸과 줄을 읽어서 검증하는데, PDF에는 읽을 &#x27;표&#x27;가 없고 글자 모양만 있어요.</p><p>글자 인식(OCR)을 붙일 수는 있지만, 3을 8로 읽는 식의 실수가 하나라도 섞이면 검증 결과 전체를 믿을 수 없게 돼요. 그래서 원문 PDF를 직접 봐 주셔야 해요.</p></div><p class="body-copy">해외 상장사(엑세스바이오, 글로벌에스엠 등)는 감사보고서를 PDF로만 첨부합니다.</p>
 <dl class="reason"><dt>근거</dt><dd>DRT·엑셀로 읽을 표가 없습니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>원문 PDF를 직접 확인해 주세요.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>PDF 글자 인식(OCR)을 붙이면 숫자 인식 오류가 판정에 섞입니다.</p></div></details>
 <section class="case-inventory" data-inventory="pdf" aria-label="전체 사례 목록">
 <header class="inventory-header"><h3 data-inventory-title>21개 회사</h3>
-<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 1,542개 항목 · 공시 61건</p></header>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 1,014개 항목 · 공시 81건</p></header>
 <div class="inventory-tools"><label>목록에서 검색
 <input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
 <button type="button" data-case-download>CSV 받기</button></div>
@@ -138,13 +189,13 @@
 <nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
-</section></section><section class="topic" id="finance" data-market-totals="{&quot;items&quot;:149,&quot;filings&quot;:81,&quot;companies&quot;:31,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:140,&quot;filings&quot;:75,&quot;companies&quot;:29},&quot;K&quot;:{&quot;items&quot;:9,&quot;filings&quot;:6,&quot;companies&quot;:2}}}"><h2>금융업: 여러 수익을 더해야 나오는 매출액</h2>
+</section></section><section class="topic" id="finance" data-market-totals="{&quot;items&quot;:174,&quot;filings&quot;:94,&quot;companies&quot;:31,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:162,&quot;filings&quot;:86,&quot;companies&quot;:29},&quot;K&quot;:{&quot;items&quot;:12,&quot;filings&quot;:8,&quot;companies&quot;:2}}}"><h2>금융업: 여러 수익을 더해야 나오는 매출액</h2>
 <div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>은행·증권·보험사는 &#x27;매출액&#x27; 한 줄이 없어요. 이자수익, 수수료수익, 금융상품 이익 같은 여러 줄을 회사가 정한 방식으로 더해서 매출액을 만들어요.</p><p>문제는 어떤 줄을 더했는지가 재무제표 어디에도 적혀 있지 않다는 거예요. 공시 금액에 맞는 조합을 찾아 맞추면 &#x27;정답을 보고 답을 고르는&#x27; 셈이라 검증이 안 돼요.</p><p>그래서 매출액만 &#x27;금융업 예외&#x27;로 두고, 자산·부채·순이익 같은 나머지는 그대로 검증해요.</p></div><p class="body-copy">금융회사 공시의 매출액은 이자수익, 수수료수익, 금융상품 관련 이익 등 여러 라벨을 합산하는 경우가 있습니다. 공시마다 어떤 수익을 포함하는지 확인합니다.</p>
 <dl class="reason"><dt>근거</dt><dd>어떤 수익을 더할지가 회사마다 다르고, 재무제표에 그 기준이 적혀 있지 않습니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>매출액만 &#x27;금융업 예외&#x27;로 두고 자산·부채·자본·순이익은 그대로 검증합니다. 매출액은 회사의 산식(주석·사업보고서)으로 확인해 주세요. 영업수익 합계 행이 있는 회사는 자동으로 검증합니다.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>공시 금액이 맞아떨어지는 수익 조합을 골라도 실제 공시 산식인지 확인할 수 없습니다. 수익과 비용을 상계한 소계를 그 안의 수익과 함께 더하면 중복 계산도 생깁니다.</p></div></details>
 <section class="case-inventory" data-inventory="finance" aria-label="전체 사례 목록">
 <header class="inventory-header"><h3 data-inventory-title>31개 회사</h3>
-<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 149개 항목 · 공시 81건</p></header>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 174개 항목 · 공시 94건</p></header>
 <div class="inventory-tools"><label>목록에서 검색
 <input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
 <button type="button" data-case-download>CSV 받기</button></div>
@@ -155,13 +206,13 @@
 <nav class="inventory-pages" aria-label="사례 목록 페이지"><button type="button" data-case-prev>이전</button>
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
-</section></section><section class="topic" id="fin_format" data-market-totals="{&quot;items&quot;:2,&quot;filings&quot;:1,&quot;companies&quot;:1,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:0,&quot;filings&quot;:0,&quot;companies&quot;:0},&quot;K&quot;:{&quot;items&quot;:2,&quot;filings&quot;:1,&quot;companies&quot;:1}}}"><h2>보험·증권사의 고유 손익계산서 서식</h2>
+</section></section><section class="topic" id="fin_format" data-market-totals="{&quot;items&quot;:6,&quot;filings&quot;:4,&quot;companies&quot;:3,&quot;markets&quot;:{&quot;Y&quot;:{&quot;items&quot;:2,&quot;filings&quot;:2,&quot;companies&quot;:2},&quot;K&quot;:{&quot;items&quot;:4,&quot;filings&quot;:2,&quot;companies&quot;:1}}}"><h2>보험·증권사의 고유 손익계산서 서식</h2>
 <div class="talk"><p class="talk-q">얘네는 우리 로직을 아무리 돌려도 잡아낼 수가 없어요. 왜인지 아세요?</p><p>보험·증권사는 손익계산서 모양 자체가 일반 회사와 달라요. 업종 고유 계정이 많고, 한 칸에 여러 항목과 숫자가 줄바꿈으로 들어 있기도 해요.</p><p>어느 줄이 공시 항목인지는 그 회사 서식을 이해해야 정할 수 있어요. 일반 규칙으로 처리하게 하면 다른 회사 판정까지 흔들려요.</p></div><p class="body-copy">보험사·보험대리점의 손익계산서에서 업종 고유 계정과 공시 항목의 관계를 더 확인할 사례입니다.</p>
 <dl class="reason"><dt>근거</dt><dd>수익의 구성 범위나 한 칸 안에 적힌 항목과 숫자의 줄 순서가 원문에서 확인되어야 합니다.</dd>
 <dt>담당자가 볼 곳</dt><dd>본문의 설명과 원문 표에서 공시 항목의 범위를 확인합니다.</dd></dl><details class="rule-details"><summary>계정을 고를 때 주의할 점</summary><div><p>조정이익과 당기순이익, 개별 수익과 수익 합계를 구분합니다.</p></div></details>
 <section class="case-inventory" data-inventory="fin_format" aria-label="전체 사례 목록">
-<header class="inventory-header"><h3 data-inventory-title>1개 회사</h3>
-<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 2개 항목 · 공시 1건</p></header>
+<header class="inventory-header"><h3 data-inventory-title>3개 회사</h3>
+<p class="small" data-inventory-totals>같은 회사의 반복 사례는 한 줄로 묶었습니다 · 전체 6개 항목 · 공시 4건</p></header>
 <div class="inventory-tools"><label>목록에서 검색
 <input type="search" data-case-filter placeholder="회사명, 계정, 접수번호"></label>
 <button type="button" data-case-download>CSV 받기</button></div>
@@ -173,7 +224,7 @@
 <label>페이지 <input type="number" min="1" value="1" data-case-page></label>
 <button type="button" data-case-next>다음</button><p class="small" data-case-position role="status"></p></nav>
 </section></section></div>
-<script src="assets/case-inventory.js?v=202612201130" defer></script>
+<script src="assets/case-inventory.js?v=202612210014" defer></script>
 <footer class="small">디자인 참고 <a href="https://github.com/just-the-docs/just-the-docs/blob/main/docs/layout/layout.md">Just the Docs</a> ·
 <a href="https://design-system.service.gov.uk/components/details/">GOV.UK Design System</a> ·
 <a href="assets/vendor/modern-normalize.LICENSE.txt">modern-normalize 라이선스</a></footer></main></div></body></html>

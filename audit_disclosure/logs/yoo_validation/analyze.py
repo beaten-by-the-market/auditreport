@@ -30,6 +30,7 @@ CATEGORY = {
     "refixing": "리픽싱 확인", "value_unreadable": "값 해석 불가", "impairment_suspect": "손상차손 의심", "miss": "공시값 없음",
     "excluded": "연결 대상 아님", "no_attachment": "첨부 없음", "statement_missing": "재무제표 읽기 실패", "period_mismatch": "첨부 결산일 불일치",
     "substitute_mismatch": "납입자본 구성 확인", "pdf_only": "PDF 전용 첨부", "foreign_currency": "외화 표시 재무제표",
+    "sign_convention": "손익 부호 표기 확인",
 }
 
 

@@ -5,7 +5,11 @@ from collections import defaultdict
 
 from analyze import KQ_UNIT, OUT, attachment_reason, item_key
 
-PERIODS = {"T": "당해", "T-1": "직전", "T-2": "2년 전", "T-3": "3년 전", "T-4": "4년 전", "-": "—"}
+PERIODS = {"T": "당해", "T-1": "직전", "T-2": "2년 전", "T-3": "3년 전", "T-4": "4년 전", "-": "—", "": ""}
+# 기간에 따라 결과가 달라지는 유형. 그 밖의 유형은 '어느 행인가'의 문제라, 공시 본문 칸은 당기·전기가 올해 감사보고서의
+# 같은 행에서 나오므로 기간을 표시하지 않고 한 건으로 합친다(하단 검증표의 과거 칸은 그 해 공시와 대조하므로 기간을 둔다).
+PERIOD_TOPICS = {"blank", "history_conflict", "prior_input_missing", "prior_choice", "refixing_note", "restated", "fallback",
+                 "balance", "impairment_note"}
 KNOWN_PRIOR_CHOICE = ("20260330900707", "unit.70567-47", "T-1")
 REFERENCE_TOPICS = {"amount_difference", "restated", "fallback", "prior_input_missing", "blank", "unreadable", "fx", "impairment_note", "history_conflict"}
 TOPIC_NOTES = {
@@ -114,6 +118,19 @@ def collect_cases(results, spec, built):
                 "account": account, "period": period, "item": item,
                 "source": examples.get(key, ""),
             })
+    for topic, collection in records.items():
+        if topic in PERIOD_TOPICS:
+            continue
+        merged = {}
+        for row in sorted(collection, key=lambda r: PERIOD_ORDER.get(r["period"], 9)):
+            if row["account"].startswith(("con.", "sep.")):
+                key = (row["id"], row["account"])
+                if key in merged:
+                    continue
+                merged[key] = {**row, "period": ""}
+            else:
+                merged[(row["id"], row["account"], row["period"])] = row
+        records[topic] = list(merged.values())
     for collection in records.values():
         collection.sort(key=lambda row: (row["name"], row["id"], row["account"], row["period"]))
     return records
@@ -140,7 +157,8 @@ def collapse_repeats(records):
                 accounts = {}
                 for r in group:
                     accounts.setdefault(readable_account(r["account"]), set()).add(PERIODS.get(r["period"], r["period"]))
-                what = ", ".join(f"{a}({'·'.join(sorted(p, key=lambda x: list(PERIODS.values()).index(x) if x in PERIODS.values() else 9))})" for a, p in list(accounts.items())[:3])
+                what = ", ".join(a + (f"({'·'.join(sorted(p - {''}, key=lambda x: list(PERIODS.values()).index(x) if x in PERIODS.values() else 9))})" if p - {''} else "")
+                                 for a, p in list(accounts.items())[:3])
                 if len(accounts) > 3:
                     what += f" 외 {len(accounts) - 3}개 계정"
                 rep["same"] = f"같은 유형 {len(group)}건을 한 줄로 묶음 · {span} 공시 {len({r['id'] for r in group})}건 · {what}"

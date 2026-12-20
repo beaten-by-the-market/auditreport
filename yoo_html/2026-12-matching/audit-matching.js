@@ -3,8 +3,10 @@
  * 1) 계정명·재무제표 종류·행 위치·귀속 문맥으로 후보 행을 먼저 정한다. 공시 금액은 후보 선택에 쓰지 않는다.
  * 2) 같은 점수의 후보가 여럿이면 당기·전기 값이 모두 같을 때만 하나로 본다(같은 금액이 반복 표시된 경우).
  * 3) 하단 단위서식은 같은 범위·기간의 상단 매핑(자본총계·자본금·세전손익·영업손익)을 재사용한다.
- * 4) 과거 기간은 그 해에 제출된 감사보고서의 당기 열과 비교하고, 올해 보고서의 전기 열은 참고로만 쓴다.
+ * 4) 공시 본문의 직전 기간은 올해 감사보고서의 전기 열과 비교한다(작년 감사보고서·작년 공시 값은 참고).
+ *    하단 단위서식의 과거 기간은 그 해 '감사보고서 제출' 공시와 대조하고, 다르면 그 해 감사보고서의 당기 열로 판단한다.
  * 5) 금융업처럼 여러 수익을 더해야 하는 매출액은 합계를 추정하지 않고 예외로 돌려준다.
+ * 6) 손익 부호는 표 안의 계산(arithmeticSigns)으로 먼저 정하고, 계산이 안 될 때만 계정명('손실')으로 정한다.
  *
  * 시장별 화면은 재무제표를 [{label, current, prior, ...위치정보}] 행 목록으로 바꿔 resolve 에 넘긴다.
  */
@@ -32,7 +34,7 @@ const YooMatching = (() => {
   const pretaxRule = /^(?:(?:당기|연결|계속영업|계속사업(?:법인)?|계속))*법인세(?:비용)?차감(?:순전|전)(?:계속)?(?:사업|영업)?(?:당기)?(?:연결)?(?:순)?(?:이익|손실|손익|익)(?:손실|이익)?$/;
   const operatingRule = /^(?:연결)?영업(?:이익|손익|손실)(?:영업)?(?:이익|손실|손익)?(?:계)?$/;
 
-  // 원래 웹앱 별칭에 더해 실제 감사보고서(이전 개발자 전달 자료의 유형 W3·W4·W5·W17, B7)에서 확인한 표기.
+  // 원래 검증 도구 별칭에 더해 실제 감사보고서(이전 개발자 전달 자료의 유형 W3·W4·W5·W17, B7)에서 확인한 표기.
   const aliases = {
     '자산총계': ['자산합계', '자산총액'],
     '부채총계': ['부채합계', '부채총액'],
@@ -100,9 +102,15 @@ const YooMatching = (() => {
     return {label:names[0], current:amounts[0][0], prior:amounts[1][0]};
   }
   const signedFields = new Set([NET, PARENT_NET, PRETAX, OPERATING]);
-  function signedAmount(field, source, amount, number) {
+  function signedAmount(field, source, amount, number, hint) {
     const parsed = number(numericText(amount), true);
     if (parsed === null || !signedFields.has(field)) return parsed;
+    // 표 안의 금액 계산으로 방향을 정한 경우(arithmeticSigns): 계정명보다 계산을 따른다
+    if (hint === 1 || hint === -1) {
+      if (parsed === '0') return parsed;
+      const abs = parsed.replace(/^-/, '');
+      return hint < 0 ? '-' + abs : abs;
+    }
     const n = label(source);
     // '지배기업의 소유주지분(손실)'처럼 '손실'이 괄호 안 표기에만 있으면 '괄호로 적히면 손실'이라는 뜻이라 손실 행이 아니다
     const outside = String(source ?? '').replace(/[(（]\s*손실\s*[)）]/g, '');
@@ -169,6 +177,31 @@ const YooMatching = (() => {
     const use = (row, score, reason, order, extra = {}) => ({...row, score, reason, order,
       current: numericText(row.current), prior: numericText(row.prior), ...extra});
     const nonzero = (r, col) => { const x = number(numericText(r[col]), true); return x !== null && x !== '0'; };
+    // 지배주주 순이익: 고른 귀속 행의 한 기간이 '-'·빈칸인데 그 기간에 중단영업손익이 없으면, 앞선 계속영업 귀속의
+    // 같은 이름 지배 행 값이 곧 전체 몫이다(예: 롤링스톤 — 전기에 중단영업이 없어 전체 귀속 칸을 비워 둠)
+    const fillBlankParent = res => {
+      if (!res || res.ambiguous || res.unresolved) return res;
+      // 표를 읽을 때 '-'는 0으로 바뀌므로 0도 빈칸으로 본다(중단영업이 없는데 계속영업 몫만 있고 전체 몫이 0일 수는 없다)
+      const blank = v => { const t = String(v ?? '').trim(); return !t || /^[-–—]$/.test(t) || number(numericText(t), true) === '0'; };
+      const disc = rows.filter(r => /^(?:연결)?중단(?:영업|사업)(?:당기)?(?:순)?(?:이익|손익|손실)/.test(label(r.label)) && !/귀속|배분/.test(label(r.label)));
+      if (!disc.length) return res;
+      const filled = {};
+      for (const col of ['current', 'prior']) {
+        if (!blank(res[col]) || disc.some(r => nonzero(r, col))) continue;
+        // 고른 행보다 앞에서 '계속영업 … 귀속' 머리줄 아래에 있는 같은 이름의 지배 행
+        const at = rows.findIndex(r => r.ti === res.ti && r.ri === res.ri && (r.statementKey ?? null) === (res.statementKey ?? null));
+        let inCont = false;
+        const earlier = [];
+        rows.slice(0, at < 0 ? 0 : at).forEach(r => {
+          const n = label(r.label);
+          if (/(?:귀속|배분)$/.test(n)) { inCont = /^(?:연결)?계속(?:영업|사업)/.test(n); return; }
+          if (inCont && n === label(res.label) && nonzero(r, col)) earlier.push(r);
+        });
+        if (earlier.length === 1) filled[col] = earlier[0][col];
+      }
+      if (!Object.keys(filled).length) return res;
+      return {...res, ...filled, reason: [res.reason, `${Object.keys(filled).map(c => c === 'current' ? '당기' : '전기').join('·')}는 전체 귀속 칸이 비어 있고 중단영업손익이 없어 계속영업 귀속의 지배 몫을 씀`].filter(Boolean).join(' · ')};
+    };
     const preferredCapital = rows.some(r => /^우선주(?:자본금|납입자본)$/.test(label(r.label)) && ['current', 'prior'].some(col => nonzero(r, col)));
 
     function namedRows(name) {
@@ -243,7 +276,8 @@ const YooMatching = (() => {
         else if (name === CAPITAL && /^납입자본금?$/.test(n)) { score = 60; reason = '대체계정 납입자본'; }
         else if (name === PARENT_EQUITY && parent.test(n) && !nonControlling.test(n) &&
                  /(?:지분|자본)(?:합계|총계)?$/.test(n) && !/순이익|손익|배당|자본금|자본잉여금|기타자본/.test(n)) score = 90;
-        else if (name === PRETAX && pretaxRule.test(n)) { score = 70; reason = '계정명 규칙으로 식별'; }
+        // '계속'이 든 표기는 목록에 없어도 전체 세전이익보다 앞세운다(SK케미칼 2022년: '법인세비용차감전계속영업순이익'과 '법인세비용차감전순이익'이 함께 있음)
+        else if (name === PRETAX && pretaxRule.test(n)) { score = /계속/.test(n) ? 104 : 70; reason = '계정명 규칙으로 식별'; }
         else if (name === PRETAX && /^법인세비용차감순(?:이익손실|이익|손실)$/.test(n) &&
                  /^법인세(?:비용|수익)(?:비용|수익)?$/.test(label(rows[order + 1]?.label))) {
           score = 70; reason = '법인세비용 행 앞의 세전손익';
@@ -260,7 +294,7 @@ const YooMatching = (() => {
       if (overallNet >= 0 && name === PARENT_NET) {
         const overall = found.filter(row => row.order > overallNet && row.order <= overallNet + 3);
         if (overall.length && overall.some(row => found.some(earlier => earlier.order < overallNet && label(earlier.label) === label(row.label)))) {
-          return fromCandidates(overall, number);
+          return fillBlankParent(fromCandidates(overall, number));
         }
       }
       if (overallNet >= 0 && name === NET && found.some(row => row.order < overallNet)) {
@@ -282,11 +316,25 @@ const YooMatching = (() => {
           }
         }
       }
-      const picked = fromCandidates(found, number);
-      // 귀속 구간이 두 번 나와 금액이 다른 경우, 두 구간의 금액이 같은 열(예: 당기)만 확정하고 나머지 열은 '찾지 못함'으로 둔다(예: 퀀텀레일)
+      const picked = name === PARENT_NET ? fillBlankParent(fromCandidates(found, number)) : fromCandidates(found, number);
+      // 귀속 구간이 두 번 나와 금액이 다른 경우, 두 구간의 금액이 같은 열(예: 당기)은 그대로 확정하고, 나머지 열은 아래 자본변동표 대조로 가리며 그래도 안 되면 '찾지 못함'으로 둔다(예: 퀀텀레일)
       if (name === PARENT_NET && picked?.ambiguous && picked.agreeColumns?.includes('current')) {
-        return {...picked, ambiguous: false, reason: [picked.reason, '귀속 구간 반복 · 이 기간 금액은 두 구간이 같음'].filter(Boolean).join(' · '),
-          unresolvedColumns: ['current', 'prior'].filter(col => !picked.agreeColumns.includes(col)),
+        const open = ['current', 'prior'].filter(col => !picked.agreeColumns.includes(col));
+        // 두 구간의 금액이 다른 기간은 같은 보고서 자본변동표 '당기순이익' 줄의 지배 소계로 어느 구간이 맞는지 가린다
+        // (퀀텀레일 2024년: 당기순이익 바로 아래 구간은 비지배 '-', 귀속 구간과 자본변동표는 지배 −160.8억·비지배 −2.1억)
+        const eq = parentFromEquity(rows, number, context.netAliases, context.equityChanges);
+        const settled = {};
+        if (eq) for (const col of open) {
+          const target = number(numericText(eq[col]), true);
+          if (target === null) continue;
+          const hits = found.filter(item => { const x = number(numericText(item[col]), true); return x !== null && Math.abs(Number(x) - Number(target)) <= 2; });
+          if (hits.length) settled[col] = hits[0][col];
+        }
+        const left = open.filter(col => !(col in settled));
+        const notes = Object.keys(settled).map(col => `${col === 'current' ? '당기' : '전기'}는 자본변동표 당기순이익 줄의 지배 소계와 같은 귀속 구간 값`);
+        return {...picked, ...settled, ambiguous: false,
+          reason: [picked.reason, '귀속 구간 반복 · 금액이 같은 기간은 그대로 씀', ...notes].filter(Boolean).join(' · '),
+          unresolvedColumns: left,
           columnReason: '감사보고서에 당기순이익 귀속 구간이 두 번 나오고 이 기간 금액이 서로 달라 확정하지 못했습니다.'};
       }
       return picked;
@@ -819,6 +867,172 @@ const YooMatching = (() => {
       reason: partNci ? '계속영업이익 귀속의 지배 몫 + 중단영업이익 귀속의 지배 몫 합산 · 검산(지배 + 비지배 = 당기순이익) 일치'
         : `계속영업(${parts[0].label}) + 중단영업(${parts[1].label}) 합산 · 검산(지배 + 비지배 = 당기순이익) 일치`};
   }
+  /* ── 금액 계산으로 손익 방향 정하기 ─────────────────────────────────
+   * 계정명('영업손실' 등)보다 표 안의 계산을 먼저 본다. 계산이 맞아떨어질 때만 그 방향을 쓰고, 아니면 계정명 규칙을 쓴다.
+   *   영업손익 = 매출총이익 − 판매비와관리비 · 세전손익 = 영업손익 ± 영업외 항목 · 당기순손익 = 세전손익 − 법인세(± 중단영업)
+   *   지배 몫: 당기순손익과 금액이 같으면 당기순손익의 방향
+   * 2023~2026년 전수: 영업손익 24,328칸 중 계정명과 어긋난 8칸이 모두 원문 표기 오류였다
+   * (셀피글로벌·청보·파루 '영업손실'인데 이익, 한주에이알티 괄호 누락, 서원인텍 '영업손실(이익)').
+   * 손실을 양수·이익을 괄호로 적는 반대 관례(제이씨현시스템)도 계산으로 바로잡힌다. */
+  const GP_ROW = /^매출총(?:이익|손실|손익)(?:손실|이익)?$/;
+  const SGA_ROW = /^판매비(?:와|및)?(?:일반)?관리비$|^판매관리비$/;
+  const REV_ROW = /^(?:매출액|매출|수익|매출액수익)$/;
+  const COGS_ROW = /^매출원가$/;
+  const OPREV_ROW = /^영업수익$/;
+  const OPEX_ROW = /^영업비용$/;
+  const OP_ROW = /^(?:연결)?영업(?:이익|손실|손익)(?:이익|손실)?$/;
+  const PT_ROW = /^(?:법인세비용차감전|법인세차감전)(?:계속영업|계속사업)?(?:순)?(?:이익|손실|손익)(?:이익|손실)?$/;
+  const TAX_ROW = /^(?:계속영업)?법인세(?:비용|수익|이익|효과)(?:수익|이익|비용)?$/;
+  const NI_ROW = /^(?:연결)?(?:당기)?(?:연결)?순(?:이익|손실|손익)(?:이익|손실)?$|^(?:연결)?당기순(?:이익|손실|손익)(?:이익|손실)?$/;
+  const OTHER_SUBTOTAL = /^영업외(?:손익|수익|비용)$|^기타(?:영업외)?손익$|^금융손익$/;
+  const TOP_NUMBER = /^\s*[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫIVXL]+\s*[.．]/;
+  const DETAIL_NUMBER = /^\s*(?:\d+|[가-하])\s*[.．)]/;
+  function arithmeticSigns(rows, number) {
+    const v = (r, col) => { const t = number(numericText(r?.[col]), true); return t === null ? null : Number(t); };
+    const names = rows.map(r => label(r.label));
+    const valuedRow = i => ['current', 'prior'].some(col => v(rows[i], col) !== null);
+    const find = (re, from, to) => { for (let i = Math.max(0, from); i < Math.min(rows.length, to); i++) if (re.test(names[i]) && valuedRow(i)) return i; return -1; };
+    const lossName = name => /손실|비용|원가|손상/.test(name) && !/수익|이익|환입/.test(name);
+    const gainName = name => /수익|이익|환입/.test(name) && !/손실|비용|원가|손상/.test(name);
+    // 더하고 빼는 항목: 이름이 수익·이익이면 더하고, 비용·손실이면 뺀다(괄호로 적은 비용도 뺀다). 이름이 '○○손익'이면 표시된 부호대로
+    const term = (name, x) => gainName(name) ? Math.abs(x) : lossName(name) ? -Math.abs(x) : x;
+    const close = (a, b, tol) => Math.abs(Math.abs(a) - Math.abs(b)) <= tol;
+    // 영업손익 계산식: 매출총이익 − 판관비 → 매출액 − 매출원가 − 판관비 → 영업수익 − 영업비용
+    const g = find(GP_ROW, 0, rows.length);
+    let o = -1, opParts = null;
+    if (g >= 0) {
+      const sg = find(SGA_ROW, g + 1, g + 8);
+      if (sg >= 0) { o = find(OP_ROW, sg + 1, sg + 30); opParts = col => { const gp = v(rows[g], col), sga = v(rows[sg], col);
+        return gp === null || sga === null ? null : (gp > 0 && lossName(names[g]) ? -gp : gp) - Math.abs(sga); }; }
+    }
+    if (o < 0) {
+      const rv = find(REV_ROW, 0, rows.length), cg = rv >= 0 ? find(COGS_ROW, rv + 1, rv + 4) : -1, sg = cg >= 0 ? find(SGA_ROW, cg + 1, cg + 6) : -1;
+      if (sg >= 0) { o = find(OP_ROW, sg + 1, sg + 30); opParts = col => { const a = v(rows[rv], col), b = v(rows[cg], col), c = v(rows[sg], col);
+        return a === null || b === null || c === null ? null : Math.abs(a) - Math.abs(b) - Math.abs(c); }; }
+    }
+    if (o < 0) {
+      const ov = find(OPREV_ROW, 0, rows.length), ox = ov >= 0 ? find(OPEX_ROW, ov + 1, ov + 6) : -1;
+      if (ox >= 0) { o = find(OP_ROW, ox + 1, ox + 30); opParts = col => { const a = v(rows[ov], col), b = v(rows[ox], col);
+        return a === null || b === null ? null : Math.abs(a) - Math.abs(b); }; }
+    }
+    if (o < 0) return null;
+    const p = find(PT_ROW, o + 1, o + 60);
+    const t = p >= 0 ? find(TAX_ROW, p + 1, p + 4) : -1;
+    const n = t >= 0 ? find(NI_ROW, t + 1, t + 5) : -1;
+    const out = {op: {}, pt: {}, ni: {}, rows: {op: rows[o], pt: p >= 0 ? rows[p] : null, ni: n >= 0 ? rows[n] : null}};
+    for (const col of ['current', 'prior']) {
+      const op = v(rows[o], col), opCalc = opParts(col);
+      if (!op || opCalc === null || !opCalc || !close(opCalc, op, 2)) continue;
+      out.op[col] = Math.sign(opCalc);
+      const pt = p >= 0 ? v(rows[p], col) : null;
+      if (!pt) continue;
+      // 영업외 항목: 전체, 소계 줄 빼고, 소계 줄만 — 세 가지 중 맞아떨어지는 계산을 쓴다
+      // 소계 줄과 세부 줄이 함께 있는 서식: 이름(영업외손익 등)이나 번호(로마숫자 = 상위 줄, '1.' = 세부 줄)로 한쪽만 더해 본다
+      const between = [];
+      for (let i = o + 1; i < p; i++) {
+        const x = v(rows[i], col); if (!x) continue;
+        const raw = String(rows[i].label ?? '');
+        between.push({sub: OTHER_SUBTOTAL.test(names[i]), top: TOP_NUMBER.test(raw), detail: DETAIL_NUMBER.test(raw), value: term(names[i], x)});
+      }
+      const lists = [between];
+      if (between.some(x => x.sub)) lists.push(between.filter(x => !x.sub), between.filter(x => x.sub));
+      if (between.some(x => x.top) && between.some(x => !x.top)) lists.push(between.filter(x => x.top));
+      if (between.some(x => x.detail) && between.some(x => !x.detail)) lists.push(between.filter(x => !x.detail));
+      const sums = lists.map(list => ({total: list.reduce((acc, x) => acc + x.value, 0), terms: list.length}));
+      const hit = sums.find(({total, terms}) => opCalc + total && close(opCalc + total, pt, 2 + terms));
+      if (!hit) continue;
+      const ptCalc = opCalc + hit.total;
+      out.pt[col] = Math.sign(ptCalc);
+      const tax = t >= 0 ? v(rows[t], col) : null, ni = n >= 0 ? v(rows[n], col) : null;
+      if (tax === null || !ni) continue;
+      // 법인세: '법인세비용'은 양수면 차감(괄호면 환급), '법인세수익'은 더함
+      let niCalc = ptCalc - (gainName(names[t]) ? -Math.abs(tax) : tax);
+      for (let i = t + 1; i < n; i++) { const x = v(rows[i], col); if (x && /중단/.test(names[i])) niCalc += term(names[i], x); }
+      if (niCalc && close(niCalc, ni, 2)) out.ni[col] = Math.sign(niCalc);
+    }
+    return out;
+  }
+  const SIGN_KEY = {[OPERATING]: 'op', [PRETAX]: 'pt', [NET]: 'ni'};
+  const SIGN_BASIS = {op: '매출총이익 − 판매비와관리비 등', pt: '영업손익 ± 영업외 항목', ni: '법인세비용차감전손익 − 법인세'};
+  // 계산으로 방향이 확인된 줄을 보고 이 표가 쓰는 부호 관례를 정한다.
+  //   literal: 표시된 부호 그대로(이익은 양수, 손실은 괄호)  ·  reverse: '손실' 이름 줄은 손실을 양수, 이익을 괄호로 적음
+  // 계산 근거가 없는 줄에는 같은 표의 관례를 쓴다(셀피글로벌 세전·당기순손익, 제이씨현시스템 지배 몫).
+  function statementConvention(a, field, number) {
+    const known = [];
+    for (const key of ['op', 'pt', 'ni']) for (const col of Object.keys(a[key])) {
+      const row = a.rows[key], raw = number(numericText(row?.[col]), true);
+      if (raw === null || Number(raw) === 0) continue;
+      const lossLabel = /손실/.test(label(row.label)) && !/이익|손익/.test(label(row.label));
+      known.push({sign: a[key][col], raw: Math.sign(Number(raw)), lossLabel,
+        byName: (s => s === null || Number(s) === 0 ? 0 : (s.startsWith('-') ? -1 : 1))(signedAmount(field, row.label, row[col], number))});
+    }
+    if (!known.length) return null;
+    const fits = f => known.every(k => f(k) === k.sign);
+    const literal = fits(k => k.raw), reverse = fits(k => k.lossLabel ? -k.raw : k.raw), byName = fits(k => k.byName);
+    if (byName) return null;                       // 계정명 규칙과 맞으면 바꿀 것이 없다
+    if (literal && !reverse) return 'literal';
+    if (reverse && !literal) return 'reverse';
+    return null;
+  }
+  function withArithmeticSign(field, r, rows, number) {
+    if (!r || r.ambiguous || r.unresolved || r.exception || !signedFields.has(field) || !Array.isArray(rows) || !rows.length) return r;
+    const a = arithmeticSigns(rows, number);
+    if (!a) return r;
+    // 같은 줄인지: 위치(ti·ri 또는 row)가 같거나, 정규화한 이름과 당기·전기 금액의 크기가 같으면 같은 줄로 본다
+    // (손실 구간 규칙이 부호를 바꾼 값, 포괄손익계산서에 반복된 같은 금액의 줄도 같은 줄로 본다)
+    const mag = (x, col) => { const t = number(numericText(x?.[col]), true); return t === null ? null : Math.abs(Number(t)); };
+    const same = (x, y) => !!x && !!y && (
+      (x.ti !== undefined && x.ti === y.ti && x.ri === y.ri) ||
+      (x.row !== undefined && x.row === y.row && (x.statementKey ?? null) === (y.statementKey ?? null)) ||
+      (label(x.label) === label(y.label) && ['current', 'prior'].every(col => mag(x, col) === mag(y, col))));
+    const signs = {}, basis = {};
+    const key = SIGN_KEY[field];
+    if (key && same(a.rows[key], r)) for (const col of Object.keys(a[key])) { signs[col] = a[key][col]; basis[col] = SIGN_BASIS[key]; }
+    if (field === PARENT_NET && a.rows.ni) {
+      for (const col of ['current', 'prior']) {
+        const ni = number(numericText(a.rows.ni[col]), true), pv = number(numericText(r[col]), true);
+        if (!a.ni[col] || ni === null || pv === null || Number(pv) === 0) continue;
+        if (Math.abs(Math.abs(Number(pv)) - Math.abs(Number(ni))) <= 2) { signs[col] = a.ni[col]; basis[col] = '당기순손익과 같은 금액 · ' + SIGN_BASIS.ni; continue; }
+        // 지배 몫 = 당기순손익 − 비지배 몫: 지배 줄 바로 뒤의 비지배 줄로, 비지배 부호를 두 가지로 놓고 금액이 맞는 쪽
+        const at = rows.findIndex(x => same(x, r));
+        const nciRow = at >= 0 ? rows.slice(at + 1, at + 4).find(x => nonControlling.test(label(x.label))) : null;
+        const nci = nciRow ? number(numericText(nciRow[col]), true) : null;
+        if (nci === null || Number(nci) === 0) continue;
+        const niSigned = a.ni[col] * Math.abs(Number(ni));
+        const fits = [1, -1].map(sg => niSigned - sg * Math.abs(Number(nci))).filter(calc => calc && Math.abs(Math.abs(calc) - Math.abs(Number(pv))) <= 2);
+        if (fits.length === 1) { signs[col] = Math.sign(fits[0]); basis[col] = '당기순손익 − 비지배 몫'; }
+      }
+    }
+    // 손실 구간 규칙(lossSectionSign)이 이미 부호를 반영한 값은 다시 뒤집지 않는다
+    const convention = /부호를 반영/.test(r.reason || '') ? null : statementConvention(a, field, number);
+    if (convention) {
+      // 지배 몫 줄은 당기순손익 줄의 관례를 따른다(제이씨현시스템: '당기순손실' 귀속 아래 '지배기업소유주지분')
+      const named = field === PARENT_NET && a.rows.ni ? a.rows.ni : r;
+      const lossLabel = /손실/.test(label(named.label)) && !/이익|손익/.test(label(named.label));
+      for (const col of ['current', 'prior']) {
+        if (signs[col]) continue;
+        const raw = number(numericText(r[col]), true);
+        if (raw === null || Number(raw) === 0) continue;
+        const rawSign = Math.sign(Number(raw));
+        signs[col] = convention === 'reverse' && lossLabel ? -rawSign : rawSign;
+        basis[col] = convention === 'literal' ? '같은 표의 다른 손익 줄이 계산상 표시된 부호대로임' : "같은 표가 '손실' 줄에 손실을 양수·이익을 괄호로 적음";
+      }
+    }
+    if (!Object.keys(signs).length) return r;
+    const notes = {};
+    for (const col of Object.keys(signs)) {
+      const byName = signedAmount(field, r.label, r[col], number);
+      const nameSign = byName === null || Number(byName) === 0 ? 0 : (byName.startsWith('-') ? -1 : 1);
+      if (nameSign && nameSign !== signs[col]) {
+        notes[col] = `원문 계정명('${String(r.label).trim()}')과 달리 ${signs[col] > 0 ? '이익' : '손실'}으로 보고 비교했습니다(근거: ${basis[col]}).`;
+      }
+    }
+    return {...r, signHint: signs, signNote: notes};
+  }
+  function resolveSigned(field, rows, base = [], custom = [], number, context = {}) {
+    return withArithmeticSign(field, resolve(field, rows, base, custom, number, context), rows, number);
+  }
+
   /** 자산총계 = 부채총계 + 자본총계 (표시 단위 기준 ±2 허용). 셋 다 확정된 경우에만 판단한다. */
   function balanceCheck(assets, liabilities, equity, number) {
     const ok = r => r && !r.ambiguous && !r.unresolved && !r.exception;
@@ -1021,7 +1235,7 @@ const YooMatching = (() => {
 
   return {PRETAX, NET, PARENT_NET, PARENT_EQUITY, NCI, CAPITAL, REVENUE, OPERATING, aliases, balanceFailedColumns,
     historyKeyFor, historyCorp, historyLookup, historySame, historyNames,
-    resolve, balanceCheck, balanceDetail, label, stripNote, stripPrefix, numericText, signedAmount, subtract, firstNetLine, statementKey, isNoteTitle,
+    resolve: resolveSigned, arithmeticSigns, balanceCheck, balanceDetail, label, stripNote, stripPrefix, numericText, signedAmount, subtract, firstNetLine, statementKey, isNoteTitle,
     fiscalDates, sameClosing, withinCoarseUnit, yearsBefore, expectedClosing, pickReport, companyIdentity, financiallyStructured,
     NO_PRIOR_PERIOD, hasNoPriorPeriod, isPeriodPlaceholder,
     lossRate, isRefixingApplied, parent, nonControlling, equityTable, equityEnds};

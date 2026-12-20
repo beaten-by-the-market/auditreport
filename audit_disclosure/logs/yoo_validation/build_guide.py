@@ -8,6 +8,7 @@ import html as h
 import re
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parent
@@ -287,7 +288,7 @@ def write_detail(src, results, filings, row, topic, index):
     reason = h.escape(item.get("reason") or "")
     page = ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<style>{DETAIL_CSS}{detail_style()}</style></head><body><div class='panes'>"
-            f"<section class='pane'><div class='ph'>공시 본문<small>{h.escape(readable_account(row['account']))} · {h.escape(str(row['period']))}</small></div><div class='view'>{left}</div></section>"
+            f"<section class='pane'><div class='ph'>공시 본문<small>{h.escape(readable_account(row['account']))}{(' · ' + h.escape(str(row['period']))) if row['period'] else ''}</small></div><div class='view'>{left}</div></section>"
             f"<section class='pane'><div class='ph'>첨부 감사보고서<small>{h.escape(right_title)}</small></div><div class='view'>{right_html}</div></section>"
             f"</div><script>for(const v of document.querySelectorAll('.view')){{const m=v.querySelector('[data-map]');if(m)v.scrollTop=Math.max(0,m.offsetTop-v.clientHeight/3);}}</script>"
             "</body></html>")
@@ -319,6 +320,57 @@ def supplement_examples(src, results, filings, spec, built, records):
         built.append(info)
 
 
+PRIOR_NOTE = re.compile(r"'감사보고서 제출' 공시\([^)]*\)의 당기 값 [-\d,]+\((공시값과 같음|공시값과 다름)\)")
+
+
+def prior_practice(results):
+    """공시 본문 직전 사업연도 칸에서, 올해 보고서의 전기 수치와 작년 공시 값이 다를 때 회사가 어느 쪽을 적었는지 센다.
+    판정 사유의 참고 문구(작년 공시 값과 같음/다름)와 판정(올해 보고서 전기 열 기준 일치/불일치)으로 가른다."""
+    count, corps, years = Counter(), {"current": set(), "last": set()}, set()
+    for result in results.values():
+        for item in result["items"]:
+            if item.get("period") != "T-1" or item["item"].startswith("unit."):
+                continue
+            reason = item.get("reason") or ""
+            match = PRIOR_NOTE.search(reason)
+            if not reason.startswith("올해 감사보고서의 전기 열과 비교했습니다") or not match:
+                continue
+            same_last = match.group(1) == "공시값과 같음"
+            if item["status"] == "ok" and not same_last:
+                kind = "current"
+            elif item["status"] == "bad" and same_last:
+                kind = "last"
+            elif item["status"] == "bad":
+                kind = "neither"
+            else:
+                continue                      # 두 값이 같아 어느 쪽을 적었는지 구분할 수 없음
+            count[kind] += 1
+            years.add(result["year"])
+            if kind in corps:
+                corps[kind].add(result["corp"])
+    total = sum(count.values())
+    if not total:
+        return None
+    pct = lambda k: round(100 * count[k] / total)
+    span = f"{min(years)}~{max(years)}년 접수" if len(years) > 1 else f"{min(years)}년 접수"
+    stats = {"span": span, "total": total, **{k: count[k] for k in ("current", "last", "neither")},
+             "current_corps": len(corps["current"]), "last_corps": len(corps["last"])}
+    (WORK / "out/prior_practice.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
+    return (f"실제 공시도 대부분 이렇게 적습니다. {span} 공시에서 올해 보고서의 전기 수치와 작년 공시 값이 서로 다른 "
+            f"{total:,}칸 가운데 {pct('current')}%({stats['current_corps']:,}사)가 올해 보고서의 비교수치를 적었고, "
+            f"작년 공시 값을 그대로 적은 경우는 {pct('last')}%({stats['last_corps']:,}사)였습니다.")
+
+
+def add_prior_practice(spec, results):
+    """검증로직 '직전·과거 사업연도 값'에 관행 수치를 넣는다(결과에서 매번 다시 계산)."""
+    principle = prior_practice(results)
+    if not principle:
+        return
+    for account in spec["accounts"]:
+        if account["id"] == "prior":
+            account["how"] = account["how"][:1] + [principle] + account["how"][1:]
+
+
 def main():
     from guide_content import SPEC as spec  # noqa: E402
     filings = {x["id"]: x for x in json.loads((WORK / "filings.json").read_text(encoding="utf-8"))}
@@ -345,6 +397,7 @@ def main():
         counts = write_inventory(OUT, records, full)
         index = [{k: v for k, v in b.items() if k not in {"left", "reports"}} for b in built]
         (WORK / "out/guide_build.json").write_text(json.dumps(index, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        add_prior_practice(spec, results["new"])
         write_pages(OUT, spec, built, counts)
 
 

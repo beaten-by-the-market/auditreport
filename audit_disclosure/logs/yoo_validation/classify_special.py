@@ -29,6 +29,7 @@ TYPES = [
     ("blank", "대응 행의 해당 기간 금액 칸이 비어 있음", lambda i, r, s: "금액이 없습니다" in s or "금액을 읽지 못했습니다" in s),
     ("equity_parent", "지배기업 귀속 자본을 특정할 수 없음", lambda i, r, s: "지배기업 귀속 자본" in s),
     ("unreadable", "값이나 단위를 해석할 수 없음", lambda i, r, s: i.get("category") == "value_unreadable"),
+    ("sign_convention", "'손실(이익)' 표기라 손익 방향 확인", lambda i, r, s: i.get("category") == "sign_convention"),
     ("label", "회사 고유 계정명", lambda i, r, s: i.get("category") == "unresolved"),
 ]
 EXTRA = {"capital_missing": "재무상태표에서 자본금 행을 특정하지 못함",

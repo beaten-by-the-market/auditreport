@@ -1,6 +1,6 @@
 # Yoo HTML 원본·개선판 3년치 전체 검증
 
-대상: 2024~2026년 접수 코스닥·유가 감사보고서 제출 공시 7,632건(`filings.json`). MySQL은 읽기만 하고 DART는 다시 수집하지 않는다.
+대상: 2023~2026년 접수 코스닥·유가 감사보고서 제출 공시 9,925건(`filings.json` = `out/corpus-audit/filings.json`). 처음에는 2024~2026년 7,632건이었고(그때 입력은 `out/backup-2024-2026-inputs/`), 2023년분은 보관 공시를 더했다. 안내서도 2023~2026년 기준이다. MySQL은 읽기만 하고 DART는 다시 수집하지 않는다.
 
 ## 실행 순서 (저장소 루트, `$env:PYTHONIOENCODING='utf-8'`)
 
@@ -37,7 +37,7 @@
 
 `YOO_VALIDATION_INPUT`을 스냅샷 폴더로 지정한 뒤 `run_batch.js`로 공시 항목을 검증한다. `audit_attachments.js new <K|Y> <출력.jsonl> [샤드/개수]`는 공시 금액을 전달하지 않고 실제 화면의 계정 식별 함수를 각 첨부에 적용한다. 결과는 `summarize_corpus.py <스냅샷 폴더> <샤드 출력 폴더>`에서 집계한다.
 
-`snapshot_annual_attachments.py <스냅샷 폴더>`는 별도 사업보고서 수집 DB의 감사보고서 XML을 `annual/`에 내보낸다. `YOO_VALIDATION_INPUT`을 해당 폴더로 지정하면 같은 첨부 검사 도구로 확인할 수 있다. 거래소 공시 안내는 2024~2026년 접수분으로 표시하며, 사업보고서 첨부와 PDF 확인 결과는 전수 검사 자료에서 함께 볼 수 있다.
+`snapshot_annual_attachments.py <스냅샷 폴더>`는 별도 사업보고서 수집 DB의 감사보고서 XML을 `annual/`에 내보낸다. `YOO_VALIDATION_INPUT`을 해당 폴더로 지정하면 같은 첨부 검사 도구로 확인할 수 있다. 거래소 공시 안내는 2023~2026년 접수분으로 표시하며, 사업보고서 첨부와 PDF 확인 결과는 전수 검사 자료에서 함께 볼 수 있다.
 
 ## 규칙을 고친 뒤 전수 재실행·게시하는 절차 (2026-12)
 
@@ -51,6 +51,7 @@
 | 4 | `python -X utf8 publish_corpus.py out/corpus-audit out/corpus-audit/recheck-<이름>` (저장소 루트 기준 경로) | 분석·분류·안내서(`guide/`) 재생성. 로컬 MySQL(읽기) 필요 |
 | 5 | `python -X utf8 build_changes.py` | 원본 ZIP 대비 변경 내역 페이지(`guide/changes.html`) |
 
+- 엑셀 로직 보완 사항(`guide/excel.html`, 코스닥 기준·유가 참고): `python -X utf8 excel_vs_app.py out/corpus-audit out/corpus-audit/recheck-<이름> out/excel-vs-app` → `python -X utf8 excel_vs_app_classify.py out/excel-vs-app` → `python -X utf8 guide_excel.py`(로컬 MySQL 읽기, 원문 재무제표를 그려 엑셀·웹앱이 읽은 줄을 칠함). 엑셀 쪽은 `account_detection/reference` 참고 구현(2026-02-23 엑셀)을 같은 첨부 XML에 돌린다. 준비 단계가 끼워 넣은 재무제표 이름·단위 문단은 엑셀 입력에서 뺀다(원문에 없는 줄이라 엑셀의 제목 탐색을 끊음). 원인 코드(X·W·S·C·P·B)는 `excel_vs_app_classify.py` 머리말 참고.
 - 게시 전에 기존 펼침 화면(`guide/detail/`)은 지우지 말고 `out/corpus-audit/obsolete-guide-detail-*`로 옮긴다.
 - 과거 공시 값 데이터: `python -X utf8 build_history.py`(저장소 루트) → `yoo_html/2026-12-matching/disclosure-history/disclosure-values.js`. 새 해 공시를 수집한 뒤 다시 만든다.
 - 자본변동표 전수 조사: `node sce_survey.js <첨부 검사 결과 폴더> <out.jsonl> [샤드/개수]` → `python -X utf8 sce_analyze.py <결과 폴더> [details.csv]`.

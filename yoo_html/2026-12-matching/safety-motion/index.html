@@ -539,7 +539,7 @@ S.push(function(sc){ var tl=TL();
   show(tl,2.9,'#c-sub');
   show(tl,3.3,'#c-lock');
   show(tl,3.5,'#c-ver');
-  return hold(tl,10);
+  return hold(tl,7);
 });
 
 // 2. 요약
@@ -550,7 +550,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
     words(tl,t+.25,$(r+' h3'),.08);
     fade(tl,t+.8,r+' p');
   });
-  return hold(tl,17.4);
+  return hold(tl,15);
 });
 
 // 3. 계산기 비유
@@ -579,7 +579,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   fade(tl,12.6,'#a-capB');
   show(tl,16.6,'#a-ana');
   words(tl,16.9,$('#a-ana span'),.06);
-  return hold(tl,23.5);
+  return hold(tl,21.5);
 });
 
 // 4. 받아오는 파일
@@ -601,7 +601,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   tl.to('#f-scan',{y:320, duration:1.7, ease:'power1.inOut'},9.6);
   tl.to('#f-scan',{opacity:0, duration:.3, ease:'power2.in'},11.3);
   words(tl,11.4,'#f-none',.08);
-  return hold(tl,20.5);
+  return hold(tl,16);
 });
 
 // 5. 업로드 화면
@@ -621,7 +621,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   out(tl,12.75,'#u-c2'); show(tl,13.2,'#u-m3',{duration:.5}); fade(tl,13.1,'#u-c3');
   tl.to(spot,{opacity:0, duration:.4, ease:'power2.out'},17.6);
   fade(tl,17.8,'#u-src');
-  return hold(tl,20.5);
+  return hold(tl,19.8);
 });
 
 // 6. 통신 0건
@@ -635,7 +635,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   fade(tl,7.0,'#z-meta');
   show(tl,8.0,'#z-tip');
   click(tl,9.0,'#z-k1'); click(tl,9.5,'#z-k2');
-  return hold(tl,22.5);
+  return hold(tl,16);
 });
 
 // 7. 인터넷을 끊어도
@@ -653,8 +653,8 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   type(tl,9.0,'#o-u2','https://beaten-by-the-market.github.io/…/kosdaq.html',1.0);
   fade(tl,10.1,'#o-i2');
   fade(tl,10.6,'#o-c2');
-  words(tl,14.6,'#o-concl',.08);
-  return hold(tl,22.5);
+  words(tl,14.0,'#o-concl',.08);
+  return hold(tl,18.5);
 });
 
 // 8. FAQ
@@ -663,7 +663,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
     show(tl,t,c);
     fade(tl,t+.6,$('p',c),{duration:.6});
   });
-  return hold(tl,25.8);
+  return hold(tl,23.5);
 });
 
 // 9. 간지
@@ -674,7 +674,7 @@ S.push(function(sc){ var tl=TL();
   show(tl,2.7,'#d-s1');
   draw(tl,3.2,'#d-arr',.5);
   show(tl,3.6,'#d-s2');
-  return hold(tl,9.5);
+  return hold(tl,7);
 });
 
 // 10. 1단계
@@ -699,7 +699,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   tl.fromTo('#g-zip',{opacity:0, scale:.6},{opacity:1, scale:1, duration:.4, ease:'expo.out', immediateRender:false},10.6);
   tl.to('#g-zip',{x:510, y:134, duration:1.0, ease:'power3.inOut'},11.0);
   fade(tl,11.7,'#g-res');
-  return hold(tl,20.5);
+  return hold(tl,15.5);
 });
 
 // 11. 2단계
@@ -721,7 +721,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   fade(tl,9.4,'#e-img');
   fade(tl,9.9,'#e-note');
   show(tl,11.0,'#e-call');
-  return hold(tl,24.5);
+  return hold(tl,16.5);
 });
 
 // 12. 비교
@@ -729,7 +729,7 @@ S.push(function(sc){ var tl=TL(); head(tl,sc);
   fade(tl,1.2,'#s12 .crow.head');
   $$('#s12 .crow:not(.head)').forEach(function(r,i){ show(tl,2.0+i*1.4,$$('.fu',r),{stagger:.15, duration:.6}); });
   show(tl,2.5,$$('#s12 .crow.hot .pop'),{stagger:.15, duration:.5});
-  return hold(tl,19);
+  return hold(tl,13);
 });
 
 // 13. 정리
@@ -738,7 +738,7 @@ S.push(function(sc){ var tl=TL();
   words(tl,.5,'#z13-title',.1);
   fade(tl,2.8,'#z13-line',{duration:.7});
   show(tl,4.4,$$('#s13 .lk'),{stagger:.3});
-  return hold(tl,16);
+  return hold(tl,9);
 });
 
 /* ---------- 발표 노트(PPT 원본) ---------- */

@@ -22,9 +22,10 @@ account_detection/
 │   ├── 01_전체구조와_데이터흐름.md   시트 구성, 입력→계산→검증 흐름, 계산용시트 레이아웃
 │   ├── 02_계정발견_로직.md          ★ 핵심: 줄 판정 → 구간 → 패턴 → 계정 결정, 전체 규칙표, 의사코드
 │   ├── 03_금액추출과_검증.md        찾은 줄에서 당기/전기 금액 꺼내기, 공시서식과 비교·색 표시
-│   ├── 04_이식가이드와_한계.md      이식 순서, 재현 체크리스트, 알려진 한계(L1~L20, 버전별 상태), JSON 구조
+│   ├── 04_이식가이드와_한계.md      이식 순서, 재현 체크리스트, 알려진 한계(L1~L26, 버전별 상태), JSON 구조
 │   ├── 05_규칙표_자동생성.md        전체 규칙표 + v12→2026 변경점 (rules/*.json 에서 생성)
 │   └── 06_웹앱_비교와_반영제안.md    yoo_html 웹앱(26.11 베타)과 엑셀 로직 비교, 실제 감사보고서 180건 실증, 반영 제안 R1~R27
+│                                     (제안은 26.12 개선판 yoo_html/2026-12-matching 에 반영됨)
 ├── rules/
 │   ├── account_rules.json         기계가 읽는 규칙 — 2026 (엑셀에서 자동 추출)
 │   └── account_rules_v12.json     같은 형식 — v12
@@ -41,10 +42,11 @@ account_detection/
     ├── excel_differential_test.py 엑셀로 직접 재계산해서 대조 (Windows + Excel + pywin32)
     ├── render_rules_md.py         rules/*.json → docs/05 규칙표·변경점
     └── webapp_compare/            웹앱 kosdaq.html 을 그대로 실행해 엑셀 로직과 비교 (Node.js 필요)
+                                   26.11 원본·26.12 개선판 둘 다 받는다(개선판은 같은 폴더의 audit-matching.js 를 함께 읽음)
         ├── compare_webapp.py      표기 변형 69종·시나리오로 계정 '줄' 판정 비교 (appmatch.js)
         ├── dump_audit_xml.py      MySQL dart_periodic.pr_filing_xml 에서 감사보고서 원문 XML 꺼내기 (읽기 전용)
         ├── prep_fs_xml.py         원문 XML 에서 재무제표 부분만 잘라 정상 XML 로 (DART XML 형식 오류 회피)
-        ├── app_run_xml.js         jsdom 위에서 웹앱 실제 함수 실행 + 제안 반영 참고 구현(R1~R7·R15~R27)
+        ├── app_run_xml.js         jsdom 위에서 웹앱 실제 함수 실행 + 제안 반영 참고 구현(R1~R7·R15~R27, 원본에만 덧씌움)
         ├── compare_xml_batch.py   실제 감사보고서 전체 비교: 현재 웹앱 / 제안 반영 웹앱 / 엑셀 2026
         └── build_handoff.py       비교 결과로 웹앱 개발자 전달 자료 생성(예전 webapp_handoff/ — 개선판 반영 후 저장소에서 삭제, 필요하면 이 스크립트로 다시 생성)
 ```
@@ -56,7 +58,8 @@ account_detection/
 3. [04 이식 가이드와 한계](docs/04_이식가이드와_한계.md): 옮길 때 지킬 것과 고칠 것
 4. [03 금액 추출과 검증](docs/03_금액추출과_검증.md): 계정 위치 다음 단계
 5. [05 규칙표](docs/05_규칙표_자동생성.md): 열 위치까지 포함한 전체 표(참조용)
-6. [06 웹앱 비교와 반영 제안](docs/06_웹앱_비교와_반영제안.md): 현재 웹앱에 추가로 넣을 로직
+6. [06 웹앱 비교와 반영 제안](docs/06_웹앱_비교와_반영제안.md): 26.11 베타 웹앱과의 비교와 반영 제안. 제안은 26.12 개선판에 반영되었고,
+   개선판의 계정 찾는 규칙은 [검증 원리](../yoo_html/2026-12-matching/guide/index.html), 바뀐 코드는 [원본 코드 변경 내역](../yoo_html/2026-12-matching/guide/changes.html)에 있다
 
 ## 실행
 

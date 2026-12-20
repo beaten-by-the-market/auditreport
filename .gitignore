@@ -11,7 +11,17 @@ __pycache__/
 dart_collect/logs/
 
 # 감사보고서제출 공시 수집 로그·목록 원본 (DB 에서 다시 만들 수 있음)
-audit_disclosure/logs/
+# 단, 개선판 검증·안내서 생성 코드(yoo_validation 의 .py/.js/.sh/README/package*.json)는 올린다. 데이터·결과물은 제외.
+audit_disclosure/logs/*
+!audit_disclosure/logs/yoo_validation/
+audit_disclosure/logs/yoo_validation/*
+!audit_disclosure/logs/yoo_validation/*.py
+!audit_disclosure/logs/yoo_validation/*.js
+!audit_disclosure/logs/yoo_validation/*.sh
+!audit_disclosure/logs/yoo_validation/README.md
+!audit_disclosure/logs/yoo_validation/package.json
+!audit_disclosure/logs/yoo_validation/package-lock.json
+audit_disclosure/logs/yoo_validation/kospi-matching-patch.part.js
 audit_disclosure/review/output/
 
 # 감사보고서 DRT 샘플 (회사 제출 원본 파일 — 공개 저장소에 올리지 않는다)

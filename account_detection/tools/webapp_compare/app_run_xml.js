@@ -12,9 +12,18 @@ const [, , HTML, XMLDIR, JSDOM_PATH] = process.argv;
 const { JSDOM, VirtualConsole } = require(JSDOM_PATH);
 
 const vc = new VirtualConsole();           // 페이지 초기화 중 경고는 버린다
-const dom = new JSDOM(fs.readFileSync(HTML, 'utf8'), { runScripts: 'dangerously', virtualConsole: vc, pretendToBeVisual: false });
+// 개선판(26.12, yoo_html/2026-12-matching)은 공통 모듈 audit-matching.js 등 같은 폴더의 스크립트를 <script src>로 불러온다.
+// jsdom 은 파일을 스스로 읽지 않으므로 그 내용을 HTML 안에 넣어 실행한다(넣지 않으면 개선 코드가 실패해 26.11 로직이 측정된다).
+let html = fs.readFileSync(HTML, 'utf8');
+const IMPROVED = /<script src="\.\/audit-matching\.js"><\/script>/.test(html);
+html = html.replace(/<script src="\.\/([^"]+\.js)"><\/script>/g, (m, rel) => {
+  const file = path.join(path.dirname(HTML), rel);
+  return fs.existsSync(file) ? '<script>' + fs.readFileSync(file, 'utf8').replace(/<\/script>/gi, '<\\/script>') + '\n</script>' : m;
+});
+const dom = new JSDOM(html, { runScripts: 'dangerously', virtualConsole: vc, pretendToBeVisual: false });
 const w = dom.window;
 const S = w.eval('S'), FIELDS = w.eval('FIELDS');
+if (IMPROVED && w.eval('typeof YooMatching') === 'undefined') throw new Error('개선판 공통 모듈(audit-matching.js)을 불러오지 못했습니다');
 
 function sectionTables(xml) {
   const body = xml.querySelector('BODY'); if (!body) return [];
@@ -265,7 +274,7 @@ function setPatched(on) {
 const files = fs.readdirSync(XMLDIR).filter(n => /_(sep|con)\.xml$/.test(n)).sort();
 for (const fn of files) {
   const [rcept, kind] = fn.replace('.xml', '').split('_');
-  const out = { file: fn, rcept, kind, fields: {}, groups: null, error: null };
+  const out = { file: fn, rcept, kind, engine: IMPROVED ? 'improved-26.12' : 'original', fields: {}, groups: null, error: null };
   try {
     const xml = new w.DOMParser().parseFromString(fs.readFileSync(path.join(XMLDIR, fn), 'utf8'), 'text/xml');
     if (xml.querySelector('parsererror')) throw new Error('XML 파싱 실패');
@@ -286,7 +295,8 @@ for (const fn of files) {
       out.fields[f.label] = r;
     }
   } catch (e) { out.error = String(e && e.message || e); }
-  // 제안 반영 버전
+  // 제안 반영 버전: 개선판은 제안이 이미 들어 있으므로 덧씌우지 않고 개선판 결과를 그대로 쓴다
+  if (IMPROVED) { out.patched = { fields: out.fields, error: out.error, note: '개선판(26.12) 결과와 같음' }; process.stdout.write(JSON.stringify(out) + '\n'); continue; }
   out.patched = { fields: {}, error: null };
   try {
     const xml = new w.DOMParser().parseFromString(fs.readFileSync(path.join(XMLDIR, fn), 'utf8'), 'text/xml');

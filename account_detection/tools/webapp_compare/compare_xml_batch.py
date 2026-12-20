@@ -240,10 +240,15 @@ def main():
         keys = sorted({k for r in recs for k in r})
         with open(out_csv, 'w', newline='', encoding='utf-8-sig') as f:
             w = csv.DictWriter(f, fieldnames=keys); w.writeheader(); w.writerows(recs)
-    report(recs, len(app))
+    engines = {a.get('engine', 'original') for a in app.values()}
+    report(recs, len(app), 'improved-26.12' in engines)
 
 
-def report(recs, nfiles):
+def report(recs, nfiles, improved=False):
+    if improved:
+        print("> 웹앱 = 개선판(26.12, yoo_html/2026-12-matching). 제안이 이미 반영된 버전이라 '현재'와 '제안' 열이 같습니다.\n")
+    else:
+        print("> 웹앱 = 26.11 베타 원본. '제안' 열은 app_run_xml.js 의 참고 구현(R1~R7·R15~R27)을 덧씌운 결과입니다.\n")
     print(f'# 실제 감사보고서 {nfiles}건 (별도 {sum(1 for r in recs if r["kind"]=="sep" and r["account"]=="자산총계")}, '
           f'연결 {sum(1 for r in recs if r["kind"]=="con" and r["account"]=="자산총계")})\n')
     order = ['자산총계', '부채총계', '자본총계', '자본금', '매출액', '영업이익', '법인세비용차감전계속사업이익',

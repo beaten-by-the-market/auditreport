@@ -270,12 +270,12 @@ def build(out: Path):
         only_app = '엑셀은 맞게 읽었는데 검증 도구만 잘못 읽은 공시는 없습니다.' if not w_f else f'엑셀은 맞게 읽었는데 검증 도구만 잘못 읽은 공시가 {w_f:,}건 있습니다.'
         tiles.append(f"""<div data-market-view="{m}"{'' if m == 'K' else ' hidden'}>
 <p class="xs-lead">{market_name(m)} 감사보고서 제출 공시 <b>{C["filings"]:,}건</b>({C["companies"]:,}사 · {span(m)} 접수)을 같은 첨부 감사보고서로 두 로직에 돌려 비교했습니다.</p>
-<table class="xl-score"><thead><tr><th scope="col"><span class="sr-only">구분</span></th><th scope="col">엑셀</th><th aria-hidden="true"></th><th scope="col">검증 도구</th></tr></thead><tbody>
+<table class="xl-score"><thead><tr><th scope="col"><span class="sr-only">구분</span></th><th scope="col">기존 엑셀</th><th aria-hidden="true"></th><th scope="col">개선 로직을 반영한 검증 도구</th></tr></thead><tbody>
 {row('계정을 찾지 못했거나 다른 계정을 읽은 공시', x_f, x_n)}
 {row('단위 때문에 불일치로 나온 공시', u_f, u_n)}
 {row('공시 숫자가 틀렸는데 일치로 나온 공시', s_f, s_n, '모두 불일치로 표시' if s_f else '')}
 </tbody></table>
-<p class="small xs-note">※ 검증 도구 칸은 엑셀 칸과 같은 공시를 검증 도구로 본 결과입니다. {only_app}</p>
+<p class="small xs-note">※ 오른쪽 칸은 기존 엑셀 칸과 같은 공시를 검증 도구로 본 결과입니다. {only_app}</p>
 </div>""")
 
     nav = [('summary', '한눈에 보기')] + [(key, title) for key, title, _ in TOPICS] + [('method', '비교 방법')]

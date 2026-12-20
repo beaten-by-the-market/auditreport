@@ -46,7 +46,7 @@ account_detection/
         ├── prep_fs_xml.py         원문 XML 에서 재무제표 부분만 잘라 정상 XML 로 (DART XML 형식 오류 회피)
         ├── app_run_xml.js         jsdom 위에서 웹앱 실제 함수 실행 + 제안 반영 참고 구현(R1~R7·R15~R27)
         ├── compare_xml_batch.py   실제 감사보고서 전체 비교: 현재 웹앱 / 제안 반영 웹앱 / 엑셀 2026
-        └── build_handoff.py       비교 결과로 웹앱 개발자 전달 자료(저장소 루트 webapp_handoff/) 생성
+        └── build_handoff.py       비교 결과로 웹앱 개발자 전달 자료 생성(예전 webapp_handoff/ — 개선판 반영 후 저장소에서 삭제, 필요하면 이 스크립트로 다시 생성)
 ```
 
 ## 읽는 순서

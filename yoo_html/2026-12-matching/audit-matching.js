@@ -32,7 +32,7 @@ const YooMatching = (() => {
   const pretaxRule = /^(?:(?:당기|연결|계속영업|계속사업(?:법인)?|계속))*법인세(?:비용)?차감(?:순전|전)(?:계속)?(?:사업|영업)?(?:당기)?(?:연결)?(?:순)?(?:이익|손실|손익|익)(?:손실|이익)?$/;
   const operatingRule = /^(?:연결)?영업(?:이익|손익|손실)(?:영업)?(?:이익|손실|손익)?(?:계)?$/;
 
-  // 원래 웹앱 별칭에 더해 실제 감사보고서(webapp_handoff W3·W4·W5·W17, B7)에서 확인한 표기.
+  // 원래 웹앱 별칭에 더해 실제 감사보고서(이전 개발자 전달 자료의 유형 W3·W4·W5·W17, B7)에서 확인한 표기.
   const aliases = {
     '자산총계': ['자산합계', '자산총액'],
     '부채총계': ['부채합계', '부채총액'],
@@ -118,7 +118,7 @@ const YooMatching = (() => {
     if (!candidates.length) return null;
     candidates.sort((a, b) => b.score - a.score || a.order - b.order);
     let top = candidates.filter(item => item.score === candidates[0].score);
-    // 지배주주 순이익: 한 귀속 블록 안에서는 첫 행만 (webapp_handoff R1)
+    // 지배주주 순이익: 한 귀속 블록 안에서는 첫 행만 (이전 개발자 전달 자료의 제안 R1)
     if (top.some(item => item.block !== undefined)) {
       const seen = new Set();
       top = top.filter(item => !seen.has(item.block) && seen.add(item.block));

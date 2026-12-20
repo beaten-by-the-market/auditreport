@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>감사보고서 공시 검토</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fff; --bg: #f2f5f9; --ink: #15253a; --muted: #546478;
+    --line: #dce4ee; --blue: #1457a5; --soft-blue: #eaf3ff;
+    --navy: #132941;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, "Malgun Gothic", sans-serif; }
+  button, input, select { font: inherit; }
+  button, select { cursor: pointer; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid #377dcc; outline-offset: 2px; }
+  h1, h2, h3, p { margin: 0; }
+  [hidden] { display: none !important; }
+  .shell { max-width: 2000px; margin-inline: auto; padding-inline: clamp(12px, 2vw, 32px); }
+  .banner { background: var(--navy); color: white; border-bottom: 4px solid #32669d; }
+  .banner > div { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-block: 16px; }
+  .banner h1 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -.045em; line-height: 1.25; }
+  .banner p { margin-top: 5px; color: #c8d9eb; }
+  .banner .coverage { color: #fff; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .workspace { display: grid; grid-template-columns: minmax(205px, 245px) minmax(0, 1fr); align-items: start; gap: 14px; padding-block: 15px 38px; }
+  .workspace.hide-list { grid-template-columns: minmax(0, 1fr); }
+  .workspace.hide-list .sidebar { display: none; }
+  .surface { border: 1px solid var(--line); background: var(--paper); border-radius: 14px; }
+  .sidebar { position: sticky; top: 16px; }
+  .filters { padding: 16px; border-bottom: 1px solid var(--line); }
+  .filters h2 { font-size: 17px; margin-bottom: 10px; }
+  .search { width: 100%; }
+  input, select { border: 1px solid #b8c6d7; background: white; color: var(--ink); border-radius: 7px; padding: 7px 9px; min-width: 0; }
+  .selects { display: grid; grid-template-columns: 1.4fr 1fr; gap: 9px; margin-top: 10px; }
+  .period-filter { grid-column: 1 / -1; }
+  label { color: var(--muted); font-size: 13px; }
+  .selects select { width: 100%; display: block; margin-top: 3px; font-size: 14px; }
+  .results-heading { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 7px; gap: 6px; color: var(--muted); font-size: 13px; }
+  .link-button { color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .list { overflow: auto; max-height: max(330px, calc(100vh - 330px)); padding: 0 7px 7px; }
+  .case-button { position: relative; display: block; width: 100%; padding: 9px 10px 9px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); text-align: left; }
+  .case-button + .case-button { margin-top: 2px; }
+  .case-button:hover { background: #f3f7fc; }
+  .case-button[aria-current="true"] { background: var(--soft-blue); border-color: #b9d1ef; box-shadow: inset 3px 0 var(--blue); }
+  .case-button strong { font-size: 14px; }
+  .case-button span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+  .detail { min-width: 0; overflow: hidden; }
+  .case-head { padding: 13px 16px 11px; }
+  .case-head h2 { font-size: clamp(20px, 3vw, 25px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+  .case-head .field { font-weight: 650; font-size: 15px; margin-top: 2px; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); margin-top: 3px; font-size: 12px; overflow-wrap: anywhere; }
+  .case-top, .pager, .toolbar, .panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .case-top { justify-content: space-between; }
+  .pager { flex-wrap: nowrap; }
+  .pager button, .toolbar button, .panel-actions button { border: 1px solid #b8c6d7; border-radius: 6px; background: white; color: var(--blue); padding: 3px 8px; font-size: 13px; }
+  .pager button:disabled, .panel-actions button:disabled { opacity: .45; cursor: default; }
+  .pager span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .review-note { padding: 8px 16px; border-block: 1px solid var(--line); background: #f6f9fe; font-size: 13px; }
+  .review-note strong { color: var(--blue); }
+  .review-note p { margin-top: 2px; overflow-wrap: anywhere; }
+  .review-note details { margin-top: 3px; color: var(--muted); }
+  .review-note summary { cursor: pointer; }
+  .toolbar { padding: 8px 12px; border-bottom: 1px solid var(--line); background: white; justify-content: space-between; }
+  .toolbar label { white-space: nowrap; }
+  .toolbar select, .panel-actions select { padding: 2px 5px; font-size: 13px; max-width: 100%; }
+  .source-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+  .source-grid.single { grid-template-columns: minmax(0, 1fr); }
+  .source-panel { min-width: 0; background: white; }
+  .panel-head { padding: 9px 11px 7px; border-bottom: 1px solid var(--line); }
+  .panel-head h3 { font-size: 14px; margin-bottom: 5px; }
+  .panel-actions { gap: 6px; min-height: 28px; font-size: 12px; }
+  .panel-actions a { margin-left: auto; white-space: nowrap; }
+  .source-caption { margin-top: 4px; color: var(--muted); font-size: 12px; }
+  iframe { display: block; width: 100%; height: clamp(410px, 63vh, 960px); border: 0; background: white; }
+  .candidate-box { font-size: 13px; padding: 8px 12px; border-top: 1px solid var(--line); }
+  .candidate-box summary { cursor: pointer; color: var(--blue); font-weight: 650; }
+  .candidate { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: white; padding: 5px 3px; color: var(--blue); overflow-wrap: anywhere; }
+  .empty { color: var(--muted); padding: 20px 16px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 1050px) {
+    .workspace { grid-template-columns: minmax(180px, 205px) minmax(0, 1fr); gap: 10px; }
+  }
+  @media (max-width: 760px) {
+    .banner > div { align-items: flex-start; }
+    .banner .coverage { font-size: 13px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); padding-block-start: 12px; }
+    .sidebar { position: static; }
+    .list { max-height: 172px; }
+    .source-grid { grid-template-columns: minmax(0, 1fr); }
+    iframe { height: 500px; }
+  }
+</style>
+</head>
+<body>
+<header class="banner">
+  <div class="shell">
+    <div>
+      <h1>감사보고서 공시 검토</h1>
+      <p>공시 본문과 첨부 재무제표 원문 대조</p>
+    </div>
+    <p id="coverage" class="coverage"></p>
+  </div>
+</header>
+<main class="shell workspace">
+  <aside class="surface sidebar" aria-labelledby="list-title">
+    <div class="filters">
+      <h2 id="list-title">검토 목록</h2>
+      <label class="sr-only" for="search">회사, 종목코드, 계정, 접수번호 검색</label>
+      <input id="search" class="search" type="search" placeholder="회사, 계정, 접수번호 검색">
+      <div class="selects">
+        <label>검토 유형<select id="bucket"><option value="">전체 유형</option></select></label>
+        <label>시장<select id="market"><option value="">전체</option></select></label>
+        <label class="period-filter">수치 기간<select id="period"><option value="">전체 기간</option></select></label>
+      </div>
+    </div>
+    <div class="results-heading">
+      <span id="result-count" role="status"></span>
+      <button class="link-button" type="button" id="clear" hidden>필터 초기화</button>
+    </div>
+    <nav class="list" id="list" aria-label="검토 항목"></nav>
+  </aside>
+  <article id="detail" class="surface detail" aria-label="선택한 항목의 대조 자료"></article>
+</main>
+<script id="review-data" type="application/json"><!-- REVIEW_DATA --></script>
+<script>/* REVIEW_VIEWER */</script>
+</body>
+</html>

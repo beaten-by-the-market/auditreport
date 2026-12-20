@@ -122,3 +122,46 @@ class Version2026Changes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KnownLimitsFound2612(unittest.TestCase):
+    """docs/04 §3 L21~L26: 웹앱 26.12 개선판 전수 검증 중 발견해 레퍼런스(=엑셀)로 재현한 한계.
+    엑셀 동작을 그대로 기록한 테스트다. 엑셀 규칙을 고치면 이 기대값도 함께 바꾼다."""
+    BS = ["연결재무상태표", "제 5 기 2024년 12월 31일 현재", "과 목", "자산", "자산총계", "부채", "부채총계", "자본"]
+    IS = ["연결포괄손익계산서", "제 5 기 2024년 1월 1일부터 2024년 12월 31일까지", "매출액", "영업이익",
+          "법인세비용차감전순이익", "법인세비용"]
+
+    def line(self, lines, acc):
+        a = find_accounts(lines, RULES, "연결").accounts[acc]
+        return (a.line, lines[a.line - 1] if a.line else None)
+
+    def test_l21_paid_in_capital_with_share_premium(self):
+        lines = self.BS + ["Ⅰ. 납입자본", "Ⅱ. 기타자본구성요소", "Ⅲ. 이익잉여금", "자본총계"] + self.IS + ["당기순이익"]
+        self.assertEqual(self.line(lines, "자본금"), (9, "Ⅰ. 납입자본"))
+
+    def test_l22_common_paid_in_row_ignored(self):
+        lines = self.BS + ["Ⅰ. 납입자본", "보통주납입자본", "보통주주식발행초과금", "자본총계"] + self.IS + ["당기순이익"]
+        self.assertEqual(self.line(lines, "자본금"), (9, "Ⅰ. 납입자본"))
+
+    def test_l23_continuing_part_taken_as_parent_net(self):
+        lines = self.BS + ["자본금", "자본총계"] + self.IS + [
+            "계속영업 당기순이익", "중단영업 당기순이익(손실)", "Ⅹ. 당기순이익", "XI. 계속영업 당기순이익의 귀속",
+            "지배기업소유주지분", "비지배지분", "XII. 중단영업 당기순이익(손실)의 귀속", "지배기업소유주지분", "비지배지분"]
+        self.assertEqual(self.line(lines, "지배기업 소유주지분 순이익")[0], 21)   # 계속영업 귀속의 지배 몫(일부)
+
+    def test_l24_first_part_before_overall_attribution(self):
+        lines = self.BS + ["자본금", "자본총계"] + self.IS + [
+            "Ⅹ. 연결당기순이익(손실)", "XI. 기타포괄손익", "XII. 연결총포괄이익(손실)", "XIII. 연결당기순이익(손실)의 귀속",
+            "계속영업당기순이익(손실)의 귀속", "지배기업의 소유지분", "비지배지분", "중단영업당기순이익(손실)의 귀속",
+            "지배기업의 소유지분", "비지배지분", "당기순이익(손실)의 귀속", "지배기업의 소유지분", "비지배지분"]
+        self.assertEqual(self.line(lines, "지배기업 소유주지분 순이익")[0], 22)   # 전체 귀속(28행)이 아니라 계속영업 몫
+
+    def test_l25_only_comprehensive_attribution(self):
+        lines = self.BS + ["자본금", "자본총계"] + self.IS + [
+            "당기순이익", "기타포괄손익", "당기총포괄이익", "당기총포괄이익의 귀속", "지배기업소유주지분", "비지배주주지분"]
+        self.assertEqual(self.line(lines, "지배기업 소유주지분 순이익"), (None, None))
+
+    def test_l26_no_attribution_with_nci_on_balance_sheet(self):
+        lines = self.BS + ["지배기업의 소유지분", "자본금", "비지배지분", "자본총계"] + self.IS + [
+            "당기순이익(손실)", "기타포괄손익(법인세차감후)", "당기총포괄손실"]
+        self.assertEqual(self.line(lines, "지배기업 소유주지분 순이익"), (None, None))

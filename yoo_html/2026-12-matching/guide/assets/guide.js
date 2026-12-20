@@ -102,3 +102,28 @@ markSection();
   window.addEventListener("load", () => { if (location.hash) pin(location.hash); });
   window.addEventListener("popstate", () => { markSection(); pin(location.hash); });
 })();
+
+// 시장 선택(전체·유가·코스닥): '로직이 잡지 못하는 유형'은 case-inventory.js가 맡고, 나머지 페이지는 여기서 처리한다.
+// [data-case-market] 요소는 그 시장일 때만, [data-market-view]는 선택값과 같을 때만 보이고,
+// [data-market-text]는 시장별 문구(JSON)로 바뀌며, [data-market-section]은 보이는 항목이 없으면 숨긴다.
+(() => {
+  const market = document.querySelector("[data-case-market-filter]");
+  if (!market || document.querySelector("[data-market-totals]")) return;
+  function apply() {
+    const m = market.value;
+    for (const el of document.querySelectorAll("[data-case-market]")) el.hidden = !!m && el.dataset.caseMarket !== m;
+    for (const el of document.querySelectorAll("[data-market-view]")) el.hidden = el.dataset.marketView !== m;
+    for (const el of document.querySelectorAll("[data-market-text]")) {
+      const text = JSON.parse(el.dataset.marketText)[m];
+      if (text != null) el.textContent = text;
+    }
+    for (const section of document.querySelectorAll("[data-market-section]")) {
+      section.hidden = ![...section.querySelectorAll("[data-case-market]")].some(el => !el.hidden);
+    }
+    for (const link of document.querySelectorAll(".section-nav a")) {
+      link.hidden = !!document.getElementById(link.hash.slice(1))?.hidden;
+    }
+  }
+  market.addEventListener("change", apply);
+  apply();
+})();

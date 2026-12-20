@@ -1,4 +1,4 @@
-"""Publish a verified snapshot to the existing 2024–2026 Yoo HTML guide."""
+"""Publish a verified snapshot to the Yoo HTML guide (2023–2026 filings; earlier guides covered 2024–2026)."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -23,16 +23,17 @@ def main(snapshot, results):
     for record in records(results, "run_batch"):
         if record["error"]:
             raise ValueError(record["error"])
-        if record["year"] < "2024":
-            continue
         if record["id"] in current:
             raise ValueError(f"Duplicate filing {record['id']}")
         current[record["id"]] = record
-    if current.keys() != previous.keys():
-        raise ValueError("The current guide must cover the same 2024–2026 filing IDs.")
+    # 기존 안내서의 공시는 모두 있어야 하고, 2023년 접수분처럼 새로 넣는 공시는 더해진다
+    if not set(previous) <= set(current):
+        raise ValueError("The current results must cover every filing of the previous guide.")
 
     changes, totals = [], Counter()
     for fid, r in current.items():
+        if fid not in previous:          # 새로 넣은 공시는 비교할 이전 결과가 없다
+            continue
         before = {(i["item"], i["period"]): i for i in previous[fid]["items"]}
         for i in r["items"]:
             o = before.get((i["item"], i["period"]), {})
@@ -48,7 +49,7 @@ def main(snapshot, results):
     )
     temp = live.with_suffix(".tmp")
     with temp.open("w", encoding="utf-8", newline="\n") as stream:
-        for fid in previous:
+        for fid in list(previous) + sorted(set(current) - set(previous)):
             stream.write(json.dumps(current[fid], ensure_ascii=False, separators=(",", ":")) + "\n")
     temp.replace(live)
 

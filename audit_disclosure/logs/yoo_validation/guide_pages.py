@@ -9,9 +9,9 @@ from guide_render import PALETTE, srcdoc
 
 WORK = Path(__file__).resolve().parent
 NAV = {
-    "common": "보고서와 열", "totals": "재무상태표 총계", "capital": "자본금", "revenue": "매출액",
-    "operating": "영업손익", "pretax": "세전 계속사업손익", "net": "당기순이익", "parent": "지배주주 순이익",
-    "equity_parent": "비지배지분 제외 자본", "prior": "직전·과거 연도", "unit": "하단 검증표",
+    "common": "보고서와 열", "totals": "재무상태표 총계", "equity_parent": "비지배지분 제외 자본", "capital": "자본금",
+    "revenue": "매출액", "operating": "영업손익", "pretax": "세전 계속사업손익", "net": "당기순이익",
+    "parent": "지배주주 순이익", "prior": "직전·과거 연도", "unit": "하단 검증표",
 }
 LEADS = {
     "common": "공시가 연결인지 별도인지 확인한 뒤, 같은 범위의 보고서에서 결산일과 금액 단위를 확인합니다.",
@@ -23,7 +23,7 @@ LEADS = {
     "net": "해당 사업연도의 당기순이익 합계를 찾습니다. 당기순이익 합계가 귀속 구간의 머리줄에 표시되는 서식도 있습니다.",
     "parent": "당기순이익 아래에서 지배기업에 돌아가는 몫을 확인합니다. 같은 이름이 총포괄이익 아래에도 나올 수 있으므로 두 행이 속한 구간을 봅니다.",
     "equity_parent": "연결 재무상태표의 지배기업 귀속 자본을 우선 사용합니다. 그 행이 없으면 확인한 자본총계에서 비지배지분만 찾아 뺍니다.",
-    "prior": "직전·과거 사업연도 값은 그 해에 낸 '감사보고서 제출' 공시의 당기 값과 대조합니다. 첨부 감사보고서에서 계정을 찾는 것은 당기 값뿐입니다.",
+    "prior": "공시 본문의 직전 사업연도 값은 올해 첨부 감사보고서의 전기 비교수치와 대조합니다. 하단 검증표의 과거 값은 그 해에 낸 '감사보고서 제출' 공시의 당기 값과 대조합니다.",
     "unit": "하단 표는 위에서 확인한 계정을 다시 씁니다. 비율은 금액을 검증한 뒤 공시의 분자와 분모로 계산합니다.",
 }
 DIAGRAMS = {
@@ -70,7 +70,8 @@ def page_header(prefix):
 
 def shell(title, active, nav, content, market_filter=False):
     primary = []
-    for url, name in (("index.html", "검증 원리"), ("separate.html", "확인 필요 안내"), ("typos.html", "공시 오타")):
+    for url, name in (("index.html", "검증로직"), ("separate.html", "로직이 잡지 못하는 유형"),
+                      ("excel.html", "엑셀 로직 보완 사항"), ("typos.html", "(참고) 과거 공시오타 사례")):
         current = ' aria-current="page"' if name == active else ""
         primary.append(f'<a href="{url}"{current}>{name}</a>')
     # 세 번째 값이 있으면 회사 수를 '(n사)'로 붙인다(시장 필터에 따라 화면 스크립트가 고쳐 씀)
@@ -79,7 +80,7 @@ def shell(title, active, nav, content, market_filter=False):
                       + '</a>' for item in nav)
     market = """<label class="market-filter" for="case-market">시장
 <select id="case-market" data-case-market-filter>
-<option value="">전체</option><option value="Y">유가</option><option value="K">코스닥</option>
+<option value="">전체</option><option value="Y">유가</option><option value="K" selected>코스닥</option>
 </select></label>""" if market_filter else ""
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -146,10 +147,10 @@ def diagram(account):
         return """<div class="table-scroll"><table class="reference-table">
 <caption>예를 들어 2026년 접수 공시(2025년 결산)라면</caption>
 <thead><tr><th scope="col">공시 칸</th><th scope="col">대조 대상</th><th scope="col">다를 때</th></tr></thead>
-<tbody><tr><th scope="row">당해(2025년)</th><td>올해 첨부 감사보고서의 계정 행</td><td>불일치</td></tr>
-<tr><th scope="row">직전(2024년)</th><td>2025년 접수 '감사보고서 제출' 공시의 당기 값</td><td>올해 감사보고서 전기 비교표시와 같으면 재작성·정정 반영(일치)</td></tr>
-<tr><th scope="row">2년 전 이상(하단 표)</th><td>그 해 접수 공시의 당기 값</td><td>대조할 감사보고서가 없으면 '과거 공시와 값이 다름'</td></tr></tbody></table></div>
-<p class="small">과거 공시가 없으면 올해 보고서의 전기 열로 비교하고 <b>대체 비교</b>로 표시합니다.</p>"""
+<tbody><tr><th scope="row">당해(2025년)</th><td>올해 첨부 감사보고서의 계정 행(당기 열)</td><td>불일치</td></tr>
+<tr><th scope="row">공시 본문의 직전(2024년)</th><td>올해 첨부 감사보고서의 같은 계정 행(전기 열)</td><td>불일치. 2024년 결산 감사보고서와 2025년 접수 공시의 값은 참고로 함께 표시</td></tr>
+<tr><th scope="row">하단 표의 과거 기간(직전 2024년 포함)</th><td>그 해 접수 '감사보고서 제출' 공시의 당기 값</td><td>그 해 감사보고서의 당기 값(직전 칸은 그 보고서가 없으면 올해 보고서의 전기 열)과 같으면 재작성·정정 반영(일치), 다르면 불일치. 대조할 감사보고서가 없으면 '과거 공시와 값이 다름'</td></tr></tbody></table></div>
+<p class="small">공시 본문의 직전 칸에서 올해 보고서의 전기 금액을 읽지 못하면, 작년 감사보고서의 당기 열과 그 해 공시 순으로 대조합니다.</p>"""
     if account == "unit":
         return """<div class="table-scroll"><table class="reference-table">
 <caption>하단 검증표가 가져오는 상단 계정</caption>
@@ -197,7 +198,7 @@ def logic_card(spec, key):
 
 
 def logic_legend(spec):
-    """검증 원리 맨 앞: 로직 유형 설명"""
+    """검증로직 맨 앞: 로직 유형 설명"""
     rows = "".join(f'<div class="lg-row"><dt><span class="lg-tag lg-{k}">{h.escape(name)}</span><span class="lg-sub">{h.escape(sub)}</span></dt>'
                    f'<dd>{h.escape(text)}</dd></div>' for k, name, sub, text in spec["logic_types"])
     return (f'<div class="logic-card logic-legend" id="logic"><p class="lx-cap"><b>로직의 종류</b>계정마다 아래 유형을 조합해 씁니다. 계정별 매칭 규칙 첫머리에 어떤 유형을 쓰는지 표시했습니다</p>'
@@ -242,7 +243,7 @@ def totals(summary):
     return result
 
 
-def stats_html(original, improved):
+def stats_html(original, improved, summary=None):
     metrics = (
         ("계정 미확정", "unresolved"), ("금융업 수익 구성 확인", "finance_exception"),
         ("과거 보고서 검증 미반영", "prior_input_missing"), ("올해 보고서 전기 열로 대체 비교", "prior_fallback"),
@@ -252,11 +253,15 @@ def stats_html(original, improved):
         f'<tr><th scope="row">{name}</th><td class="numeric">{original.get(key, 0):,}</td><td class="numeric">{improved.get(key, 0):,}</td></tr>'
         for name, key in metrics
     )
-    return f"""<details class="stats" id="validation"><summary>2024~2026년 검증 집계 보기</summary>
-<table class="reference-table"><caption>코스닥·유가 감사보고서 제출 공시 7,632건 · 항목 단위</caption>
+    groups = (summary or {}).get("summary", {}).get("new", {})
+    years = sorted({key.split("|")[0] for key in groups})
+    span = f"{years[0]}~{years[-1]}년" if len(years) > 1 else (f"{years[0]}년" if years else "")
+    count = sum(group.get("공시", 0) for group in groups.values())
+    return f"""<details class="stats" id="validation"><summary>{span} 검증 집계 보기</summary>
+<table class="reference-table"><caption>코스닥·유가 감사보고서 제출 공시 {count:,}건 · 항목 단위</caption>
 <thead><tr><th scope="col">구분</th><th class="numeric" scope="col">원본</th>
 <th class="numeric" scope="col">개선판</th></tr></thead><tbody>{rows}</tbody></table>
-<p class="small">대체 비교는 올해 감사보고서에서 확인한 표기입니다. 그 해 감사보고서의 라벨을 보려면 해당 연도 첨부를 확인합니다.</p></details>"""
+<p class="small">대체 비교는 하단 검증표의 직전 칸에서 그 해 감사보고서가 검증 자료에 없을 때 올해 감사보고서의 전기 열로 가린 경우입니다. 공시 본문의 직전 칸은 원래 올해 감사보고서의 전기 열과 비교하므로 여기에 세지 않습니다.</p></details>"""
 
 
 def case_inventory(anchor, count):
@@ -353,23 +358,25 @@ def typos_html(typos, scanned):
             else:
                 shown_txt, other_txt = digit_marks(shown, other) + "원", f"{other:,}원".replace("-", "−")
             year = sid[:4]
-            body.append(f"<tr><td>{h.escape(o['company'])}<span class='typo-market'>{'유가' if o['market'] == 'Y' else '코스닥'}</span></td>"
+            body.append(f"<tr data-case-market='{o['market']}'><td>{h.escape(o['company'])}<span class='typo-market'>{'유가' if o['market'] == 'Y' else '코스닥'}</span></td>"
                         f"<td><a href='https://dart.fss.or.kr/dsaf001/main.do?rcpNo={sid}' target='_blank' rel='noopener'>{sid}</a><span class='typo-year'>{year}년 접수</span></td>"
                         f"<td>{h.escape(item)}<span class='typo-period'>{h.escape(period)}</span></td>"
                         f"<td class='num typo-shown'>{shown_txt}</td><td class='num'>{other_txt}</td>"
                         f"<td class='typo-src'>{h.escape(o['evidence_source'])}</td></tr>")
         anchor = f"kind{n}"
         nav.append((anchor, kind, None))
-        sections.append(f"""<section class="topic" id="{anchor}"><h2>{h.escape(kind)} <span class="typo-count">{len(rows)}건 · {len({o['company'] for o in rows})}개 회사</span></h2>
+        counts = {m: [o for o in rows if not m or o['market'] == m] for m in ("", "K", "Y")}
+        count_text = h.escape(json.dumps({m: f"{len(v)}건 · {len({o['company'] for o in v})}개 회사" for m, v in counts.items()}, ensure_ascii=False))
+        sections.append(f"""<section class="topic" id="{anchor}" data-market-section><h2>{h.escape(kind)} <span class="typo-count" data-market-text="{count_text}">{len(rows)}건 · {len({o['company'] for o in rows})}개 회사</span></h2>
 <p class="body-copy">{h.escape(TYPO_NOTE.get(kind, ""))}</p>
 <div class="table-wrap"><table class="typo-table"><thead><tr><th>회사</th><th>공시(접수번호)</th><th>항목·칸</th><th>공시에 적힌 값</th><th>맞는 값</th><th>근거</th></tr></thead>
 <tbody>{"".join(body)}</tbody></table></div></section>""")
     content = f"""<div class="intro" id="overview"><h1>프로젝트에서 찾아낸 공시 오타</h1>
 <p>이 도구를 만들면서 2021~2026년에 접수된 코스닥·유가 '감사보고서 제출' 공시 {scanned['history']:,}건의 서식 값을 모았고,
 그중 2023~2026년 공시 {scanned['checked']:,}건은 첨부 감사보고서와 칸마다 대조했습니다.</p>
-<p>그 과정에서 <b>계정은 정확히 찾았는데 공시에 적힌 숫자만</b> 한 자리 다르거나, 두 숫자가 뒤바뀌었거나, 부호·칸이 바뀐 경우가 나왔습니다.
+<p>그 과정에서 <b>계정은 정확히 찾았는데 공시에 적힌 숫자만</b> 다른 경우가 나왔습니다({h.escape(', '.join(k for a_, k, *_ in nav if a_.startswith('kind')))}).
 금액 차이의 모양으로 보아 입력 오타로 추정되며, 같은 결산기의 정정 공시 없이 <b>지금도 이대로 공시되어 있습니다</b>.
-모두 {len(typos):,}건, {companies:,}개 회사입니다.</p>
+<span data-market-text="{h.escape(json.dumps({m: f'모두 {len(v):,}건, {len({o["company"] for o in v}):,}개 회사입니다.' for m, v in {m: [o for o in typos if not m or o['market'] == m] for m in ('', 'K', 'Y')}.items()}, ensure_ascii=False))}">모두 {len(typos):,}건, {companies:,}개 회사입니다.</span></p>
 <div class="talk"><p class="talk-q">어떻게 '오타'라고 판단했나요?</p>
 <p>비교 기준은 두 가지예요. 올해 칸은 함께 첨부된 감사보고서의 당기 숫자와, 과거 연도 칸은 그 해에 낸 '감사보고서 제출' 공시의 같은 칸과 비교했어요.</p>
 <p>금액이 크게 다르면 계정을 잘못 찾았거나 회사의 산식이 다를 수도 있어서 넣지 않았어요. 숫자 하나만 다르거나, 붙은 두 숫자가 뒤바뀌었거나, 부호만 반대인 것처럼 <b>손으로 옮겨 적다 생기는 모양</b>의 차이만 모았어요. 1~2원 차이는 반올림으로 보고 뺐어요.</p>
@@ -395,8 +402,8 @@ def write_pages(out, spec, built, counts):
 </ol>
 {logic_legend(spec)}
 <section class="guide-section"><h2>계정별 확인 방법</h2>{topics}</section>
-{stats_html(original, improved)}"""
-    (out / "index.html").write_text(shell("검증 원리", "검증 원리", nav, intro), encoding="utf-8")
+{stats_html(original, improved, summary)}"""
+    (out / "index.html").write_text(shell("검증로직", "검증로직", nav, intro), encoding="utf-8")
     typo_file = WORK / "out/typos.json"
     if typo_file.exists():
         typos = [o for o in json.loads(typo_file.read_text(encoding="utf-8")) if o.get("corrected") is not True]
@@ -405,6 +412,6 @@ def write_pages(out, spec, built, counts):
         if meta.exists():
             scanned.update(json.loads(meta.read_text(encoding="utf-8")))
         typo_content, typo_nav = typos_html(typos, scanned)
-        (out / "typos.html").write_text(shell("공시 오타", "공시 오타", typo_nav, typo_content), encoding="utf-8")
+        (out / "typos.html").write_text(shell("(참고) 과거 공시오타 사례", "(참고) 과거 공시오타 사례", typo_nav, typo_content, market_filter=True), encoding="utf-8")
     separate, sep_nav = exception_html(spec, built, counts)
-    (out / "separate.html").write_text(shell("확인 필요 안내", "확인 필요 안내", sep_nav, separate, market_filter=True), encoding="utf-8")
+    (out / "separate.html").write_text(shell("로직이 잡지 못하는 유형", "로직이 잡지 못하는 유형", sep_nav, separate, market_filter=True), encoding="utf-8")

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="common/history-common.css">
+  <style>
+.workspace {
+  grid-template-columns: minmax(330px, 1fr) minmax(500px, 2fr) minmax(650px, 3fr) !important
+}
+
+.search-row {
+  grid-template-columns: minmax(120px, 1fr) 62px 62px !important
+}
+</style>
+  <title>코스닥시장 과거 공시 · Version 26.11 · 베타 버전</title>
+</head>
+<body>
+  <header class="app-header"><div class="release-heading"><h1 id="pageTitle"></h1><span class="package-release">Version 26.11 · 베타 버전</span></div><p id="pageDescription"></p></header>
+  <main class="workspace">
+    <section class="panel left-panel">
+      <div class="search-area">
+        <div class="search-row">
+          <div class="field"><label for="submitterInput">제출인</label><input id="submitterInput" list="submitterList" autocomplete="off" placeholder="제출인명을 입력하세요"><datalist id="submitterList"></datalist></div>
+          <button id="searchButton" class="btn btn-primary">검색</button><button id="resetButton" class="btn btn-secondary">초기화</button>
+        </div>
+        <p id="message" class="message"></p>
+      </div>
+      <div class="results-area"><table class="result-table"><thead><tr><th>선택</th><th>접수번호</th><th>제출인</th><th>제출일</th><th>공시제목</th></tr></thead><tbody id="resultsBody"><tr class="no-results"><td colspan="5">제출인을 검색해 주세요.</td></tr></tbody></table></div>
+    </section>
+    <section class="panel document-panel">
+      <div class="panel-bar"><strong id="bodyTitle">공시 본문</strong></div>
+      <div class="viewer-wrap"><div id="emptyBody" class="empty"></div><iframe id="bodyViewer" class="viewer hidden" title="공시 본문" sandbox="allow-same-origin"></iframe></div>
+    </section>
+    <section class="panel document-panel">
+      <div class="panel-bar attachment-bar"><strong id="attachmentTitle">첨부서류</strong><div class="attachment-tabs"><button id="separateButton" class="tab" type="button">별도감사보고서</button><button id="consolidatedButton" class="tab" type="button">연결감사보고서</button></div></div>
+      <div class="viewer-wrap"><div id="emptyAttachment" class="empty"></div><iframe id="attachmentViewer" class="viewer hidden" title="첨부 감사보고서" sandbox="allow-same-origin"></iframe></div>
+    </section>
+  </main>
+  <script>
+window.HISTORY_CONFIG = {
+  market: "KOSDAQ",
+  marketLabel: "코스닥시장",
+  pageTitle: "코스닥시장 과거 감사보고서 제출 공시"
+};
+</script>
+  <script src="kosdaq/disclosures-data.js"></script>
+  <script>
+(function() {
+  const records = window.DISCLOSURES,
+    all = records.slice();
+  const input = document.getElementById("submitterInput"),
+    list = document.getElementById("submitterList");
+  [...new Set(all.map(x => x.submitter))].sort((a, b) => a.localeCompare(b, "ko")).forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    list.appendChild(option);
+  });
+  const exact = () => {
+    const q = input.value.trim();
+    records.splice(0, records.length, ...all.filter(x => String(x.submitter).trim() === q));
+  };
+  document.getElementById("searchButton").addEventListener("click", exact, true);
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") exact();
+  }, true);
+  document.getElementById("resetButton").addEventListener("click", () => records.splice(0, records.length,
+    ...all), true);
+})();
+</script>
+  <script src="common/history-common.js"></script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+:root {
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: #172033;
+  background: #f4f6f9;
+  line-height: 1.5
+}
+
+* {
+  box-sizing: border-box
+}
+
+html,
+body {
+  height: 100%
+}
+
+body {
+  margin: 0;
+  min-width: 1380px;
+  overflow: hidden
+}
+
+.app-header {
+  height: 74px;
+  padding: 12px 22px;
+  background: #16233f;
+  color: #fff
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 20px
+}
+
+.app-header p {
+  margin: 2px 0 0;
+  color: #cfd8e8;
+  font-size: 12px
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(390px, 1fr) minmax(500px, 1.45fr) minmax(500px, 1.45fr);
+  gap: 10px;
+  padding: 10px;
+  height: calc(100vh - 74px)
+}
+
+.panel {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(21, 35, 63, .06);
+  overflow: hidden
+}
+
+.left-panel {
+  display: grid;
+  grid-template-rows: auto 1fr
+}
+
+.search-area {
+  padding: 14px;
+  border-bottom: 1px solid #dce2eb
+}
+
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 70px 70px;
+  gap: 6px;
+  align-items: end
+}
+
+.field label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 700
+}
+
+.field input {
+  width: 100%;
+  height: 37px;
+  padding: 0 10px;
+  border: 1px solid #b8c2d1;
+  border-radius: 5px;
+  font-size: 13px
+}
+
+.field input:focus {
+  outline: 2px solid #bfd1fb;
+  border-color: #315fbd
+}
+
+.btn {
+  height: 37px;
+  border: 0;
+  border-radius: 5px;
+  padding: 0 9px;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.btn-primary {
+  background: #2857ad;
+  color: #fff
+}
+
+.btn-secondary {
+  background: #e9edf4;
+  color: #263651
+}
+
+.message {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #526177
+}
+
+.results-area {
+  min-height: 0;
+  overflow: auto
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11px
+}
+
+.result-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #edf1f7;
+  color: #34425a;
+  font-weight: 700
+}
+
+.result-table th,
+.result-table td {
+  padding: 8px 5px;
+  border-bottom: 1px solid #e2e7ef;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere
+}
+
+.result-table th:first-child,
+.result-table td:first-child {
+  width: 34px;
+  text-align: center
+}
+
+.result-table th:nth-child(2),
+.result-table td:nth-child(2) {
+  width: 108px
+}
+
+.result-table th:nth-child(3),
+.result-table td:nth-child(3) {
+  width: 68px
+}
+
+.result-table th:nth-child(4),
+.result-table td:nth-child(4) {
+  width: 76px
+}
+
+.result-table tbody tr {
+  cursor: pointer
+}
+
+.result-table tbody tr:hover {
+  background: #f6f8fc
+}
+
+.result-table tbody tr.active {
+  background: #eaf1ff
+}
+
+.result-table input[type="radio"] {
+  accent-color: #2857ad;
+  cursor: pointer
+}
+
+.no-results td {
+  text-align: center !important;
+  color: #7a8799;
+  padding: 28px 8px !important
+}
+
+.document-panel {
+  display: grid;
+  grid-template-rows: 42px 1fr;
+  min-height: 0
+}
+
+.panel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid #dce2eb;
+  background: #f8fafc;
+  font-size: 12px
+}
+
+.panel-bar strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.attachment-bar {
+  justify-content: space-between
+}
+
+.attachment-tabs {
+  display: flex;
+  flex: none;
+  gap: 5px
+}
+
+.tab {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid #b8c2d1;
+  border-radius: 5px;
+  background: #fff;
+  color: #34425a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.tab.active {
+  border-color: #2857ad;
+  background: #2857ad;
+  color: #fff
+}
+
+.tab:disabled {
+  border-color: #dce2eb;
+  background: #edf0f4;
+  color: #9aa4b2;
+  cursor: not-allowed
+}
+
+.viewer-wrap {
+  position: relative;
+  min-height: 0
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  color: #7a8799;
+  background: #fff;
+  font-size: 13px
+}
+
+.viewer {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff
+}
+
+.hidden {
+  display: none !important
+}
+
+.package-release {
+  display: inline-block;
+  vertical-align: middle;
+  white-space: nowrap;
+  font: 600 12px/1.5 "Malgun Gothic", sans-serif;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+
+.app-header .release-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

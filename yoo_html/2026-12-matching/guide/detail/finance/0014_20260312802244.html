@@ -1,0 +1,555 @@
+<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{margin:0;font:13px/1.5 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#15253a;background:#fff}.panes{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100vh;box-sizing:border-box;padding:6px}.pane{display:flex;flex-direction:column;border:1px solid #dbe3ec;border-radius:8px;min-width:0;overflow:hidden}.ph{padding:5px 10px;background:#f3f6fa;border-bottom:1px solid #dbe3ec;font-weight:700;font-size:12.5px}.ph small{font-weight:400;color:#55657a;margin-left:6px}.view{overflow:auto;flex:1;padding:8px}.empty{color:#55657a;padding:16px}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #d8dee6;padding:2px 5px}.map-cell{font-weight:700;box-shadow:inset 0 0 0 2px #111}.view table{table-layout:auto!important;width:100%!important;max-width:none!important}.view col{width:auto!important}.view td:first-child,.view th:first-child{min-width:12em}.view td,.view th{word-break:keep-all;overflow-wrap:normal!important}@media(max-width:760px){.panes{grid-template-columns:1fr;height:auto}.view{max-height:60vh}}.map-1{background:#fde68a !important;outline:3px solid #d97706;outline-offset:-2px}.map-1 > td:first-child::before{content:'1';display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:9px;background:#d97706;color:#fff;font:700 11px/18px sans-serif;text-align:center}.map-2{background:#bfdbfe !important;outline:3px solid #2563eb;outline-offset:-2px}.map-2 > td:first-child::before{content:'2';display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:9px;background:#2563eb;color:#fff;font:700 11px/18px sans-serif;text-align:center}.map-3{background:#bbf7d0 !important;outline:3px solid #16a34a;outline-offset:-2px}.map-3 > td:first-child::before{content:'3';display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:9px;background:#16a34a;color:#fff;font:700 11px/18px sans-serif;text-align:center}.map-4{background:#fbcfe8 !important;outline:3px solid #db2777;outline-offset:-2px}.map-4 > td:first-child::before{content:'4';display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:9px;background:#db2777;color:#fff;font:700 11px/18px sans-serif;text-align:center}.map-5{background:#ddd6fe !important;outline:3px solid #7c3aed;outline-offset:-2px}.map-5 > td:first-child::before{content:'5';display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:9px;background:#7c3aed;color:#fff;font:700 11px/18px sans-serif;text-align:center}.map-6{background:#fed7aa !important;outline:3px solid #ea580c;outline-offset:-2px}.map-6 > td:first-child::before{content:'6';display:inline-block;min-width:18px;margin-right:6px;padding:0 4px;border-radius:9px;background:#ea580c;color:#fff;font:700 11px/18px sans-serif;text-align:center}</style></head><body><div class='panes'><section class='pane'><div class='ph'>공시 본문<small>연결 · 매출액 · T</small></div><div class='view'><div class="doc-excerpt"><table border="1" cellpadding="1" cellspacing="0" style="margin:0px 0px 20px 0px;font-size:10pt;border:1px solid #7f7f7f;" data-review-table="0:0"> 
+        <tbody> 
+         <tr data-review-row="0"> 
+          <td style=""> <span style="width:238px;font-size:10pt;text-align:center;">구분</span> </td> 
+          <td style=""> <span style="width:175px;font-size:10pt;text-align:center;">당해 사업연도</span> </td> 
+          <td style=""> <span style="width:167px;font-size:10pt;text-align:center;">직전사업연도</span> </td> 
+         </tr> 
+         <tr data-review-row="1"> 
+          <td colspan="3" style=""> <span style="width:580px;font-size:10pt;">1. 감사의견 등</span> </td> 
+         </tr> 
+         <tr data-review-row="2"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">가. 감사의견</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;">적정</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;">적정</span> </td> 
+         </tr> 
+         <tr data-review-row="3"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 계속기업 존속불확실성 사유 해당여부</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;">미해당</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;">미해당</span> </td> 
+         </tr> 
+         <tr data-review-row="4"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">나. 감사의견과 관련 없는 계속기업 존속 불확실성 기재여부</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;">미기재</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;">미기재</span> </td> 
+         </tr> 
+         <tr data-review-row="5"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">다. 내부회계관리제도 감사(검토)의견 비적정 등 여부</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;">미해당</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;">미해당</span> </td> 
+         </tr> 
+         <tr data-review-row="6"> 
+          <td colspan="3" style=""> <span style="width:580px;font-size:10pt;">2. 연결 재무내용(원)</span> </td> 
+         </tr> 
+         <tr data-review-row="7"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 자산총계</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">96,450,389,944,868</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">87,269,492,540,789</span> </td> 
+         </tr> 
+         <tr data-review-row="8"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 부채총계</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">75,158,009,988,554</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">71,667,277,794,649</span> </td> 
+         </tr> 
+         <tr data-review-row="9"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 자본총계</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">21,292,379,956,314</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">15,602,214,746,140</span> </td> 
+         </tr> 
+         <tr data-review-row="10"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 비지배지분 제외 자본총계</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">21,257,792,584,430</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">15,567,056,119,567</span> </td> 
+         </tr> 
+         <tr data-review-row="11"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 자본금</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">26,473,418,500</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">26,473,418,500</span> </td> 
+         </tr> 
+         <tr data-review-row="12"> 
+          <td colspan="3" style=""> <span style="width:580px;font-size:10pt;">3. 연결 손익내용(원)</span> </td> 
+         </tr> 
+         <tr data-review-row="13" class="map-row map-1" data-map="1"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 매출액</span> </td> 
+          <td class="map-cell" style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">24,778,519,540,464</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">22,656,967,660,667</span> </td> 
+         </tr> 
+         <tr data-review-row="14"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 영업이익</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">2,659,143,002,144</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">2,649,596,688,033</span> </td> 
+         </tr> 
+         <tr data-review-row="15"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 법인세비용차감전계속사업이익</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">2,783,309,898,454</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">2,744,549,080,717</span> </td> 
+         </tr> 
+         <tr data-review-row="16"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 당기순이익</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">2,020,287,132,255</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">2,076,797,712,983</span> </td> 
+         </tr> 
+         <tr data-review-row="17"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">- 지배기업 소유주지분 순이익</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">2,018,286,152,118</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">2,073,571,536,369</span> </td> 
+         </tr> 
+         <tr data-review-row="18"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">4. 연결대상 종속회사 수</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">85</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">76</span> </td> 
+         </tr> 
+         <tr data-review-row="19"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">5. 주요종속회사수</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:175px;font-size:10pt;text-align:right;">0</span> </td> 
+          <td style=""> <span class="xforms_input" style="width:167px;font-size:10pt;text-align:right;">0</span> </td> 
+         </tr> 
+         <tr data-review-row="20"> 
+          <td style=""> <span style="width:238px;font-size:10pt;">6. 연결 감사보고서상 횡령ㆍ배임사항 기재여부</span> </td> 
+          <td colspan="2" style=""> <span class="xforms_input" style="width:342px;font-size:10pt;">아니오</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+      </div></div></section><section class='pane'><div class='ph'>첨부 감사보고서<small>연결 감사보고서 (올해)</small></div><div class='view'><div class="doc-excerpt"><table class="TABLE" border="1" data-review-table="15:0" style="">
+<colgroup>
+<col style="width:38.5178%">
+<col style="width:15.3705%">
+<col style="width:15.3705%">
+<col style="width:15.3705%">
+<col style="width:15.3705%">
+</colgroup>
+<thead>
+<tr data-review-row="0">
+  <th height="23" class="TH" style="">과                        목</th>
+  <th height="23" class="TH" colspan="2" style="">제76(당)기</th>
+  <th height="23" class="TH" colspan="2" style="">제75(전)기</th>
+</tr>
+</thead>
+<tbody>
+<tr data-review-row="1">
+  <td height="23" class="TD" style="">l. 보험손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">1,483,034,088,528 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">1,818,315,960,226 </td>
+</tr>
+<tr data-review-row="2">
+  <td height="23" class="TD" style="">  1. 보험영업수익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">19,530,026,324,425 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">17,823,215,032,495 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="3">
+  <td height="23" class="TD" style="">    (1) 보험수익(주석23,25,26)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">18,639,982,044,735 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">17,276,463,586,462 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="4">
+  <td height="23" class="TD" style="">    (2) 재보험수익(주석24,27)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">873,316,365,924 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">519,692,202,895 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="5">
+  <td height="23" class="TD" style="">    (3) 기타영업수익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">16,727,913,766 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">27,059,243,138 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="6">
+  <td height="23" class="TD" style="">  2. 보험영업비용</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">18,046,992,235,897 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">16,004,899,072,269 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="7">
+  <td height="23" class="TD" style="">    (1) 보험서비스비용(주석23,26)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">16,505,274,666,751 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">14,508,652,781,004 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="8">
+  <td height="23" class="TD" style="">    (2) 재보험비용(주석24,25,27)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">1,335,110,338,524 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">1,266,732,386,990 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="9">
+  <td height="23" class="TD" style="">    (3) 기타사업비용(주석36)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">206,607,230,622 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">229,513,904,275 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="10">
+  <td height="23" class="TD" style="">ll. 투자손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">1,176,108,913,616 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">831,280,727,807 </td>
+</tr>
+<tr data-review-row="11">
+  <td height="23" class="TD" style="">  1. 투자영업수익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">5,248,493,216,039 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">4,833,752,628,172 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="12">
+  <td height="23" class="TD" style="">    (1) 보험금융수익(주석23,28)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">232,479,113,442 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">136,583,506,117 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="13">
+  <td height="23" class="TD" style="">    (2) 재보험금융수익(주석24,28)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">133,093,397,814 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">123,319,808,363 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="14">
+  <td height="23" class="TD" style="">    (3) 이자수익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">2,371,311,653,539 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">2,251,532,693,274 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="15">
+  <td height="23" class="TD" style="">    (4) 배당금수익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">187,870,644,717 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">160,102,542,257 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="16">
+  <td height="23" class="TD" style="">    (5) 당기손익-공정가치측정금융상품관련이익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">425,164,130,692 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">401,996,359,453 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="17">
+  <td height="23" class="TD" style="">    (6) 기타포괄손익-공정가치측정금융상품관련이익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">20,558,787,020 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">13,760,378,182 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="18">
+  <td height="23" class="TD" style="">    (7) 상각후원가측정금융상품제거이익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">14,252,202,021 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">1,076,311,082 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="19">
+  <td height="23" class="TD" style="">    (8) 파생상품거래및평가이익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">296,048,190,123 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">25,897,178,997 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="20">
+  <td height="23" class="TD" style="">    (9) 신용손실충당금환입액(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">18,037,890,784 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">19,600,625,965 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="21">
+  <td height="23" class="TD" style="">    (10) 외환거래이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">557,995,394,611 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">1,130,852,906,213 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="22">
+  <td height="23" class="TD" style="">    (11) 기타투자수익(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">991,681,811,276 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">569,030,318,269 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="23">
+  <td height="23" class="TD" style="">  2. 투자영업비용</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">4,072,384,302,423 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">4,002,471,900,365 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="24">
+  <td height="23" class="TD" style="">    (1) 보험금융비용(주석23,28)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">1,545,762,706,264 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">1,548,588,796,799 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="25">
+  <td height="23" class="TD" style="">    (2) 재보험금융비용(주석24,28)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">80,918,985,913 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">48,762,234,094 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="26">
+  <td height="23" class="TD" style="">    (3) 이자비용(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">599,010,152,085 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">457,189,081,885 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="27">
+  <td height="23" class="TD" style="">    (4) 당기손익-공정가치측정금융상품관련손실(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">229,209,703,047 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">244,776,950,230 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="28">
+  <td height="23" class="TD" style="">    (5) 기타포괄손익-공정가치측정금융상품관련손실(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">438,214,224,793 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">247,170,244,500 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="29">
+  <td height="23" class="TD" style="">    (6) 상각후원가측정금융상품제거손실(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">1,525,207,035 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">879,410,066 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="30">
+  <td height="23" class="TD" style="">    (7) 파생상품거래및평가손실(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">527,741,421,949 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">1,069,191,135,254 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="31">
+  <td height="23" class="TD" style="">    (8) 신용손실충당금전입액(주석7)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">102,076,454,141 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">148,821,986,569 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="32">
+  <td height="23" class="TD" style="">    (9) 재산관리비(주석36)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">81,206,124,262 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">69,059,754,856 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="33">
+  <td height="23" class="TD" style="">    (10) 외환거래손실</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">380,840,568,800 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">85,914,819,167 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="34">
+  <td height="23" class="TD" style="">    (11) 기타투자비용</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">85,878,754,134 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">82,117,486,945 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="35">
+  <td height="23" class="TD" style="">lll. 영업이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">2,659,143,002,144 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">2,649,596,688,033 </td>
+</tr>
+<tr data-review-row="36">
+  <td height="23" class="TD" style="">lV. 영업외수익(주석37)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">148,071,219,768 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">120,178,048,768 </td>
+</tr>
+<tr data-review-row="37">
+  <td height="23" class="TD" style="">V. 영업외비용(주석37)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">23,904,323,458 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">25,225,656,084 </td>
+</tr>
+<tr data-review-row="38">
+  <td height="23" class="TD" style="">Vl. 법인세비용차감전순이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">2,783,309,898,454 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">2,744,549,080,717 </td>
+</tr>
+<tr data-review-row="39">
+  <td height="23" class="TD" style="">Vll. 법인세비용(주석39)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">763,022,766,199 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">667,751,367,734 </td>
+</tr>
+<tr data-review-row="40">
+  <td height="220" class="TD" style="">VIII. 연결당기순이익<br>   (대손준비금 반영후 조정이익<br>     당기:   2,025,579,753,560 원<br>     전기:   2,075,795,002,334 원)<br>    (비상위험준비금 반영후 조정이익<br>     당기:   2,199,637,111,549 원<br>     전기:   1,904,835,087,811 원)<br>    (해약환급금준비금 반영후 조정이익<br>     당기:     103,316,458,027 원<br>     전기:   1,043,710,554,040 원)</td>
+  <td height="220" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="220" class="TD" align="RIGHT" valign="TOP" data-review-period="T" style="">2,020,287,132,255 </td>
+  <td height="220" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="220" class="TD" align="RIGHT" valign="TOP" data-review-period="T-1" style="">2,076,797,712,983 </td>
+</tr>
+<tr data-review-row="41">
+  <td height="23" class="TD" style="">IX. 연결기타포괄손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">4,477,588,884,472 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(1,935,688,573,917)</td>
+</tr>
+<tr data-review-row="42">
+  <td height="23" class="TD" style="">  1. 후속적으로 당기손익으로 재분류되지 않는 항목</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">4,290,866,963,165 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(1,668,311,389,081)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="43">
+  <td height="23" class="TD" style="">    (1) 기타포괄손익-공정가치측정지분증권평가손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">4,311,712,511,072 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(1,624,361,257,280)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="44">
+  <td height="23" class="TD" style="">    (2) 확정급여제도 재측정요소</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">(20,845,547,907)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(43,950,131,801)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="45">
+  <td height="23" class="TD" style="">  2. 후속적으로 당기손익으로 재분류되는 항목</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">186,721,921,307 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(267,377,184,836)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="46">
+  <td height="23" class="TD" style="">    (1) 기타포괄손익-공정가치측정채무증권평가손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">(336,722,714,526)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">578,289,510,016 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="47">
+  <td height="23" class="TD" style="">    (2) 관계(공동)기업의기타포괄손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">23,794,979,418 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">5,981,797,889 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="48">
+  <td height="23" class="TD" style="">    (3) 해외사업환산손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">7,016,212,014 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">64,666,265,919 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="49">
+  <td height="23" class="TD" style="">    (4) 현금흐름위험회피파생상품평가손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">(217,651,358,093)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">18,752,901,707 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="50">
+  <td height="23" class="TD" style="">    (5) 공정가치위험회피파생상품평가손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">(1,960,223,683)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(790,388,542)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="51">
+  <td height="23" class="TD" style="">    (6) 보험계약금융손익 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">696,303,778,915 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(933,003,312,671)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="52">
+  <td height="23" class="TD" style="">    (7) 재보험계약금융손익 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">15,941,247,262 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">(1,273,959,154)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="53">
+  <td height="23" class="TD" style="">X. 연결당기총포괄손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">6,497,876,016,727 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">141,109,139,066 </td>
+</tr>
+<tr data-review-row="54">
+  <td height="23" class="TD" style="">  연결당기순이익의 귀속</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="55">
+  <td height="23" class="TD" style="">  (1) 지배기업의 소유주에게 귀속되는 연결당기순이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">2,018,286,152,118 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">2,073,571,536,369 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="56">
+  <td height="23" class="TD" style="">  (2) 비지배지분에 귀속되는 연결당기순이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">2,000,980,137 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">3,226,176,614 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="57">
+  <td height="23" class="TD" style="">  연결당기총포괄손익의 귀속</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="58">
+  <td height="23" class="TD" style="">  (1) 지배기업의 소유주에게 귀속되는 연결당기총포괄손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">6,497,736,422,070 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">135,223,838,108 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="59">
+  <td height="23" class="TD" style="">  (2) 비지배지분에 귀속되는 연결당기총포괄손익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">139,594,657 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">5,885,300,958 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="60">
+  <td height="23" class="TD" style="">Xl. 연결주당이익(주석40)</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+</tr>
+<tr data-review-row="61">
+  <td height="23" class="TD" style="">  1. 기본주당이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">47,478 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">48,779 </td>
+</tr>
+<tr data-review-row="62">
+  <td height="23" class="TD" style="">  2. 희석주당이익</td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T" style="">47,478 </td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style=""><br></td>
+  <td height="23" class="TD" align="RIGHT" data-review-period="T-1" style="">48,779 </td>
+</tr>
+</tbody>
+</table>
+</div></div></section></div><script>for(const v of document.querySelectorAll('.view')){const m=v.querySelector('[data-map]');if(m)v.scrollTop=Math.max(0,m.offsetTop-v.clientHeight/3);}</script></body></html>

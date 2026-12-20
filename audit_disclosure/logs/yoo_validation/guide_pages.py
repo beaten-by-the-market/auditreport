@@ -9,9 +9,9 @@ from guide_render import PALETTE, srcdoc
 
 WORK = Path(__file__).resolve().parent
 NAV = {
-    "common": "보고서와 열", "totals": "재무상태표 총계", "equity_parent": "비지배지분 제외 자본", "capital": "자본금",
-    "revenue": "매출액", "operating": "영업손익", "pretax": "세전 계속사업손익", "net": "당기순이익",
-    "parent": "지배주주 순이익", "prior": "직전·과거 연도", "unit": "하단 검증표",
+    "common": "보고서와 열", "revenue": "매출액", "operating": "영업손익", "pretax": "세전 계속사업손익", "net": "당기순이익",
+    "parent": "지배주주 순이익", "capital": "자본금", "equity_parent": "비지배지분 제외 자본", "totals": "재무상태표 총계",
+    "prior": "직전·과거 연도", "unit": "하단 검증표",
 }
 LEADS = {
     "common": "공시가 연결인지 별도인지 확인한 뒤, 같은 범위의 보고서에서 결산일과 금액 단위를 확인합니다.",
